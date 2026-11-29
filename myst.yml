@@ -1,0 +1,80 @@
+# Jupyter Book 2 (mystmd) configuration
+version: 1
+project:
+  title: "Computational rheology in Python: constitutive models, Brownian dynamics, log-conformation solvers, yield-stress flow and suspensions"
+  description: Frame indifference, the conformation tensor and the log-conformation formulation, Brownian dynamics of dumbbells and chains, FENE-P, Rolie-Poly and Pom-Pom models, shear banding, Bingham flow with the augmented Lagrangian method, the Saramito model, configuration fields, a two-dimensional viscoelastic solver, dissipative particle dynamics, shear thickening and microrheology, in executed notebooks with every method written out in NumPy and checked.
+  keywords: [computational rheology, viscoelasticity, log-conformation, Brownian dynamics, yield stress, shear banding, non-Newtonian flow, engineering education]
+  authors:
+    - name: Yanwei Wang
+      orcid: 0000-0002-8488-9833
+  github: https://github.com/ktwyw/engcomprheo
+  license:
+    content: CC-BY-4.0
+    code: MIT
+  exclude:
+    - README.md
+    - DATA_LICENSE.md
+    - CHANGELOG.md
+    - CONTRIBUTING.md
+    - _build/**
+  toc:
+    - file: docs/intro.md
+    - file: docs/atlas.md
+    - title: "Part I. Objectivity, the conformation tensor and the log-conformation formulation"
+      children:
+        - file: notebooks/part1_kinematics_conformation/00_frame_indifference_convected_derivatives.ipynb
+        - file: notebooks/part1_kinematics_conformation/01_conformation_tensor_free_energy.ipynb
+        - file: notebooks/part1_kinematics_conformation/02_log_conformation.ipynb
+    - title: "Part II. Brownian dynamics of dumbbells and chains"
+      children:
+        - file: notebooks/part2_brownian_dynamics/03_fene_dumbbells_brownian_dynamics.ipynb
+        - file: notebooks/part2_brownian_dynamics/04_kramers_stress_control_variates.ipynb
+        - file: notebooks/part2_brownian_dynamics/05_rouse_zimm_chains_hydrodynamic_interaction.ipynb
+    - title: "Part III. Closures, tube models and shear banding"
+      children:
+        - file: notebooks/part3_closures_tubes_banding/06_closures_fenep_fenecr.ipynb
+        - file: notebooks/part3_closures_tubes_banding/07_tube_models_rolie_poly_pom_pom.ipynb
+        - file: notebooks/part3_closures_tubes_banding/08_shear_banding_wormlike_micelles.ipynb
+    - title: "Part IV. Yield-stress fluids and elastoviscoplasticity"
+      children:
+        - file: notebooks/part4_yield_stress/09_yield_stress_regularization.ipynb
+        - file: notebooks/part4_yield_stress/10_augmented_lagrangian_bingham_duct.ipynb
+        - file: notebooks/part4_yield_stress/11_saramito_elastoviscoplasticity.ipynb
+    - title: "Part V. Micro-macro methods and two-dimensional viscoelastic flow"
+      children:
+        - file: notebooks/part5_viscoelastic_flow/12_channel_startup_configuration_fields.ipynb
+        - file: notebooks/part5_viscoelastic_flow/13_devss_g_two_dimensional_solver.ipynb
+        - file: notebooks/part5_viscoelastic_flow/14_cavity_flow_pakdel_mckinley.ipynb
+    - title: "Part VI. Suspensions, microrheology and data-driven stress models"
+      children:
+        - file: notebooks/part6_suspensions_microrheology/15_lees_edwards_dpd_shear_thickening.ipynb
+        - file: notebooks/part6_suspensions_microrheology/16_microrheology_stress_models.ipynb
+        - file: notebooks/part6_suspensions_microrheology/17_project_contraction_slit_screening.ipynb
+    - title: "Worked solutions"
+      children:
+        - file: solutions/part1_kinematics_conformation/00_solutions.ipynb
+        - file: solutions/part1_kinematics_conformation/01_solutions.ipynb
+        - file: solutions/part1_kinematics_conformation/02_solutions.ipynb
+        - file: solutions/part2_brownian_dynamics/03_solutions.ipynb
+        - file: solutions/part2_brownian_dynamics/04_solutions.ipynb
+        - file: solutions/part2_brownian_dynamics/05_solutions.ipynb
+        - file: solutions/part3_closures_tubes_banding/06_solutions.ipynb
+        - file: solutions/part3_closures_tubes_banding/07_solutions.ipynb
+        - file: solutions/part3_closures_tubes_banding/08_solutions.ipynb
+        - file: solutions/part4_yield_stress/09_solutions.ipynb
+        - file: solutions/part4_yield_stress/10_solutions.ipynb
+        - file: solutions/part4_yield_stress/11_solutions.ipynb
+        - file: solutions/part5_viscoelastic_flow/12_solutions.ipynb
+        - file: solutions/part5_viscoelastic_flow/13_solutions.ipynb
+        - file: solutions/part5_viscoelastic_flow/14_solutions.ipynb
+        - file: solutions/part6_suspensions_microrheology/15_solutions.ipynb
+        - file: solutions/part6_suspensions_microrheology/16_solutions.ipynb
+        - file: solutions/part6_suspensions_microrheology/17_solutions.ipynb
+    - file: docs/syllabus.md
+    - file: docs/notation.md
+    - file: docs/validation.md
+    - file: docs/references.md
+site:
+  template: book-theme
+  options:
+    logo_text: "Computational rheology"

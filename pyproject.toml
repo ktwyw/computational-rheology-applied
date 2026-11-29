@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "engcomprheo"
+version = "1.0.0"
+description = "Constitutive models, Brownian dynamics of dumbbells and chains, log-conformation solvers, yield-stress flow, micro-macro methods, suspensions and microrheology: a small NumPy package, companion to the engcomprheo book of executed notebooks."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Yanwei Wang", email = "yanwei.wang@nu.edu.kz" }]
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24"]
+keywords = ["computational rheology", "viscoelasticity", "log-conformation", "Brownian dynamics", "yield stress", "shear banding", "non-Newtonian flow", "education"]
+
+[project.urls]
+Homepage = "https://ktwyw.github.io/engcomprheo/"
+Repository = "https://github.com/ktwyw/engcomprheo"
+
+[project.optional-dependencies]
+book = ["matplotlib>=3.7", "jupyterlab", "nbformat>=5.9", "nbclient>=0.9", "ipykernel", "pillow"]
+test = ["pytest", "matplotlib>=3.7"]
+
+[tool.setuptools]
+packages = ["engcomprheo"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
