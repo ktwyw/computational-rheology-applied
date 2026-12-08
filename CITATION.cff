@@ -9,6 +9,7 @@ authors:
     given-names: Yanwei
     orcid: "https://orcid.org/0000-0002-8488-9833"
     email: yanwei.wang@nu.edu.kz
+    affiliation: "Department of Chemical and Materials Engineering, School of Engineering, Nazarbayev University, Astana, Kazakhstan"
 repository-code: "https://github.com/ktwyw/engcomprheo"
 url: "https://ktwyw.github.io/engcomprheo/"
 license:

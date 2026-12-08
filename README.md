@@ -313,20 +313,37 @@ and Kupferman, *J. Non-Newtonian Fluid Mech.* **123**, 281 (2004).
 
 ## Roadmap
 
-Planned: multi-mode models, a higher-order advection scheme for the two-dimensional solver, flow
-past a cylinder, and examples with published data. Corrections and suggestions are welcome through
-the [issue tracker](https://github.com/ktwyw/engcomprheo/issues).
+- Multi-mode constitutive models beyond single-mode closures.
+- A higher-order advection scheme for the two-dimensional viscoelastic solver and flow past a
+  cylinder.
+- Worked examples calibrated against published experimental datasets.
+
+Corrections and suggestions are welcome through the
+[issue tracker](https://github.com/ktwyw/engcomprheo/issues).
 
 ## Author
 
-**Yanwei Wang** · yanwei.wang@nu.edu.kz ·
-ORCID [0000-0002-8488-9833](https://orcid.org/0000-0002-8488-9833)
+**Yanwei Wang**, Department of Chemical and Materials Engineering, School of Engineering, Nazarbayev
+University, Astana, Kazakhstan · yanwei.wang@nu.edu.kz ·
+[GitHub @ktwyw](https://github.com/ktwyw) ·
+[ORCID 0000-0002-8488-9833](https://orcid.org/0000-0002-8488-9833)
 
 ## Citing
 
-Please cite the material using the metadata in [`CITATION.cff`](CITATION.cff).
+To cite this book or the `engcomprheo` package, use the **Cite this repository** button on this page
+(from [`CITATION.cff`](CITATION.cff)), or:
+
+```bibtex
+@software{Wang2026engcomprheo,
+  author  = {Wang, Yanwei},
+  title   = {engcomprheo: computational rheology in {Python}. {Constitutive} models, {Brownian} dynamics, log-conformation solvers, yield-stress flow and suspensions},
+  version = {1.0.0},
+  year    = {2026},
+  url     = {https://github.com/ktwyw/engcomprheo}
+}
+```
 
 ## License
 
-Code (`engcomprheo/`, `tests/`, `scripts/` and the code cells of the notebooks):
-[MIT](LICENSE). Text, figures and notebook outputs: [CC BY 4.0](DATA_LICENSE.md).
+- Code (`engcomprheo/`, `tests/`, `scripts/` and the code cells of the notebooks): [MIT](LICENSE).
+- Text, figures and notebook outputs: [CC BY 4.0](DATA_LICENSE.md).

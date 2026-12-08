@@ -7,6 +7,8 @@ project:
   authors:
     - name: Yanwei Wang
       orcid: 0000-0002-8488-9833
+      affiliations:
+        - School of Engineering, Nazarbayev University
   github: https://github.com/ktwyw/engcomprheo
   license:
     content: CC-BY-4.0
