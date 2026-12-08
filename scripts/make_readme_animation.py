@@ -56,7 +56,7 @@ def make_animation() -> Path:
         u_cell = 0.25 * (u_pad[:-1, :-1] + u_pad[1:, :-1] + u_pad[:-1, 1:] + u_pad[1:, 1:])
         ax2.imshow(u_cell.T, extent=[-1, 1, -1, 1], origin="lower", cmap="viridis", vmin=0.0, vmax=0.29, aspect="equal")
         mask = duct["unyielded_mask"].T.astype(float)
-        coords = np.linspace(-1.0, 1.0, mask.shape[0])
+        coords = -1.0 + (np.arange(mask.shape[0]) + 0.5) * (2.0 / mask.shape[0])
         if 0.0 < mask.mean() < 1.0:
             ax2.contourf(coords, coords, mask, levels=[0.5, 1.5], colors="none", hatches=["///"])
             ax2.contour(coords, coords, mask, levels=[0.5], colors="w", linewidths=1.2)

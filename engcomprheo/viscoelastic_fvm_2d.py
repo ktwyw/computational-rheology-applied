@@ -124,7 +124,20 @@ def _log_step_2d_field(
     Psi_xx_new = np.clip(Psi_xx + dt * (_advect(Psi_xx) + src_xx), -18.0, 18.0)
     Psi_yy_new = np.clip(Psi_yy + dt * (_advect(Psi_yy) + src_yy), -18.0, 18.0)
     Psi_xy_new = np.clip(Psi_xy + dt * (_advect(Psi_xy) + src_xy), -18.0, 18.0)
-    return Psi_xx_new, Psi_yy_new, Psi_xy_new, C_xx, C_yy, C_xy
+
+    # Reconstruct C_new = exp(Psi_new) so returned conformation is synchronized with Psi_new:
+    half_tr_n = 0.5 * (Psi_xx_new + Psi_yy_new)
+    diff_n = 0.5 * (Psi_xx_new - Psi_yy_new)
+    r_rad_n = np.hypot(diff_n, Psi_xy_new)
+    lam_1_n = np.exp(np.clip(half_tr_n + r_rad_n, -30.0, 30.0))
+    lam_2_n = np.exp(np.clip(half_tr_n - r_rad_n, -30.0, 30.0))
+    th_n = 0.5 * np.arctan2(2.0 * Psi_xy_new, Psi_xx_new - Psi_yy_new)
+    ct_n = np.cos(th_n)
+    st_n = np.sin(th_n)
+    C_xx_new = (ct_n**2) * lam_1_n + (st_n**2) * lam_2_n
+    C_yy_new = (st_n**2) * lam_1_n + (ct_n**2) * lam_2_n
+    C_xy_new = ct_n * st_n * (lam_1_n - lam_2_n)
+    return Psi_xx_new, Psi_yy_new, Psi_xy_new, C_xx_new, C_yy_new, C_xy_new
 
 
 def solve_1d_channel_viscoelastic_startup(
@@ -143,10 +156,26 @@ def solve_1d_channel_viscoelastic_startup(
     seed: int = 42,
 ) -> dict:
     """Start-up of channel flow with the Oldroyd-B equation, Brownian configuration fields, or independent ensembles (CONNFFESSIT)."""
-    if ny < 8 or dt <= 0.0 or t_end <= 0.0 or H_half <= 0.0 or rho <= 0.0 or eta_s <= 0.0 or eta_p < 0.0 or lam <= 0.0:
+    if (
+        ny < 8
+        or n_fields < 2
+        or not all(math.isfinite(v) for v in (t_end, dt, dpdx_neg, H_half, rho, eta_s, eta_p, lam, b_fene))
+        or dt <= 0.0
+        or t_end <= 0.0
+        or H_half <= 0.0
+        or rho <= 0.0
+        or eta_s <= 0.0
+        or eta_p < 0.0
+        or lam <= 0.0
+        or b_fene <= 2.0
+    ):
         raise ValueError("Invalid parameters for solve_1d_channel_viscoelastic_startup.")
+    if method == "connffessit_hookean":
+        method = "connfessit_hookean"
     if method not in ("oldroyd_b_pde", "bcf_hookean", "bcf_fene", "connfessit_hookean"):
-        raise ValueError("method must be 'oldroyd_b_pde', 'bcf_hookean', 'bcf_fene', or 'connfessit_hookean'.")
+        raise ValueError(
+            "method must be 'oldroyd_b_pde', 'bcf_hookean', 'bcf_fene', 'connffessit_hookean', or 'connfessit_hookean'."
+        )
 
     # Velocity u lives on interior nodes y_j (j = 1..ny-1, u=0 at walls j=0, ny); shear stress lives on ny cells
     dy = (2.0 * float(H_half)) / float(ny)
@@ -180,6 +209,9 @@ def solve_1d_channel_viscoelastic_startup(
                 q0 = np.concatenate([q0, np.zeros((1, n_fields - q0.shape[1], 2))], axis=1)
             if method == "bcf_fene":
                 q0 *= math.sqrt(b_fene / (b_fene + 4.0))
+                n0 = np.linalg.norm(q0, axis=2, keepdims=True)
+                max_r0 = 0.94 * math.sqrt(b_fene)
+                q0 = np.where(n0 > max_r0, q0 * (max_r0 / np.maximum(n0, 1e-12)), q0)
             Q = np.repeat(q0, ny, axis=0)
         else:
             # CONNFFESSIT: independent noisy ensemble in every spatial cell
@@ -287,7 +319,17 @@ def solve_2d_viscoelastic_cavity(
     regularized_lid: bool = True,
 ) -> dict:
     """Lid-driven cavity flow of an Oldroyd-B fluid in two dimensions, with the log-conformation formulation and DEVSS-G."""
-    if nx < 10 or ny < 10 or wi < 0.0 or not (0.0 < beta_s <= 1.0) or re <= 0.0 or dt <= 0.0 or n_steps < 5:
+    if (
+        nx < 10
+        or ny < 10
+        or not all(math.isfinite(v) for v in (wi, beta_s, re, alpha_devss, dt))
+        or wi < 0.0
+        or not (0.0 < beta_s <= 1.0)
+        or re <= 0.0
+        or alpha_devss < 0.0
+        or dt <= 0.0
+        or n_steps < 5
+    ):
         raise ValueError("Invalid parameters for solve_2d_viscoelastic_cavity.")
 
     hx = 1.0 / (float(nx) + 1.0)
@@ -335,23 +377,26 @@ def solve_2d_viscoelastic_cavity(
     rhs_lid_g = np.zeros(m_bnd, dtype=float)
     rhs_lid_g[2 * ny + nx :] = -2.0 * u_lid / hy
 
-    def _solve_clamped_stokes(curl_rhs: np.ndarray) -> np.ndarray:
+    def _solve_clamped_stokes(curl_rhs: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         psi_0 = _idst1_2d(_dst1_2d(curl_rhs) / eig_bih)
         g_bnd = c_inv @ (rhs_lid_g - _trace_thom(psi_0))
-        return _idst1_2d(_dst1_2d(curl_rhs + _pack_bc(g_bnd)) / eig_bih)
+        return _idst1_2d(_dst1_2d(curl_rhs + _pack_bc(g_bnd)) / eig_bih), g_bnd
 
-    visc_eff = float(beta_s + alpha_devss * (1.0 - beta_s))
+    is_ve = (wi > 1e-6) and (beta_s < 1.0)
+    visc_eff = float(beta_s + alpha_devss * (1.0 - beta_s)) if is_ve else 1.0
     Psi_xx = np.zeros((nx, ny), dtype=float)
     Psi_yy = np.zeros((nx, ny), dtype=float)
     Psi_xy = np.zeros((nx, ny), dtype=float)
     C_xx = np.ones((nx, ny), dtype=float)
     C_yy = np.ones((nx, ny), dtype=float)
     C_xy = np.zeros((nx, ny), dtype=float)
-    psi_stream = _solve_clamped_stokes(np.zeros((nx, ny), dtype=float))
+    psi_stream, g_bnd = _solve_clamped_stokes(np.zeros((nx, ny), dtype=float))
     u = np.zeros((nx, ny), dtype=float)
     v = np.zeros((nx, ny), dtype=float)
-    fx_tot = np.zeros((nx, ny), dtype=float)
-    fy_tot = np.zeros((nx, ny), dtype=float)
+    fx_p = np.zeros((nx, ny), dtype=float)
+    fy_p = np.zeros((nx, ny), dtype=float)
+    adv_x = np.zeros((nx, ny), dtype=float)
+    adv_y = np.zeros((nx, ny), dtype=float)
 
     res_hist: list[float] = []
     for _ in range(n_steps):
@@ -371,28 +416,32 @@ def solve_2d_viscoelastic_cavity(
         L_yx = (v_f[2:, 1:-1] - v_f[:-2, 1:-1]) / (2.0 * hx)
         L_yy = -L_xx
 
-        if wi > 1e-6 and beta_s < 1.0:
+        if is_ve:
             Psi_xx, Psi_yy, Psi_xy, C_xx, C_yy, C_xy = _log_step_2d_field(
                 Psi_xx, Psi_yy, Psi_xy, u, v, L_xx, L_xy, L_yx, L_yy, hx, hy, dt, wi=wi, periodic_x=False
             )
             g_mod = (1.0 - float(beta_s)) / float(wi)
-            dev_coef = float(alpha_devss) * (1.0 - float(beta_s))
-            s_xx = g_mod * (C_xx - 1.0) - dev_coef * (2.0 * L_xx)
-            s_yy = g_mod * (C_yy - 1.0) - dev_coef * (2.0 * L_yy)
-            s_xy = g_mod * C_xy - dev_coef * (L_xy + L_yx)
+            t_xx = g_mod * (C_xx - 1.0)
+            t_yy = g_mod * (C_yy - 1.0)
+            t_xy = g_mod * C_xy
 
-            sp_xx = np.pad(s_xx, 1, mode="edge")
-            sp_yy = np.pad(s_yy, 1, mode="edge")
-            sp_xy = np.pad(s_xy, 1, mode="edge")
-            fx_tot = (sp_xx[2:, 1:-1] - sp_xx[:-2, 1:-1]) / (2.0 * hx) + (sp_xy[1:-1, 2:] - sp_xy[1:-1, :-2]) / (
+            tp_xx = np.pad(t_xx, 1, mode="edge")
+            tp_yy = np.pad(t_yy, 1, mode="edge")
+            tp_xy = np.pad(t_xy, 1, mode="edge")
+            fx_p = (tp_xx[2:, 1:-1] - tp_xx[:-2, 1:-1]) / (2.0 * hx) + (tp_xy[1:-1, 2:] - tp_xy[1:-1, :-2]) / (
                 2.0 * hy
             )
-            fy_tot = (sp_xy[2:, 1:-1] - sp_xy[:-2, 1:-1]) / (2.0 * hx) + (sp_yy[1:-1, 2:] - sp_yy[1:-1, :-2]) / (
+            fy_p = (tp_xy[2:, 1:-1] - tp_xy[:-2, 1:-1]) / (2.0 * hx) + (tp_yy[1:-1, 2:] - tp_yy[1:-1, :-2]) / (
                 2.0 * hy
             )
-            fp_x = np.pad(fx_tot, 1, mode="edge")
-            fp_y = np.pad(fy_tot, 1, mode="edge")
-            curl_s = (fp_y[2:, 1:-1] - fp_y[:-2, 1:-1]) / (2.0 * hx) - (fp_x[1:-1, 2:] - fp_x[1:-1, :-2]) / (2.0 * hy)
+            fp_x = np.pad(fx_p, 1, mode="edge")
+            fp_y = np.pad(fy_p, 1, mode="edge")
+            curl_p = (fp_y[2:, 1:-1] - fp_y[:-2, 1:-1]) / (2.0 * hx) - (fp_x[1:-1, 2:] - fp_x[1:-1, :-2]) / (2.0 * hy)
+
+            # Exact discrete DEVSS-G split: add alpha*(1-beta_s)*Delta^2(psi^k) to RHS to match LHS biharmonic stencil:
+            dev_coef = float(alpha_devss) * (1.0 - float(beta_s))
+            lap2_old = _idst1_2d(_dst1_2d(psi_stream) * eig_bih) - _pack_bc(g_bnd)
+            curl_s = curl_p + dev_coef * lap2_old
         else:
             curl_s = np.zeros_like(psi_stream)
 
@@ -402,13 +451,29 @@ def solve_2d_viscoelastic_cavity(
         ap_y = np.pad(adv_y, 1, mode="constant")
         curl_adv = (ap_y[2:, 1:-1] - ap_y[:-2, 1:-1]) / (2.0 * hx) - (ap_x[1:-1, 2:] - ap_x[1:-1, :-2]) / (2.0 * hy)
 
-        psi_target = _solve_clamped_stokes((curl_s - float(re) * curl_adv) / visc_eff)
+        psi_target, g_target = _solve_clamped_stokes((curl_s - float(re) * curl_adv) / visc_eff)
         psi_stream = 0.55 * psi_stream + 0.45 * psi_target
+        g_bnd = 0.55 * g_bnd + 0.45 * g_target
         res_hist.append(float(np.sqrt(np.mean((u - u_old) ** 2))))
 
-    # Reconstruct zero-mean pressure field from divergence of momentum balance:
-    div_f = np.gradient(fx_tot, hx, axis=0) + np.gradient(fy_tot, hy, axis=1)
-    p = _dct2_poisson_neumann_2d(-div_f, hx, hy)
+    # Reconstruct zero-mean pressure from full momentum balance grad(p) = visc*Lap(u) + div(tau_p) - Re*(u.grad u).
+    # Using zero wall fluxes in the cell-centered divergence automatically incorporates the inhomogeneous wall dp/dn = g.n:
+    u_f = np.zeros((nx + 2, ny + 2), dtype=float)
+    u_f[1:-1, 1:-1] = u
+    u_f[1:-1, -1] = u_lid
+    v_f = np.zeros((nx + 2, ny + 2), dtype=float)
+    v_f[1:-1, 1:-1] = v
+    lap_u = (u_f[2:, 1:-1] - 2.0 * u + u_f[:-2, 1:-1]) / (hx**2) + (u_f[1:-1, 2:] - 2.0 * u + u_f[1:-1, :-2]) / (hy**2)
+    lap_v = (v_f[2:, 1:-1] - 2.0 * v + v_f[:-2, 1:-1]) / (hx**2) + (v_f[1:-1, 2:] - 2.0 * v + v_f[1:-1, :-2]) / (hy**2)
+    visc_p = float(beta_s) if is_ve else 1.0
+    gx_mom = visc_p * lap_u + fx_p - float(re) * adv_x
+    gy_mom = visc_p * lap_v + fy_p - float(re) * adv_y
+    gx_face = np.zeros((nx + 1, ny), dtype=float)
+    gy_face = np.zeros((nx, ny + 1), dtype=float)
+    gx_face[1:-1, :] = 0.5 * (gx_mom[:-1, :] + gx_mom[1:, :])
+    gy_face[:, 1:-1] = 0.5 * (gy_mom[:, :-1] + gy_mom[:, 1:])
+    div_mom = (gx_face[1:, :] - gx_face[:-1, :]) / hx + (gy_face[:, 1:] - gy_face[:, :-1]) / hy
+    p = _dct2_poisson_neumann_2d(-div_mom, hx, hy)
 
     i0, j0 = np.unravel_index(int(np.argmin(psi_stream)), psi_stream.shape)
     vx_sub, vy_sub = float(x[i0]), float(y[j0])
@@ -455,7 +520,16 @@ def solve_2d_wavy_contraction_channel(
     dt: float = 0.005,
 ) -> dict:
     """Log-conformation solution in a periodic channel with wavy walls and a prescribed velocity field; returns N1 and the Pakdel-McKinley number M(x, y)."""
-    if nx < 12 or ny < 8 or not (0.0 <= constriction_eps < 0.7) or wi < 0.0 or not (0.0 < beta_s <= 1.0):
+    if (
+        nx < 12
+        or ny < 8
+        or n_steps < 1
+        or not all(math.isfinite(v) for v in (constriction_eps, wi, beta_s, dt))
+        or not (0.0 <= constriction_eps < 0.7)
+        or wi < 0.0
+        or not (0.0 < beta_s <= 1.0)
+        or dt <= 0.0
+    ):
         raise ValueError("Invalid parameters for solve_2d_wavy_contraction_channel.")
 
     L_len = 2.0 * math.pi
@@ -466,23 +540,29 @@ def solve_2d_wavy_contraction_channel(
     # Smooth symmetric wavy half-height H(x) = 1 - eps * cos(x), throat at x = 0 & 2*pi, expansion at x = pi:
     H_x = 1.0 - float(constriction_eps) * np.cos(x)
     dH_dx = float(constriction_eps) * np.sin(x)
+    d2H_dx2 = float(constriction_eps) * np.cos(x)
     y_phys = (2.0 * xi_y[None, :] - 1.0) * H_x[:, None]
     x_phys = np.broadcast_to(x[:, None], (nx, ny))
 
     # Lubrication-consistent incompressible base kinematics + viscoelastic Log-Conformation evolution:
     # Volumetric flow Q0 = 4/3 -> u(x, y) = (3 * Q0 / (4 * H(x))) * (1 - (y/H)^2), v = u * (y/H) * dH/dx
-    eta_norm = 2.0 * xi_y[None, :] - 1.0  # in (-1, 1)
+    eta_norm = 2.0 * xi_y[None, :] - 1.0  # in (-1, 1); constant-eta curves are exact streamlines (d eta / dt == 0)
     q0 = 4.0 / 3.0
     u = (0.75 * q0 / H_x[:, None]) * (1.0 - eta_norm**2)
     v = u * eta_norm * dH_dx[:, None]
 
-    # Exact incompressible velocity gradients L_ij:
-    du_dx = (np.roll(u, -1, axis=0) - np.roll(u, 1, axis=0)) / (2.0 * hx) - (
-        eta_norm * dH_dx[:, None] / H_x[:, None]
-    ) * (-1.5 * q0 * eta_norm / H_x[:, None])
+    # Exact physical velocity gradients L_ij = du_i/dx_j including mapped-coordinate chain rule (d/dx)|_y = (d/dx)|_eta - (eta H'/H)(d/deta):
+    du_dx = (0.75 * q0 * dH_dx[:, None] / (H_x[:, None] ** 2)) * (-1.0 + 3.0 * (eta_norm**2))
     du_dy = -1.5 * q0 * eta_norm / (H_x[:, None] ** 2)
-    dv_dx = (np.roll(v, -1, axis=0) - np.roll(v, 1, axis=0)) / (2.0 * hx)
     dv_dy = -du_dx  # Exact incompressibility div(u) == 0
+    dv_dx_const_eta = (
+        0.75
+        * q0
+        * (eta_norm - eta_norm**3)
+        * (d2H_dx2[:, None] * H_x[:, None] - dH_dx[:, None] ** 2)
+        / (H_x[:, None] ** 2)
+    )
+    dv_dx = dv_dx_const_eta - eta_norm * dH_dx[:, None] * dv_dy
 
     Psi_xx = np.zeros((nx, ny), dtype=float)
     Psi_yy = np.zeros((nx, ny), dtype=float)
@@ -490,12 +570,12 @@ def solve_2d_wavy_contraction_channel(
     C_xx = np.ones((nx, ny), dtype=float)
     C_yy = np.ones((nx, ny), dtype=float)
     C_xy = np.zeros((nx, ny), dtype=float)
-    hy_avg = 2.0 * float(np.mean(H_x)) / float(ny)
+    v_mapped = np.zeros_like(v)  # Because d(eta)/dt = (v - u * eta * H') / H == 0, advection is purely along constant-eta streamlines
 
     if wi > 1e-6:
         for _ in range(n_steps):
             Psi_xx, Psi_yy, Psi_xy, C_xx, C_yy, C_xy = _log_step_2d_field(
-                Psi_xx, Psi_yy, Psi_xy, u, v, du_dx, du_dy, dv_dx, dv_dy, hx, hy_avg, dt, wi=wi, periodic_x=True
+                Psi_xx, Psi_yy, Psi_xy, u, v_mapped, du_dx, du_dy, dv_dx, dv_dy, hx, 1.0, dt, wi=wi, periodic_x=True
             )
 
     g_mod = (1.0 - float(beta_s)) / max(float(wi), 1e-6) if wi > 1e-6 else 0.0
@@ -505,9 +585,9 @@ def solve_2d_wavy_contraction_channel(
     n1_field = tau_xx - tau_yy
     tr_c = C_xx + C_yy
 
-    # Streamline curvature |d^2 y_stream / dx^2| = |eta_norm * d^2H/dx^2| -> R_curv = 1 / max(|kappa|, 1e-3):
-    d2H_dx2 = float(constriction_eps) * np.cos(x)
-    kappa = np.abs(eta_norm * d2H_dx2[:, None])
+    # Exact streamline curvature kappa = |y_s''(x)| / (1 + (y_s'(x))^2)^(3/2) for y_s(x) = eta * H(x):
+    slope_s = eta_norm * dH_dx[:, None]
+    kappa = np.abs(eta_norm * d2H_dx2[:, None]) / ((1.0 + slope_s**2) ** 1.5)
     r_curv = 1.0 / np.maximum(kappa, 1e-3)
     speed = np.hypot(u, v)
     gdot_mag = np.sqrt(2.0 * (du_dx**2 + dv_dy**2) + (du_dy + dv_dx) ** 2)

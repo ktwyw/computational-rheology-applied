@@ -27,7 +27,7 @@
 | $\boldsymbol{\tau}_p$ | polymer contribution to the stress | all |
 | $N_1$, $N_2$ | first and second normal stress differences | 0–1, 6, 14 |
 | $\lambda$ | relaxation time (also an eigenvalue of $\mathbf{C}$, as stated) | all |
-| $\eta_s$, $\eta_p$, $\beta_s$ | solvent and polymer viscosities, and $\eta_s/(\eta_s + \eta_p)$ | 8, 12–14 |
+| $\eta_s$, $\eta_p$, $\beta_s$ | solvent and polymer viscosities; $\beta_s = \eta_s/\eta_p$ in Lecture 8 (monotonicity threshold $1/8$) and $\beta_s = \eta_s/(\eta_s + \eta_p)$ in Lectures 12–14 | 8, 12–14 |
 | $\mathrm{Wi}$ | Weissenberg number, relaxation time times deformation rate | all |
 | $\mathrm{El}$ | elasticity number $\lambda\eta_0/(\rho H^2)$ | 12 |
 | $\mathbf{Q}$, $b$ | connector vector of a dumbbell and the finite-extensibility parameter | 3–4, 6, 12 |

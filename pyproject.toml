@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=61"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,7 +7,8 @@ name = "engcomprheo"
 version = "1.0.0"
 description = "Constitutive models, Brownian dynamics of dumbbells and chains, log-conformation solvers, yield-stress flow, micro-macro methods, suspensions and microrheology: a small NumPy package, companion to the engcomprheo book of executed notebooks."
 readme = "README.md"
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE", "DATA_LICENSE.md"]
 authors = [{ name = "Yanwei Wang", email = "yanwei.wang@nu.edu.kz" }]
 requires-python = ">=3.10"
 dependencies = ["numpy>=1.24"]

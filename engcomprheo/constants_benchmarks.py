@@ -238,7 +238,7 @@ RHEO_ATLAS_DB: list[dict] = [
         "lecture": "12",
         "module_fn": "viscoelastic_fvm_2d.solve_1d_channel_viscoelastic_startup",
         "groups": "Wi, El, N_f",
-        "invariant": "Spatially correlated dW_k(t) makes div(tau_p) smooth against CONNFESSIT",
+        "invariant": "Spatially correlated dW_k(t) makes div(tau_p) smooth against CONNFFESSIT",
     },
     {
         "id": 20,
@@ -302,8 +302,20 @@ def waters_king_startup_poiseuille(
     """Start-up of plane Poiseuille flow of an Oldroyd-B fluid: the series solution of Waters and King (1970)."""
     y = np.asarray(y_grid, dtype=float).ravel()
     t = np.asarray(t_vals, dtype=float).ravel()
-    if H_half <= 0.0 or rho <= 0.0 or eta_s < 0.0 or eta_p < 0.0 or (eta_s + eta_p) <= 0.0 or lam < 0.0:
-        raise ValueError("Require H_half > 0, rho > 0, non-negative viscosities with eta_0 > 0, and lam >= 0.")
+    if (
+        y.size == 0
+        or t.size == 0
+        or not (np.all(np.isfinite(y)) and np.all(np.isfinite(t)))
+        or not all(math.isfinite(v) for v in (dpdx_neg, H_half, rho, eta_s, eta_p, lam))
+        or n_modes < 1
+        or H_half <= 0.0
+        or rho <= 0.0
+        or eta_s < 0.0
+        or eta_p < 0.0
+        or (eta_s + eta_p) <= 0.0
+        or lam < 0.0
+    ):
+        raise ValueError("Require finite H_half > 0, rho > 0, n_modes >= 1, non-negative viscosities with eta_0 > 0, and lam >= 0.")
     if np.any(t < 0.0) or np.any(np.abs(y) > H_half + 1e-12):
         raise ValueError("Require t >= 0 and y in [-H_half, +H_half].")
 
@@ -336,9 +348,12 @@ def waters_king_startup_poiseuille(
             dm = disc[m]
             if dm > 1e-18:
                 om = math.sqrt(dm) / (2.0 * a_c)
-                c1 = 0.5 * (w0 + (v0 + gm * w0) / om)
-                c2 = 0.5 * (w0 - (v0 + gm * w0) / om)
-                w_modes[:, m] = c1 * np.exp((-gm + om) * t) + c2 * np.exp((-gm - om) * t)
+                # Rationalized slow root avoids catastrophic cancellation in (-gm + om) when lam -> 0 or k_n >> 1:
+                r_fast = -(gm + om)
+                r_slow = -(c_c[m] / a_c) / (gm + om)
+                c1 = (v0 - r_fast * w0) / (r_slow - r_fast)
+                c2 = (r_slow * w0 - v0) / (r_slow - r_fast)
+                w_modes[:, m] = c1 * np.exp(r_slow * t) + c2 * np.exp(r_fast * t)
             elif dm < -1e-18:
                 om = math.sqrt(-dm) / (2.0 * a_c)
                 w_modes[:, m] = np.exp(-gm * t) * (w0 * np.cos(om * t) + ((v0 + gm * w0) / om) * np.sin(om * t))

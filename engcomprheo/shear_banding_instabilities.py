@@ -45,7 +45,16 @@ def steady_johnson_segalman_curve(
 ) -> dict:
     """Steady flow curve of the Johnson-Segalman model in homogeneous shear, and the shear rates at its maximum and minimum."""
     gdot = np.asarray(rates, dtype=float).ravel()
-    if gdot.size == 0 or np.any(gdot < 0.0) or G0 <= 0.0 or lam <= 0.0 or eta_s < 0.0 or not (0.0 <= xi_slip <= 2.0):
+    if (
+        gdot.size == 0
+        or not np.all(np.isfinite(gdot))
+        or np.any(gdot < 0.0)
+        or not all(math.isfinite(v) for v in (G0, lam, eta_s, xi_slip))
+        or G0 <= 0.0
+        or lam <= 0.0
+        or eta_s < 0.0
+        or not (0.0 <= xi_slip <= 2.0)
+    ):
         raise ValueError("Invalid parameters for steady_johnson_segalman_curve.")
 
     alpha_xi = float(xi_slip * (2.0 - xi_slip))
@@ -91,7 +100,16 @@ def solve_1d_diffusive_johnson_segalman(
     init_perturbation: float = 0.03,
 ) -> dict:
     """Diffusive Johnson-Segalman model in plane Couette flow in one dimension (stress diffusion implicit)."""
-    if wi_applied <= 0.0 or beta_s <= 0.0 or not (0.0 < xi_slip < 2.0) or l_diff < 0.0 or ny < 8 or dt <= 0.0:
+    if (
+        not all(math.isfinite(v) for v in (wi_applied, beta_s, xi_slip, l_diff, t_end, dt, init_perturbation))
+        or wi_applied <= 0.0
+        or beta_s <= 0.0
+        or not (0.0 < xi_slip < 2.0)
+        or l_diff < 0.0
+        or ny < 8
+        or t_end <= 0.0
+        or dt <= 0.0
+    ):
         raise ValueError("Invalid parameters for solve_1d_diffusive_johnson_segalman.")
 
     dy = 1.0 / float(ny)
@@ -166,7 +184,19 @@ def solve_1d_vcm_wormlike_micelles(
     dt: float = 0.015,
 ) -> dict:
     """Two-species model of wormlike micelles that break and recombine (Vasquez, McKinley and Cook, 2007), in plane Couette flow in one dimension."""
-    if wi_applied <= 0.0 or ny < 8 or dt <= 0.0 or l_diff < 0.0 or beta_s <= 0.0:
+    if (
+        not all(math.isfinite(v) for v in (wi_applied, cA_eq, cB_eq, xi_scission, eps_short, beta_s, l_diff, t_end, dt))
+        or wi_applied <= 0.0
+        or cA_eq <= 0.0
+        or cB_eq <= 0.0
+        or xi_scission < 0.0
+        or eps_short <= 0.0
+        or beta_s <= 0.0
+        or l_diff < 0.0
+        or ny < 8
+        or t_end <= 0.0
+        or dt <= 0.0
+    ):
         raise ValueError("Invalid parameters for solve_1d_vcm_wormlike_micelles.")
 
     dy = 1.0 / float(ny)
@@ -185,6 +215,9 @@ def solve_1d_vcm_wormlike_micelles(
 
     n_steps = max(2, int(round(t_end / dt)))
     alpha_lap = float(dt) * ((float(l_diff) / dy) ** 2)
+    # Exact exponential integrating factor for stiff short-chain relaxation (lam_B = eps_short):
+    e_B = math.exp(-float(dt) / float(eps_short))
+    phi_B = (1.0 - e_B) * float(eps_short)
 
     for _ in range(n_steps):
         tau_p_xy = A_xy + 2.0 * eps_short * B_xy
@@ -195,23 +228,23 @@ def solve_1d_vcm_wormlike_micelles(
         stretch_work = np.maximum(0.0, gdot * A_xy / np.maximum(nA, 1e-4))
         cA = float(cA_eq) + float(xi_scission) * stretch_work
 
-        # Species reaction A <-> 2B strictly conserves nA + 0.5 * nB:
+        # Species reaction A <-> 2B: clamp reaction increment dnA itself so nA >= 0.02 and nB >= 0.02
+        # while strictly conserving total monomer nA + 0.5 * nB to machine precision:
         reac_A = 0.5 * float(cB_eq) * (nB**2) - cA * nA
-        nA_rhs = np.maximum(0.02, nA + dt * reac_A)
-        nB_rhs = np.maximum(0.02, nB - 2.0 * dt * reac_A)
-        nA = _solve_neumann_diffusion_1d(nA_rhs, alpha_lap)
-        nB = _solve_neumann_diffusion_1d(nB_rhs, alpha_lap)
+        dnA = np.clip(dt * reac_A, 0.02 - nA, 0.5 * (nB - 0.02))
+        nA = _solve_neumann_diffusion_1d(nA + dnA, alpha_lap)
+        nB = _solve_neumann_diffusion_1d(nB - 2.0 * dnA, alpha_lap)
 
         # Upper-convected + scission-coupled stress evolution for long (lam_A=1) and short (lam_B=eps_short) chains:
         dA_xy = gdot * nA - A_xy - cA * A_xy + 0.5 * float(cB_eq) * nB * B_xy
         dA_xx = 2.0 * gdot * A_xy - (A_xx - nA) - cA * A_xx + 0.5 * float(cB_eq) * nB * B_xx
-        dB_xy = (gdot * nB - B_xy / float(eps_short)) * 0.15
-        dB_xx = (2.0 * gdot * B_xy - (B_xx - nB) / float(eps_short)) * 0.15
-
         A_xy = _solve_neumann_diffusion_1d(A_xy + dt * dA_xy, alpha_lap)
         A_xx = _solve_neumann_diffusion_1d(np.maximum(0.05, A_xx + dt * dA_xx), alpha_lap)
-        B_xy = _solve_neumann_diffusion_1d(B_xy + dt * dB_xy, alpha_lap)
-        B_xx = _solve_neumann_diffusion_1d(np.maximum(0.05, B_xx + dt * dB_xx), alpha_lap)
+
+        B_xy_new = B_xy * e_B + phi_B * (gdot * nB)
+        B_xx_new = nB + (B_xx - nB) * e_B + phi_B * (2.0 * gdot * B_xy_new)
+        B_xy = _solve_neumann_diffusion_1d(B_xy_new, alpha_lap)
+        B_xx = _solve_neumann_diffusion_1d(np.maximum(0.05, B_xx_new), alpha_lap)
 
     tau_p_xy = A_xy + 2.0 * eps_short * B_xy
     sigma_final = float(beta_s * wi_applied) + float(np.mean(tau_p_xy))
@@ -239,8 +272,8 @@ def pakdel_mckinley_criterion(
     m_crit: float = 5.92,
 ) -> dict:
     """The dimensionless number M of the criterion of Pakdel and McKinley (1996) for elastic instability."""
-    if lam < 0.0 or m_crit <= 0.0:
-        raise ValueError("Require lam >= 0 and m_crit > 0.")
+    if not (math.isfinite(lam) and math.isfinite(m_crit)) or lam < 0.0 or m_crit <= 0.0:
+        raise ValueError("Require finite lam >= 0 and m_crit > 0.")
     u_abs = np.abs(np.asarray(speed, dtype=float))
     rad = np.maximum(np.abs(np.asarray(radius_of_curvature, dtype=float)), 1e-12)
     t11 = np.maximum(np.asarray(tau_11, dtype=float), 0.0)

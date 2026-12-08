@@ -46,7 +46,7 @@ Each entry is a constitutive model or a numerical method of the book, with the l
 | Entry | Lecture | Function | Dimensionless groups | Property checked |
 |---|:-:|---|---|---|
 | 18. Waters-King start-up solution | [12](../notebooks/part5_viscoelastic_flow/12_channel_startup_configuration_fields.ipynb) | `constants_benchmarks.waters_king_startup_poiseuille` | `El = Wi / Re, beta` | `Underdamped modes overshoot the steady velocity` |
-| 19. Brownian configuration fields | [12](../notebooks/part5_viscoelastic_flow/12_channel_startup_configuration_fields.ipynb) | `viscoelastic_fvm_2d.solve_1d_channel_viscoelastic_startup` | `Wi, El, N_f` | `Spatially correlated dW_k(t) makes div(tau_p) smooth against CONNFESSIT` |
+| 19. Brownian configuration fields | [12](../notebooks/part5_viscoelastic_flow/12_channel_startup_configuration_fields.ipynb) | `viscoelastic_fvm_2d.solve_1d_channel_viscoelastic_startup` | `Wi, El, N_f` | `Spatially correlated dW_k(t) makes div(tau_p) smooth against CONNFFESSIT` |
 | 20. DEVSS-G with log-conformation | [13](../notebooks/part5_viscoelastic_flow/13_devss_g_two_dimensional_solver.ipynb) | `viscoelastic_fvm_2d.solve_2d_viscoelastic_cavity` | `Wi, Re, beta` | `Elliptic velocity-gradient split stabilizes beta -> 0 collocated FVM` |
 | 21. Pakdel-McKinley criterion | [14](../notebooks/part5_viscoelastic_flow/14_cavity_flow_pakdel_mckinley.ipynb) | `shear_banding_instabilities.pakdel_mckinley_criterion` | `M_PM = sqrt((lam U / R) * (tau_11 / (eta0 * rate)))` | `Purely elastic instability at Re -> 0 when M_PM >= M_crit` |
 

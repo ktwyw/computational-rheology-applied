@@ -207,8 +207,16 @@ def integrate_homogeneous_constitutive(
 ) -> dict:
     """Integrate the Oldroyd-B, Giesekus or FENE-P model in homogeneous flow with the method 'log_psi' or 'direct_euler'."""
     t = np.asarray(t_grid, dtype=float).ravel()
-    if t.size < 2 or np.any(np.diff(t) <= 0.0) or lam <= 0.0 or eta_p <= 0.0:
-        raise ValueError("Require strictly increasing t_grid (len >= 2), lam > 0, and eta_p > 0.")
+    if (
+        t.size < 2
+        or not np.all(np.isfinite(t))
+        or np.any(np.diff(t) <= 0.0)
+        or not all(math.isfinite(v) for v in (lam, eta_p, eta_s, alpha_giesekus, b_fenep))
+        or lam <= 0.0
+        or eta_p <= 0.0
+        or eta_s < 0.0
+    ):
+        raise ValueError("Require finite strictly increasing t_grid (len >= 2), lam > 0, eta_p > 0, and eta_s >= 0.")
     if model not in ("oldroyd_b", "giesekus", "fenep"):
         raise ValueError("model must be 'oldroyd_b', 'giesekus', or 'fenep'.")
     if formulation not in ("log_psi", "direct_euler"):
@@ -216,15 +224,23 @@ def integrate_homogeneous_constitutive(
 
     L0 = np.asarray(L_fn(float(t[0])), dtype=float)
     d = L0.shape[0]
+    if model == "giesekus" and not (0.0 <= alpha_giesekus <= 1.0):
+        raise ValueError("Giesekus mobility parameter alpha_giesekus must lie in [0, 1].")
+    if model == "fenep" and b_fenep <= float(d):
+        raise ValueError(f"FENE-P extensibility parameter b_fenep must exceed dimension d = {d}.")
     G0 = float(eta_p / lam)
 
     C_hist = np.zeros((t.size, d, d), dtype=float)
     tau_p_hist = np.zeros((t.size, d, d), dtype=float)
     tau_tot_hist = np.zeros((t.size, d, d), dtype=float)
 
+    def _f_peterlin(C_cur: np.ndarray) -> float:
+        # Bird et al. convention: C_eq = I, f(I) = 1, tr(C) < b_fenep:
+        return (float(b_fenep) - float(d)) / max(1e-12, float(b_fenep) - float(np.trace(C_cur)))
+
     def _stress_from_C(C_cur: np.ndarray) -> np.ndarray:
         if model == "fenep":
-            f_p = 1.0 / max(1e-12, 1.0 - (float(np.trace(C_cur)) - d) / float(b_fenep))
+            f_p = _f_peterlin(C_cur)
             return G0 * (f_p * C_cur - np.eye(d))
         return G0 * (C_cur - np.eye(d))
 
@@ -235,10 +251,10 @@ def integrate_homogeneous_constitutive(
         if model == "giesekus":
             cm1 = C_cur - I_d
             return -(cm1 + float(alpha_giesekus) * (cm1 @ cm1)) / lam
-        f_p = 1.0 / max(1e-12, 1.0 - (float(np.trace(C_cur)) - d) / float(b_fenep))
+        f_p = _f_peterlin(C_cur)
         return -(f_p * C_cur - I_d) / lam
 
-    def _rhs_psi(Psi_cur: np.ndarray, t_val: float) -> np.ndarray:
+    def _rhs_psi(Psi_cur: np.ndarray, t_val: float) -> tuple[np.ndarray, float]:
         C_cur = exp_conformation(Psi_cur)
         L_cur = np.asarray(L_fn(t_val), dtype=float)
         dec = log_conformation_decompose(C_cur, L_cur)
@@ -247,10 +263,16 @@ def integrate_homogeneous_constitutive(
         R = dec["eigenvectors"]
         rel_C = _relax_C(C_cur)
         rel_eig = R.T @ rel_C @ R
-        # Exact Fréchet log derivative for commuting functions of C is C^-1 @ relax(C):
+        # Exact Frechet log derivative for commuting functions of C is C^-1 @ relax(C):
         rel_psi = R @ ((1.0 / ev)[:, None] * rel_eig) @ R.T
         out = dec["dPsi_dt_kinematic"] + 0.5 * (rel_psi + rel_psi.T)
-        return 0.5 * (out + out.T)
+        if model == "fenep":
+            tr_c = float(np.trace(C_cur))
+            fp = _f_peterlin(C_cur)
+            jac_stiff = (fp * fp * tr_c) / (lam * (float(b_fenep) - float(d)))
+        else:
+            jac_stiff = 0.0
+        return 0.5 * (out + out.T), jac_stiff
 
     C_cur = np.eye(d, dtype=float)
     Psi_cur = np.zeros((d, d), dtype=float)
@@ -264,10 +286,35 @@ def integrate_homogeneous_constitutive(
         dt = float(t[k + 1] - t[k])
         tk = float(t[k])
         if formulation == "log_psi":
-            k1 = _rhs_psi(Psi_cur, tk)
-            k2 = _rhs_psi(Psi_cur + 0.5 * dt * k1, tk + 0.5 * dt)
-            Psi_cur = Psi_cur + dt * k2
-            C_cur = exp_conformation(Psi_cur)
+            if model == "fenep":
+                t_cur = tk
+                t_target = float(t[k + 1])
+                dt_sub = dt
+                while t_cur < t_target - 1e-14:
+                    h = min(dt_sub, t_target - t_cur)
+                    k1, js1 = _rhs_psi(Psi_cur, t_cur)
+                    if js1 * h > 0.6 and h > 1e-7:
+                        dt_sub = max(1e-7, 0.45 / js1)
+                        continue
+                    Psi_mid = Psi_cur + 0.5 * h * k1
+                    if float(np.trace(exp_conformation(Psi_mid))) >= float(b_fenep) - 1e-7 and h > 1e-7:
+                        dt_sub = 0.5 * h
+                        continue
+                    k2, js2 = _rhs_psi(Psi_mid, t_cur + 0.5 * h)
+                    Psi_next = Psi_cur + h * k2
+                    if (float(np.trace(exp_conformation(Psi_next))) >= float(b_fenep) - 1e-7 or js2 * h > 0.8) and h > 1e-7:
+                        dt_sub = 0.5 * h
+                        continue
+                    Psi_cur = Psi_next
+                    t_cur += h
+                    if js2 * h < 0.2:
+                        dt_sub = min(dt, 1.5 * h)
+                C_cur = exp_conformation(Psi_cur)
+            else:
+                k1, _ = _rhs_psi(Psi_cur, tk)
+                k2, _ = _rhs_psi(Psi_cur + 0.5 * dt * k1, tk + 0.5 * dt)
+                Psi_cur = Psi_cur + dt * k2
+                C_cur = exp_conformation(Psi_cur)
         else:
             L_cur = np.asarray(L_fn(tk), dtype=float)
             dC = L_cur @ C_cur + C_cur @ L_cur.T + _relax_C(C_cur)

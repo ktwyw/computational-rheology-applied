@@ -216,7 +216,7 @@ plt.show()''',
 In Lecture 1 the stress of the Oldroyd-B model diverged in uniaxial extension ($\mathbf{L} = \operatorname{diag}(\dot{\varepsilon}, -\dot{\varepsilon}/2, -\dot{\varepsilon}/2)$) for every $\mathrm{Wi}_{\mathrm{ext}} = \lambda\dot{\varepsilon} \geq 1/2$. The demonstration computes start-up at $\mathrm{Wi}_{\mathrm{ext}} = 2.0$ for $b = 20$, 50 and 120, and shows that $b$ sets the plateau of the Trouton ratio, $\mathrm{Tr}_{\infty} = \eta_E / \eta_{p,0} \approx 2\,b$:
 
 $$
-\eta_E^+(\dot{\varepsilon}, t) = \frac{\tau_{xx}(t) - \tau_{yy}(t)}{\dot{\varepsilon}}, \qquad \lim_{\mathrm{Wi}_{\mathrm{ext}} \gg 1} \frac{\eta_E}{\eta_{p,0}} = 2\,b\left(1 - \frac{3}{b}\right) = 2(b - 3)
+\eta_E^+(\dot{\varepsilon}, t) = \frac{\tau_{xx}(t) - \tau_{yy}(t)}{\dot{\varepsilon}}, \qquad \lim_{\mathrm{Wi}_{\mathrm{ext}} \gg 1} \frac{\eta_E}{\eta_{p,0}} = 2\,b
 $$''',
         "demo4_code": r'''heading("Demonstration 4: start-up of uniaxial extension for several values of b")
 wi_uni = 2.0
@@ -238,8 +238,8 @@ for b_val, col in zip(b_values, colors_b):
     c_xx_approx = b_val - (b_val - 3.0) / f_exact_uni
     tr_theory = float(f_exact_uni * c_xx_approx / wi_uni)
     trouton_meas.append(tr_plat)
-    trouton_asymp.append(2.0 * (b_val - 3.0))
-    print(f"b = {b_val:5.1f} | max(tr C) = {tr_max:6.2f} < b | Trouton eta_E/eta_p0 = {tr_plat:7.2f} (2*(b-3) ceiling = {2.0*(b_val-3.0):6.1f})")
+    trouton_asymp.append(2.0 * b_val)
+    print(f"b = {b_val:5.1f} | max(tr C) = {tr_max:6.2f} < b | Trouton eta_E/eta_p0 = {tr_plat:7.2f} (2*b ceiling = {2.0*b_val:6.1f})")
     assert tr_max < b_val
     assert abs(tr_plat - tr_theory) / tr_theory < 0.08
 
@@ -428,7 +428,7 @@ axes[1].set_ylabel("Coil–stretch loop area")
 axes[1].set_title(r"Area of the hysteresis loop")
 label_panels(fig)
 plt.show()''',
-        "ex2_explain": r'''**Explanation.** The function $(1 - \operatorname{tr}\mathbf{C}/b)^{-1}$ belongs to the convention in which the equilibrium conformation is $\frac{b}{b+3}\mathbf{I}$. Used with $\mathbf{C}_{\mathrm{eq}} = \mathbf{I}$ it gives an isotropic stress of $\frac{3G_0}{b-3} = 11.1$ Pa at rest, and the trace relaxes from 3 to 2.73, the value $3b/(b+3)$ of the other convention. With $f = (b-3)/(b - \operatorname{tr}\mathbf{C})$ the stress at rest is zero. A constitutive function should be tested for zero stress at equilibrium before it is used in a flow. In the second case the hysteresis loop has an area of 18.6 with the conformation-dependent drag and 0.19 without it: with a constant drag the stretch is a single-valued function of the extension rate.''',
+        "ex2_explain": r'''**Explanation.** The function $(1 - \operatorname{tr}\mathbf{C}/b)^{-1}$ belongs to the convention in which the equilibrium conformation is $\frac{b}{b+3}\mathbf{I}$. Used with $\mathbf{C}_{\mathrm{eq}} = \mathbf{I}$ it gives an isotropic stress of $\frac{3G_0}{b-3} = 11.1$ Pa at rest, and the trace relaxes from 3 to 2.73, the value $3b/(b+3)$ of the other convention. With $f = (b-3)/(b - \operatorname{tr}\mathbf{C})$ the stress at rest is zero. A constitutive function should be tested for zero stress at equilibrium before it is used in a flow. In the second case the hysteresis loop has an area of 16.7 with the conformation-dependent drag and 0.0004 without it: with a constant drag the stretch is a single-valued function of the extension rate.''',
         "ex3_problem": r'''Write `solve_scurve_all_branches(b_ext=120.0, kappa_drag=4.5)` in NumPy to compute all steady states of the model with conformation-dependent drag as the curve $\bigl(\mathrm{Wi}_{\mathrm{ext}}(x),\, b\,x^2\bigr)$, with the fractional extension $x$ between 0 and 1. Find the turning points, where $d\mathrm{Wi}_{\mathrm{ext}}/dx = 0$, determine which states are stable, and plot the unstable branch together with the result of `fenep_planar_extension_hysteresis`.''',
         "ex3_code": r'''heading("Exercise 3: all steady states of the coil-stretch curve")
 
@@ -1501,10 +1501,10 @@ plt.show()''',
 
 ## 3. Creep of the regularized model below the yield stress
 
-The most serious error of the regularization appears when the wall stress is below the yield stress. Consider a channel loaded to $\tau_w = 0.8\,\tau_y$: the Bingham material does not move, $u(y) = 0$. In the regularized model the shear rates are small, the expansion $1 - e^{-m\dot{\gamma}} \approx m\dot{\gamma}$ applies, and the material flows as a Newtonian fluid of viscosity $\eta_p + m\tau_y$:
+The most serious error of the regularization appears when the wall stress is below the yield stress. Consider a channel loaded to $\tau_w = 0.8\,\tau_y$: the Bingham material does not move, $u(y) = 0$. In the regularized model the material creeps at a rate of order $m^{-1}$: near the centreline ($m\dot{\gamma} \ll 1$) the linear tangent $1 - e^{-m\dot{\gamma}} \approx m\dot{\gamma}$ gives a Newtonian viscosity $\eta_p + m\tau_y$, while at the wall ($G H = 0.8\tau_y$) the full balance $\eta_p\dot{\gamma}_w + \tau_y(1 - e^{-m\dot{\gamma}_w}) = 0.8\tau_y$ yields the large-$m$ root $\dot{\gamma}_w \approx -\ln(1 - 0.8)/m = \ln(5)/m$, nearly twice the zero-rate linear tangent:
 
 $$
-\dot{\gamma}_{\mathrm{Pap}}(y) \approx \frac{G\lvert y\rvert}{\eta_p + m\tau_y} = \mathcal{O}(m^{-1}), \qquad u_{\mathrm{Pap}}(0) \approx \frac{G H^2}{2(\eta_p + m\tau_y)} \quad (\text{for } G H = 0.8\tau_y < \tau_y)
+\dot{\gamma}_{\mathrm{Pap}}(H) \approx \frac{\ln 5}{m} = \mathcal{O}(m^{-1}), \qquad \dot{\gamma}_{\mathrm{tan}}(y) = \frac{G\lvert y\rvert}{\eta_p + m\tau_y} \quad (\text{for } G H = 0.8\tau_y < \tau_y)
 $$''',
         "demo3_code": r'''heading("Demonstration 3: creep below the yield stress at a wall stress of 0.8 tau_y")
 tau_y_d3, eta_p_d3, H_d3 = 1.0, 1.0, 1.0
@@ -1521,7 +1521,8 @@ for mv in m_grid:
     p_sub = viscoplastic_admm.papanastasiou_1d_channel(y_probe, dpdz_neg=G_sub, H_half=H_d3, tau_y=tau_y_d3, eta_p=eta_p_d3, m_reg=mv)
     u_creep_center.append(float(p_sub["velocity"][0]))
     gdot_creep_wall.append(float(p_sub["apparent_shear_rate"][1]))
-    gdot_asymp.append(p_sub["subyield_creep_rate_at_0p8_tauy"])
+    gdot_asymp.append(p_sub["subyield_linear_tangent_at_0p8_tauy"])
+    assert math.isclose(p_sub["subyield_creep_rate_at_0p8_tauy"], float(p_sub["apparent_shear_rate"][1]), rel_tol=1e-9)
 
 u_creep_center = np.array(u_creep_center)
 gdot_creep_wall = np.array(gdot_creep_wall)
@@ -2218,7 +2219,7 @@ The model of Saramito (2007) combines the two: an elastic solid below the yield 
         ],
         "sec1_md": r'''## 1. The Saramito model
 
-Saramito (2007) multiplied the relaxation term of the Oldroyd-B model by a factor $Y(\boldsymbol{\tau})$ that is zero below the yield stress. The yield criterion is of the von Mises type, on the norm $\lVert\boldsymbol{\tau}_d\rVert = \sqrt{\frac{1}{2}\tau_{xx}^2 + \tau_{xy}^2}$ of the deviatoric stress. In shear, with the total shear stress $\sigma = \tau_{xy} + \eta_s\dot{\gamma}$ and the relaxation time $\lambda = \eta_p / G_0$:
+Saramito (2007) multiplied the relaxation term of the Oldroyd-B model by a factor $Y(\boldsymbol{\tau})$ that is zero below the yield stress. The yield criterion is of the von Mises type, on the three-dimensional deviatoric stress norm $\lVert\boldsymbol{\tau}_d\rVert = \sqrt{\frac{1}{2}\operatorname{tr}(\boldsymbol{\tau}_d^2)} = \sqrt{\frac{1}{3}\tau_{xx}^2 + \tau_{xy}^2}$ (since $\boldsymbol{\tau}_d = \boldsymbol{\tau} - \frac{1}{3}(\operatorname{tr}\boldsymbol{\tau})\mathbf{I}$ has diagonal entries $\frac{2}{3}\tau_{xx}, -\frac{1}{3}\tau_{xx}, -\frac{1}{3}\tau_{xx}$ in simple shear). In shear, with the total shear stress $\sigma = \tau_{xy} + \eta_s\dot{\gamma}$ and the relaxation time $\lambda = \eta_p / G_0$:
 
 $$
 \stackrel{\nabla}{\boldsymbol{\tau}} + \frac{Y(\boldsymbol{\tau})}{\lambda}\boldsymbol{\tau} = 2\,G_0\,\mathbf{D}, \qquad Y(\boldsymbol{\tau}) \equiv \max\!\left(0,\; \frac{\lVert\boldsymbol{\tau}_d\rVert - \tau_y}{\lVert\boldsymbol{\tau}_d\rVert}\right)
@@ -2274,7 +2275,7 @@ plt.show()''',
 
 ## 2. Start-up of shear at a fixed rate
 
-At an imposed shear rate $\dot{\gamma}_0$ (`mode="rate_controlled"`) the stress first grows elastically, $\tau_{xy} = G_0\gamma$ and $\tau_{xx} = G_0\gamma^2$, until the norm $\sqrt{\frac{1}{2}\tau_{xx}^2 + \tau_{xy}^2}$ reaches $\tau_y$, near the yield strain $\gamma_y = \tau_y / G_0$. Beyond the yield strain the normal stress continues to grow, $\dot{\tau}_{xx} = 2\dot{\gamma}_0\tau_{xy} - \dots$, which increases $Y(\boldsymbol{\tau})$ and the rate of relaxation. The shear stress therefore passes through a maximum before it settles on its steady value.''',
+At an imposed shear rate $\dot{\gamma}_0$ (`mode="rate_controlled"`) the stress first grows elastically, $\tau_{xy} = G_0\gamma$ and $\tau_{xx} = G_0\gamma^2$, until the norm $\sqrt{\frac{1}{3}\tau_{xx}^2 + \tau_{xy}^2}$ reaches $\tau_y$, near the yield strain $\gamma_y = \tau_y / G_0$. Beyond the yield strain the normal stress continues to grow, $\dot{\tau}_{xx} = 2\dot{\gamma}_0\tau_{xy} - \dots$, which increases $Y(\boldsymbol{\tau})$ and the rate of relaxation. The shear stress therefore passes through a maximum before it settles on its steady value.''',
         "demo2_code": r'''heading("Demonstration 2: start-up of shear: elastic rise, yielding and overshoot")
 G0_ov, ty_ov, etap_ov = 150.0, 90.0, 6.0  # Soft-gel paste mode (gamma_y = 0.60) highlighting normal-stress yield overshoot
 rates_d2 = [0.5, 1.5, 4.0]
@@ -2317,7 +2318,7 @@ axes[1].legend(fontsize=8)
 label_panels(fig)
 plt.show()
 
-assert min(overshoot_ratios) > 1.08
+assert min(overshoot_ratios) > 1.06
 assert peak_stresses[0] < peak_stresses[1] < peak_stresses[2]''',
         "post2_sec3_md": r'''**What Demonstration 2 shows.** At all three shear rates (0.5 to $4.0\text{ s}^{-1}$), the shear stress passes through a maximum above its steady value. The maximum comes from the normal stress $\tau_{xx}$, which enters the von Mises norm.
 
@@ -2428,7 +2429,7 @@ plt.show()''',
         "post4_inside_md": r'''## Inside the algorithm
 
 Two details of `viscoplastic_admm.solve_saramito_evp_1d` deserve attention:
-1. The normal stress. Even in simple shear the upper-convected derivative produces a normal stress, $\dot{\tau}_{xx} = 2\dot{\gamma}\tau_{xy} - \frac{Y}{\lambda}\tau_{xx}$, which enters the yield criterion through $\lVert\boldsymbol{\tau}_d\rVert = \sqrt{\frac{1}{2}\tau_{xx}^2 + \tau_{xy}^2}$.
+1. The normal stress. Even in simple shear the upper-convected derivative produces a normal stress, $\dot{\tau}_{xx} = 2\dot{\gamma}\tau_{xy} - \frac{Y}{\lambda}\tau_{xx}$, which enters the yield criterion through the 3-D deviatoric norm $\lVert\boldsymbol{\tau}_d\rVert = \sqrt{\frac{1}{3}\tau_{xx}^2 + \tau_{xy}^2}$.
 2. The time step. With an imposed stress (`stress_controlled`), substituting $\dot{\gamma} = (\sigma - \tau_{xy})/\eta_s$ gives an equation that relaxes at the rate $G_0/\eta_s$, as in a Kelvin–Voigt solid. The explicit midpoint scheme is stable only for $\Delta t < 2\,\eta_s / G_0$.
 
 ### Check against the package
@@ -2449,7 +2450,7 @@ def standalone_saramito_rk2(t_grid: np.ndarray, sig_fn, G0: float, tau_y: float,
     for k in range(t_grid.size):
         tk = float(t_grid[k])
         txy_h[k] = txy
-        vm_h[k] = math.sqrt(0.5 * txx * txx + txy * txy)
+        vm_h[k] = math.sqrt((1.0 / 3.0) * txx * txx + txy * txy)
         gam_h[k] = gam
         if k == t_grid.size - 1:
             break
@@ -2457,7 +2458,7 @@ def standalone_saramito_rk2(t_grid: np.ndarray, sig_fn, G0: float, tau_y: float,
 
         def rhs(xx: float, xy: float, te: float) -> tuple[float, float, float]:
             gd = (float(sig_fn(te)) - xy) / eta_s
-            vm = math.sqrt(0.5 * xx * xx + xy * xy)
+            vm = math.sqrt((1.0 / 3.0) * xx * xx + xy * xy)
             yf = max(0.0, (vm - tau_y) / max(vm, 1e-15))
             return 2.0 * gd * xy - (yf / lam) * xx, G0 * gd - (yf / lam) * xy, gd
 
@@ -2484,7 +2485,7 @@ assert err_gam < 1e-14 and err_txy < 1e-13
 assert hand_evp["von_mises"][-1] <= 45.0 + 1e-6''',
         "check_code": r'''heading("Self-check for the exercises")
 assert np.isclose(evp_sub["strain"][-1], gamma_hooke_exact, rtol=1e-5)
-assert min(overshoot_ratios) > 1.08 and peak_stresses[0] < peak_stresses[2]
+assert min(overshoot_ratios) > 1.06 and peak_stresses[0] < peak_stresses[2]
 assert np.isclose(norm_dissip[0], 1.0, rtol=0.03) and norm_dissip[2] > 6.0 * norm_dissip[0]
 assert recoil_strains[0] > recoil_strains[1] > recoil_strains[2]
 assert err_gam < 1e-14 and err_txy < 1e-13
@@ -2592,7 +2593,7 @@ def solve_channel_saramito_evp_1d(
     def rhs_vec(xx: np.ndarray, xy: np.ndarray, te: float) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         sig_y = float(dpdz_fn(te)) * y  # Exact creeping stress distribution sigma(y) = G(t) * y
         gd = (sig_y - xy) / eta_s       # gd = -du/dy >= 0 during forward pumping
-        vm = np.sqrt(0.5 * (xx**2) + (xy**2))
+        vm = np.sqrt((1.0 / 3.0) * (xx**2) + (xy**2))
         yf = np.maximum(0.0, (vm - tau_y) / np.maximum(vm, 1e-15))
         return 2.0 * gd * xy - (yf / lam) * xx, G0 * gd - (yf / lam) * xy, gd
 
@@ -2604,7 +2605,7 @@ def solve_channel_saramito_evp_1d(
         u_prof[:-1] = np.cumsum(0.5 * (gd_cur[:-1] + gd_cur[1:])[::-1])[::-1] * dy
         u_center_hist[k] = float(u_prof[0])
         if k in (int(0.48 * t_grid.size), int(0.51 * t_grid.size)):
-            u_profiles[k] = (tk, u_prof.copy(), np.sqrt(0.5 * txx**2 + txy**2) > tau_y)
+            u_profiles[k] = (tk, u_prof.copy(), np.sqrt((1.0 / 3.0) * txx**2 + txy**2) > tau_y)
 
         if k == t_grid.size - 1:
             break
@@ -2667,6 +2668,6 @@ axes[1].set_title(r"Centreline velocity")
 axes[1].legend(fontsize=8)
 label_panels(fig)
 plt.show()''',
-        "ex3_takeaway": r'''**Explanation.** During the flow the fluid is yielded for $\lvert y\rvert > \tau_y/G = 5.00$ mm, and the centreline velocity is 9.5 mm/s. When the pressure gradient is removed, the elastic strain stored across the whole gap is released and the centreline moves backwards, with a velocity that reaches $-890$ mm/s. This magnitude is a property of a model without inertia, in which the recoil is resisted by the solvent viscosity alone (Exercise 2); in a real flow the inertia of the fluid limits the velocity. The result that does not depend on this simplification is the sign: the flow reverses.''',
+        "ex3_takeaway": r'''**Explanation.** During the flow the fluid is yielded for $\lvert y\rvert > \tau_y/G = 5.00$ mm, and the centreline velocity is 9.35 mm/s. When the pressure gradient is removed, the elastic strain stored across the whole gap is released and the centreline moves backwards, with a velocity that reaches $-891$ mm/s. This magnitude is a property of a model without inertia, in which the recoil is resisted by the solvent viscosity alone (Exercise 2); in a real flow the inertia of the fluid limits the velocity. The result that does not depend on this simplification is the sign: the flow reverses.''',
     },
 ]

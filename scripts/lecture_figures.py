@@ -21,13 +21,13 @@ CAPTIONS = {
         "demo1": '(a) In a stretching flow $C_{xx}$ grows exponentially while $\\Psi_{xx} = \\ln C_{xx}$ grows linearly. (b) A flow that reverses at $t = 1$ s, integrated with the step $\\Delta t = 0.5$ s for $\\lambda = 0.22$ s: the smallest eigenvalue of $\\mathbf{C}$ from the direct Euler update becomes negative, that of the log-conformation update stays positive (symmetric logarithmic axis).',
         "demo2": 'The decomposition as the two eigenvalues of $\\mathbf{C}$ approach each other. (a) The formula for $\\tilde\\Omega_{12}$ diverges as $1/(\\lambda_1 - \\lambda_2)$; the package switches to the limiting form below a gap of about $10^{-7}$. (b) The kinematic part of $\\dot{\\boldsymbol{\\Psi}}$ tends to $2\\mathbf{D}$ in proportion to the gap.',
         "demo3": '(a) Map over the Weissenberg number and the time step: the direct Euler update keeps $\\mathbf{C}$ positive definite in the green cells only (10 of 100); the log-conformation update does so in all 100. (b) Error of $N_1$ for the second-order log-conformation scheme against the time step; the fitted order is 1.94.',
-        "demo4": 'FENE-P model ($b = 60$) in a pulse of mixed shear and planar extension with a peak rate of $24/\\lambda$. (a) The trace of $\\mathbf{C}$ stays below $b + 3 = 63$. (b) Principal stress difference (left axis) and extinction angle (right axis).',
+        "demo4": 'FENE-P model ($b = 60$) in a pulse of mixed shear and planar extension with a peak rate of $24/\\lambda$. (a) The trace of $\\mathbf{C}$ stays below $b = 60$. (b) Principal stress difference (left axis) and extinction angle (right axis).',
     },
     "03": {
         "demo1": '(a) Magnitude of the Hookean, FENE and wormlike-chain spring forces against the fractional extension. (b) The root $R$ of the cubic equation of the semi-implicit step against the norm of its right-hand side: it stays below $\\sqrt{b} = 7$ for every input.',
         "demo2": 'FENE dumbbells ($b = 25$) in start-up of shear. (a) Mean-square extension with the explicit Euler step, which exceeds $b$, with the semi-implicit step at the same $\\Delta t$, and with a fine reference step. (b) Shear stress of the semi-implicit run against the fine reference.',
         "demo3": 'Steady shear of FENE dumbbells from Brownian dynamics. (a) Polymer viscosity for $b = 20$ and 60. (b) First normal stress coefficient for $b = 20$. The dotted lines are the Hookean values.',
-        "demo4": '(a) Uniaxial extension above the coil–stretch transition: the Hookean dumbbells extend without bound, the FENE and wormlike-chain dumbbells ($b = 30$) reach a plateau below $b$. (b) Error of $\\langle Q^2\\rangle$ at $t = 1.5$ against the time step; with this ensemble the statistical error hides the first-order trend (dashed).',
+        "demo4": '(a) Uniaxial extension above the coil–stretch transition: the Hookean dumbbells extend without bound, the FENE and wormlike-chain dumbbells ($b = 30$) reach a plateau below $b$. (b) Error of $\\langle Q^2\\rangle$ at $t = 1.2$ against the time step; with this ensemble the statistical error hides the first-order trend (dashed).',
     },
     "04": {
         "demo1": 'FENE dumbbells ($b = 40$, 1500 trajectories) at a low shear rate. (a) The raw estimate of the shear stress with its 95 % interval, and the estimate with the Hookean control variate. (b) Standard error of the two estimates.',
@@ -44,7 +44,7 @@ CAPTIONS = {
     "06": {
         "demo1": 'Steady shear. (a) Polymer viscosity: constant for FENE-CR, shear thinning for FENE-P, where the integration agrees with the root of the cubic $f^3 - f^2 = 2\\mathrm{Wi}^2/b$. (b) First normal stress difference of the two models.',
         "demo2": 'Start-up of shear: the FENE-P closure against Brownian dynamics of FENE dumbbells (1800 trajectories, with control variate and 95 % interval). (a) The closure overshoots the peak stress by 9.5 % and agrees at steady state. (b) Mean-square extension.',
-        "demo3": 'Steady planar extension of the FENE-P model ($b = 120$) swept up and down in rate. (a) With the drag $\\zeta/\\zeta_0 = 1 + \\kappa x^2$ the two sweeps differ over a range of rates (shaded). (b) With constant drag the two sweeps nearly coincide.',
+        "demo3": 'Steady planar extension of the FENE-P model ($b = 120$) swept up and down in rate. (a) With the drag $\\zeta/\\zeta_0 = 1 + \\kappa x^2$ the two sweeps differ over a range of rates (shaded). (b) With constant drag the two sweeps coincide.',
         "demo4": 'Start-up of uniaxial extension of the FENE-P model for three values of $b$. (a) Transient extensional viscosity divided by $\\eta_{p,0}$; the dotted line is the Newtonian value 3. (b) $\\mathrm{tr}\\,\\mathbf{C}/b$, which stays below 1.',
     },
     "07": {
@@ -66,14 +66,14 @@ CAPTIONS = {
         "demo4": 'Relative error of the flow rate of the Papanastasiou model against the ratio of its largest to its smallest viscosity, $1 + m\\tau_y/\\eta_p$; the colour is $\\log_{10} m$. The error falls only as fast as the ratio grows.',
     },
     "10": {
-        "demo1": '(a) Newtonian velocity from the discrete sine transform solver. (b) Relative error of the flow rate against the series solution for a square duct; the fitted order is 1.99.',
+        "demo1": '(a) Newtonian velocity from the discrete sine transform solver. (b) Relative error of the flow rate against the series solution for a square duct; the fitted order is 2.00.',
         "demo2": 'Bingham flow in a square duct from the augmented Lagrangian method. (a) Axial velocity. (b) Magnitude of the rate of strain $\\mathbf{d}$; the white contour bounds the central plug, and the corners are also unyielded.',
         "demo3": '(a) Flow rate against the Bingham number; it vanishes near the limit $2/(2+\\sqrt{\\pi}) \\approx 0.530$ (dashed). (b) Fraction of the cross-section that is unyielded.',
-        "demo4": '(a) Larger of the primal and dual residuals against the iteration number for four values of the penalty $r$. The flow rate is the same for all four to within $10^{-5}$. (b) Number of iterations needed to bring the residual below $10^{-5}$: about ten times fewer for the largest penalty than for the smallest.',
+        "demo4": '(a) Larger of the primal and dual residuals against the iteration number for four values of the penalty $r$. The flow rate is the same for all four to within $10^{-5}$. (b) Number of iterations needed to bring the residual below $10^{-5}$: about twenty-five times fewer for the largest penalty than for the smallest.',
     },
     "11": {
         "demo1": 'Saramito model with the parameters of `CARBOPOL_EVP` (assumed) under a constant stress. (a) At 30 Pa, below the yield stress, the strain stops at $\\sigma_0/G_0$; at 75 Pa it grows steadily. (b) Shear rate in the two cases.',
-        "demo2": 'Start-up at three shear rates. (a) Total shear stress against strain, with the elastic line $G_0\\gamma$. (b) Polymer shear stress; the peak exceeds the steady value by 9.5 to 12.8 %.',
+        "demo2": 'Start-up at three shear rates. (a) Total shear stress against strain, with the elastic line $G_0\\gamma$. (b) Polymer shear stress; the peak exceeds the steady value by 7.7 to 10.1 %.',
         "demo3": 'Oscillatory shear at three strain amplitudes. (a) Stress against strain divided by its amplitude; the dotted lines are $\\pm\\tau_y$. (b) Energy dissipated per cycle divided by that of the solvent alone; the dashed line is 1.',
         "demo4": 'A stress of 80 Pa removed at $t = 0.35$ s, for three elastic moduli. (a) Strain: part of it is recovered, more for a lower modulus. (b) Shear rate, which is negative just after the stress is removed.',
     },
@@ -87,7 +87,7 @@ CAPTIONS = {
         "demo1": '(a) Pressure from the cosine-transform solver for a manufactured right-hand side. (b) Maximum error against the number of cells per side; the fitted order is 2.00.',
         "demo2": 'The two-dimensional log-conformation step in plane Poiseuille flow. (a) Shear stress and first normal stress difference across the channel against the Oldroyd-B values. (b) Determinant of $\\mathbf{C}$ against $1 + (\\mathrm{Wi}\\,\\dot\\gamma)^2$.',
         "demo3": 'Cavity flow at a low solvent viscosity ratio for three values of the DEVSS-G parameter $\\alpha$. (a) Change of the velocity per step: it grows for $\\alpha = 0$ and decays for $\\alpha = 0.35$ and 0.8. (b) Horizontal velocity on the vertical midline at the end of the runs.',
-        "demo4": 'Cavity flow at $\\mathrm{Wi} = 0.9$ on a $25 \\times 25$ grid with a regularized lid. (a) Stream function, with the vortex centre at (0.46, 0.81). (b) Trace of $\\mathbf{C}$, largest under the lid near the downstream corner. (c) Pressure. (d) Change of the velocity per time step.',
+        "demo4": 'Cavity flow at $\\mathrm{Wi} = 0.9$ on a $25 \\times 25$ grid with a regularized lid. (a) Stream function, with the vortex centre at (0.46, 0.80). (b) Trace of $\\mathbf{C}$, largest under the lid near the downstream corner. (c) Pressure. (d) Change of the velocity per time step.',
     },
     "14": {
         "demo1": 'Cavity flow at $\\mathrm{Re} = 0.01$. (a) Horizontal position of the vortex centre (left axis) and the largest trace of $\\mathbf{C}$ (right axis) against $\\mathrm{Wi}$. (b) Streamlines of the Newtonian flow (grey) and at $\\mathrm{Wi} = 1.2$ (blue), with the two vortex centres.',
@@ -99,7 +99,7 @@ CAPTIONS = {
         "demo1": '(a) Mean velocity of the particles against height in a sheared box with Lees–Edwards boundaries, with the imposed linear profile. (b) Horizontal component of the minimum-image separation of a pair across the moving boundary against strain.',
         "demo2": 'Dissipative particle dynamics at three friction coefficients, with $\\sigma^2 = 2\\gamma k_BT$. (a) Kinetic temperature against the target 1.2. (b) Shear viscosity from the stress.',
         "demo3": 'Wyart–Cates model with the parameters of `SILICA_DST` (assumed) at four volume fractions. (a) Shear stress against shear rate; the curve bends back for $\\phi = 0.54$, and for $\\phi = 0.565 > \\phi_m$ the rate returns to zero at high stress. (b) Viscosity against shear rate.',
-        "demo4": 'Two-dimensional particle simulation at four shear rates. (a) Relative viscosity with friction ($\\mu = 1$), which rises by a factor 4.8, and without ($\\mu = 0$). (b) Fraction of contacts that carry friction.',
+        "demo4": 'Two-dimensional dense particle simulation ($\\phi = 0.80$) at four shear rates. (a) Relative viscosity with friction ($\\mu = 1$), which rises by a factor 1.90, and without ($\\mu = 0$, constant at 1.00). (b) Fraction of contacts that carry friction.',
     },
     "16": {
         "demo1": 'A probe in a viscoelastic medium. (a) Mean-square displacement of 1800 simulated probes against the exact result. (b) Logarithmic slope of the exact result: near 1 at short times, 0.03 at its minimum, rising again at long times.',
@@ -182,9 +182,9 @@ SOLUTION_CAPTIONS = {
         "ex3": 'A separate implementation of configuration fields (circles) coincides with the package (squares) and follows the exact solution to within the statistical error.',
     },
     "13": {
-        "ex1": 'Steady cavity flow for three values of $\\alpha$. (a) Horizontal velocity on the vertical midline. (b) Trace of $\\mathbf{C}$ in the row of cells under the lid. The results agree to within the discretization error.',
-        "ex2": 'Change of the velocity in the last step, without stabilization and with $\\alpha = 0.8$, for three solvent viscosity ratios. Without stabilization the run at $\\beta_s = 0.025$ does not converge.',
-        "ex3": '(a) Divergence of a test velocity field on the staggered grid. (b) Streamlines of the projected field, whose discrete divergence is $1.7 \\times 10^{-13}$ at most.',
+        "ex1": 'Steady cavity flow for three values of $\\alpha$. (a) Horizontal velocity on the vertical midline. (b) Trace of $\\mathbf{C}$ in the row of cells under the lid. The results coincide because the discrete DEVSS-G terms cancel identically at convergence.',
+        "ex2": 'Change of the velocity in the last step, without stabilization and with $\\alpha = 0.8$, for three solvent viscosity ratios. Without stabilization the run at $\\beta_s = 0.01$ does not converge.',
+        "ex3": '(a) Divergence of a test velocity field on the staggered grid. (b) Streamlines of the projected field, whose discrete divergence is $1.5 \\times 10^{-13}$ at most.',
     },
     "14": {
         "ex1": 'Critical Weissenberg number of the Pakdel–McKinley criterion with $M_{\\mathrm{crit}} = 5.92$ against the ratio of gap to radius of curvature, for two solvent viscosity ratios. The shaded region is above the criterion for $\\beta_s = 0.40$.',
@@ -203,7 +203,7 @@ SOLUTION_CAPTIONS = {
     },
     "17": {
         "ex1": '(a) Lubrication pressure drop of a channel with wall amplitude $\\varepsilon$ divided by that of a straight channel: quadrature against $(2+\\varepsilon^2)/[2(1-\\varepsilon^2)^{5/2}]$. (b) Smallest pressure gradient that moves `CARBOPOL_EVP` (assumed parameters): 9.0 kPa/m from the plane-channel formula, 17.0 kPa/m in a square duct.',
-        "ex2": 'A Newtonian calculation against the viscoelastic and viscoplastic ones. (a) Largest Pakdel–McKinley number: zero for the Newtonian fluid, 0.61 for the Oldroyd-B fluid, above the assumed limit. (b) Flow rate in the square duct: 0.56 for the Newtonian fluid, zero for the Bingham fluid at $\\mathrm{Bn} = 0.56$.',
+        "ex2": 'A Newtonian calculation against the viscoelastic and viscoplastic ones. (a) Largest Pakdel–McKinley number: zero for the Newtonian fluid, 0.60 for the Oldroyd-B fluid, above the assumed limit. (b) Flow rate in the square duct: 0.56 for the Newtonian fluid, zero for the Bingham fluid at $\\mathrm{Bn} = 0.56$.',
         "ex3": '(a) Largest Weissenberg number that keeps $M$ below 0.28, found by bisection, against the wall amplitude. (b) Dimensionless pressure drop at that rate.',
     },
 }

@@ -100,8 +100,19 @@ def papanastasiou_1d_channel(
 ) -> dict:
     """Velocity profile of the Papanastasiou-regularized Bingham model in a plane channel, from a root solve at each point."""
     y = np.asarray(y_grid, dtype=float).ravel()
-    if H_half <= 0.0 or eta_p <= 0.0 or tau_y < 0.0 or m_reg <= 0.0 or dpdz_neg < 0.0:
+    if (
+        y.size == 0
+        or not np.all(np.isfinite(y))
+        or not all(math.isfinite(v) for v in (dpdz_neg, H_half, tau_y, eta_p, m_reg))
+        or H_half <= 0.0
+        or eta_p <= 0.0
+        or tau_y < 0.0
+        or m_reg <= 0.0
+        or dpdz_neg < 0.0
+    ):
         raise ValueError("Invalid parameters for papanastasiou_1d_channel.")
+    if np.any(np.abs(y) > float(H_half) + 1e-12):
+        raise ValueError("Coordinate y exceeds channel half-width H_half.")
 
     tau_abs = float(dpdz_neg) * np.abs(y)
     gdot = np.zeros_like(y)
@@ -137,13 +148,26 @@ def papanastasiou_1d_channel(
     u_from_center[:-1] = np.cumsum(0.5 * (gd_dense[:-1] + gd_dense[1:])[::-1])[::-1] * dy_d
     u_prof = np.interp(np.abs(y), y_dense, u_from_center)
 
-    # Sub-yield creep velocity when wall stress tau_w = 0.8 * tau_y (exact Bingham velocity == 0.0):
-    g_creep_wall = (0.8 * tau_y) / (eta_p + m_reg * tau_y) if tau_y > 0.0 else 0.0
+    # Sub-yield creep rate at tau_w = 0.8 * tau_y (exact Bingham rate == 0.0):
+    # Linear zero-rate tangent approximation 0.8 * tau_y / (eta_p + m * tau_y) vs exact transcendental root:
+    g_linear_08 = (0.8 * tau_y) / (eta_p + m_reg * tau_y) if tau_y > 0.0 else 0.0
+    g_exact_08 = 0.0
+    if tau_y > 0.0:
+        t_sub = 0.8 * float(tau_y)
+        g_e = g_linear_08
+        for _ in range(40):
+            em = math.exp(-min(700.0, m_reg * g_e))
+            step = (eta_p * g_e + tau_y * (1.0 - em) - t_sub) / (eta_p + tau_y * m_reg * em)
+            g_e = max(0.0, g_e - step)
+            if abs(step) <= 1e-14 * (1.0 + g_e):
+                break
+        g_exact_08 = g_e
     return {
         "y": y,
         "velocity": u_prof,
         "apparent_shear_rate": gdot,
-        "subyield_creep_rate_at_0p8_tauy": float(g_creep_wall),
+        "subyield_creep_rate_at_0p8_tauy": float(g_exact_08),
+        "subyield_linear_tangent_at_0p8_tauy": float(g_linear_08),
     }
 
 
@@ -159,7 +183,18 @@ def solve_2d_duct_bingham_admm(
     tol: float = 1e-7,
 ) -> dict:
     """Bingham flow in a square duct with the augmented Lagrangian method; the Poisson step uses the discrete sine transform."""
-    if nx < 8 or ny < 8 or H_half <= 0.0 or eta_p <= 0.0 or tau_y < 0.0 or dpdz_neg < 0.0 or r_aug <= 0.0:
+    if (
+        nx < 8
+        or ny < 8
+        or max_iter < 1
+        or tol <= 0.0
+        or not all(math.isfinite(v) for v in (H_half, dpdz_neg, tau_y, eta_p, r_aug, tol))
+        or H_half <= 0.0
+        or eta_p <= 0.0
+        or tau_y < 0.0
+        or dpdz_neg < 0.0
+        or r_aug <= 0.0
+    ):
         raise ValueError("Invalid parameters for solve_2d_duct_bingham_admm.")
 
     # Interior nodal velocity u of shape (nx, ny) on [-H_half, +H_half]^2 with u = 0 on all 4 walls:
@@ -207,20 +242,20 @@ def solve_2d_duct_bingham_admm(
         u = _idst1_2d(_dst1_2d(rhs) / denom_spec)
         u = np.maximum(u, 0.0) if dpdz_neg >= 0.0 else u
 
-        # 2. Pointwise isotropic Euclidean soft-thresholding shrinkage for auxiliary strain rate d:
+        # 2. Pointwise isotropic Euclidean soft-thresholding shrinkage with Boyd over-relaxation (alpha = 1.5):
         gx, gy = _grad_cell(u)
-        sx = lam_x + r_aug * gx
-        sy = lam_y + r_aug * gy
+        gx_rel = 1.5 * gx - 0.5 * dx
+        gy_rel = 1.5 * gy - 0.5 * dy
+        sx = lam_x + r_aug * gx_rel
+        sy = lam_y + r_aug * gy_rel
         s_norm = np.hypot(sx, sy)
         shrink = np.maximum(0.0, 1.0 - float(tau_y) / np.maximum(s_norm, 1e-30)) / float(r_aug)
         dx_new = shrink * sx
         dy_new = shrink * sy
 
-        # 3. Glowinski-Dean dual multiplier update (with over-relaxation alpha = 1.5):
+        # 3. Consistent over-relaxed dual multiplier update:
         rx = gx - dx_new
         ry = gy - dy_new
-        gx_rel = 1.5 * gx - 0.5 * dx
-        gy_rel = 1.5 * gy - 0.5 * dy
         lam_x = lam_x + r_aug * (gx_rel - dx_new)
         lam_y = lam_y + r_aug * (gy_rel - dy_new)
 
@@ -266,10 +301,20 @@ def solve_saramito_evp_1d(
 ) -> dict:
     """The elastoviscoplastic model of Saramito (2007) in homogeneous shear, with imposed stress or imposed rate."""
     t = np.asarray(t_grid, dtype=float).ravel()
-    if t.size < 2 or np.any(np.diff(t) <= 0.0) or G0 <= 0.0 or tau_y < 0.0 or eta_p <= 0.0 or eta_s <= 0.0:
-        raise ValueError("Require increasing t_grid and positive G0, eta_p, eta_s (tau_y >= 0).")
     if mode not in ("stress_controlled", "rate_controlled"):
         raise ValueError("mode must be 'stress_controlled' or 'rate_controlled'.")
+    if (
+        t.size < 2
+        or not np.all(np.isfinite(t))
+        or np.any(np.diff(t) <= 0.0)
+        or not all(math.isfinite(v) for v in (G0, tau_y, eta_p, eta_s))
+        or G0 <= 0.0
+        or tau_y < 0.0
+        or eta_p <= 0.0
+        or eta_s < 0.0
+        or (mode == "stress_controlled" and eta_s <= 0.0)
+    ):
+        raise ValueError("Require finite increasing t_grid, G0 > 0, eta_p > 0, tau_y >= 0, and eta_s > 0 (or >= 0 in rate_controlled).")
 
     lam = eta_p / G0
     tau_xx = 0.0
@@ -282,16 +327,17 @@ def solve_saramito_evp_1d(
     strain_hist = np.zeros_like(t)
     yielded = np.zeros(t.size, dtype=bool)
 
-    def _von_mises_2d(txx: float, txy: float) -> float:
-        # Deviatoric second invariant norm ||tau_d|| = sqrt(txx^2 / 2 + txy^2) so pure shear txx=0 gives |txy|:
-        return math.sqrt(0.5 * txx * txx + txy * txy)
+    def _von_mises_3d(txx: float, txy: float) -> float:
+        # 3-D deviatoric von Mises norm (Saramito 2007): tau_d = tau - (tr tau / 3) I
+        # With tau_yy = tau_zz = 0, ||tau_d||_II = sqrt(0.5 * tau_d : tau_d) = sqrt(txx^2 / 3 + txy^2).
+        return math.sqrt((1.0 / 3.0) * txx * txx + txy * txy)
 
     for k in range(t.size):
         tk = float(t[k])
         f_in = float(forcing_fn(tk))
         gdot_cur = (f_in - tau_xy) / eta_s if mode == "stress_controlled" else f_in
         sig_cur = f_in if mode == "stress_controlled" else tau_xy + eta_s * gdot_cur
-        vm = _von_mises_2d(tau_xx, tau_xy)
+        vm = _von_mises_3d(tau_xx, tau_xy)
         stress_tot[k] = sig_cur
         tau_p_hist[k] = tau_xy
         gdot_hist[k] = gdot_cur
@@ -305,7 +351,7 @@ def solve_saramito_evp_1d(
         def _rhs(txx: float, txy: float, t_eval: float) -> tuple[float, float, float]:
             fin = float(forcing_fn(t_eval))
             gd = (fin - txy) / eta_s if mode == "stress_controlled" else fin
-            tnorm = _von_mises_2d(txx, txy)
+            tnorm = _von_mises_3d(txx, txy)
             y_fac = max(0.0, (tnorm - tau_y) / max(tnorm, 1e-15))
             d_txx = 2.0 * gd * txy - (y_fac / lam) * txx
             d_txy = G0 * gd - (y_fac / lam) * txy

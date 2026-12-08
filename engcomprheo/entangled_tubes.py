@@ -22,20 +22,27 @@ def solve_fenep_fenecr(
 ) -> dict:
     """Integrate the FENE-P or the FENE-CR model in three dimensions in the log-conformation form."""
     t = np.asarray(t_grid, dtype=float).ravel()
-    if t.size < 2 or np.any(np.diff(t) <= 0.0) or lam <= 0.0 or eta_p <= 0.0 or b_ext <= 3.0:
-        raise ValueError("Require increasing t_grid, lam > 0, eta_p > 0, and b_ext > 3.")
+    if (
+        t.size < 2
+        or not np.all(np.isfinite(t))
+        or np.any(np.diff(t) <= 0.0)
+        or not all(math.isfinite(v) for v in (lam, eta_p, b_ext))
+        or lam <= 0.0
+        or eta_p <= 0.0
+        or b_ext <= 3.0
+    ):
+        raise ValueError("Require finite increasing t_grid, lam > 0, eta_p > 0, and b_ext > 3.")
     if variant not in ("fenep", "fenecr"):
         raise ValueError("variant must be 'fenep' or 'fenecr'.")
 
-    # Equilibrium <tr C>_eq = 3 * b / (b + 5) in convention where F = f(C)*Q and tau_p = G0*(f(C)*C - I):
-    # Use standard Bird convention where C_eq = I and f(C) = (b - 3) / (b - tr(C)) so f(I) == 1
+    # Bird et al. convention: C_eq = I and f(C) = (b - 3) / (b - tr(C)) so f(I) == 1 and tr(C) < b:
     b = float(b_ext)
     G0 = float(eta_p / lam)
     I3 = np.eye(3, dtype=float)
 
     def _f_peterlin(C_m: np.ndarray) -> float:
         tr_c = float(np.trace(C_m))
-        return (b - 3.0) / max(1e-9, b - tr_c)
+        return (b - 3.0) / max(1e-12, b - tr_c)
 
     def _stress(C_m: np.ndarray) -> np.ndarray:
         fp = _f_peterlin(C_m)
@@ -43,17 +50,19 @@ def solve_fenep_fenecr(
             return G0 * (fp * C_m - I3)
         return G0 * fp * (C_m - I3)
 
-    def _rhs_psi(Psi_cur: np.ndarray, tk: float) -> np.ndarray:
+    def _rhs_psi(Psi_cur: np.ndarray, tk: float) -> tuple[np.ndarray, float]:
         C_cur = exp_conformation(Psi_cur)
         L_cur = np.asarray(L_fn(tk), dtype=float)
         dec = log_conformation_decompose(C_cur, L_cur)
+        tr_c = float(np.trace(C_cur))
         fp = _f_peterlin(C_cur)
         rel_C = -(fp * C_cur - I3) / lam if variant == "fenep" else -fp * (C_cur - I3) / lam
         ev = dec["eigenvalues"]
         R = dec["eigenvectors"]
         rel_psi = R @ ((1.0 / ev)[:, None] * (R.T @ rel_C @ R)) @ R.T
         out = dec["dPsi_dt_kinematic"] + 0.5 * (rel_psi + rel_psi.T)
-        return 0.5 * (out + out.T)
+        jac_stiff = (fp * fp * tr_c) / (lam * (b - 3.0))
+        return 0.5 * (out + out.T), jac_stiff
 
     Psi = np.zeros((3, 3), dtype=float)
     C_hist = np.zeros((t.size, 3, 3), dtype=float)
@@ -62,11 +71,30 @@ def solve_fenep_fenecr(
     C_hist[0] = I3
 
     for k in range(t.size - 1):
-        dt = float(t[k + 1] - t[k])
-        tk = float(t[k])
-        k1 = _rhs_psi(Psi, tk)
-        k2 = _rhs_psi(Psi + 0.5 * dt * k1, tk + 0.5 * dt)
-        Psi = Psi + dt * k2
+        dt_tot = float(t[k + 1] - t[k])
+        t_cur = float(t[k])
+        t_target = float(t[k + 1])
+        dt_sub = dt_tot
+        # Jacobian-aware adaptive RK2 sub-stepping prevents tr(C) >= b singularity overshoots at high Wi:
+        while t_cur < t_target - 1e-14:
+            h = min(dt_sub, t_target - t_cur)
+            k1, js1 = _rhs_psi(Psi, t_cur)
+            if js1 * h > 0.6 and h > 1e-7:
+                dt_sub = max(1e-7, 0.45 / js1)
+                continue
+            Psi_mid = Psi + 0.5 * h * k1
+            if float(np.trace(exp_conformation(Psi_mid))) >= b - 1e-7 and h > 1e-7:
+                dt_sub = 0.5 * h
+                continue
+            k2, js2 = _rhs_psi(Psi_mid, t_cur + 0.5 * h)
+            Psi_next = Psi + h * k2
+            if (float(np.trace(exp_conformation(Psi_next))) >= b - 1e-7 or js2 * h > 0.8) and h > 1e-7:
+                dt_sub = 0.5 * h
+                continue
+            Psi = Psi_next
+            t_cur += h
+            if js2 * h < 0.2:
+                dt_sub = min(dt_tot, 1.5 * h)
         C_cur = exp_conformation(Psi)
         C_hist[k + 1] = C_cur
         tau_hist[k + 1] = _stress(C_cur)
@@ -86,26 +114,33 @@ def fenep_planar_extension_hysteresis(
     b_ext: float = 120.0,
     include_conformation_dependent_drag: bool = True,
 ) -> dict:
-    """Coil-stretch hysteresis in planar extension with a conformation-dependent drag."""
+    """Coil-stretch hysteresis in planar extension using de Gennes's deterministic (b >> 1) reduced equation with conformation-dependent drag."""
     wi = np.asarray(wi_grid, dtype=float).ravel()
-    if wi.size < 3 or np.any(wi <= 0.0) or b_ext <= 10.0:
-        raise ValueError("Require positive wi_grid (len >= 3) and b_ext > 10.")
+    if wi.size < 3 or not np.all(np.isfinite(wi)) or np.any(wi <= 0.0) or not math.isfinite(b_ext) or b_ext <= 10.0:
+        raise ValueError("Require finite positive wi_grid (len >= 3) and b_ext > 10.")
 
-    # De Gennes hydrodynamic drag boost zeta(x)/zeta_0 = 1 + kappa * x^2 creates classic S-curve bistability:
+    # De Gennes hydrodynamic drag boost zeta(x)/zeta_0 = 1 + kappa * x^2 creates classic S-curve bistability
+    # in the deterministic reduced ODE dx/dt = 2*Wi*x - x / [(1 - x^2)*(1 + kappa*x^2)]:
     kappa_drag = 4.5 if include_conformation_dependent_drag else 0.0
 
     def _solve_branch(wi_seq: np.ndarray, x_init: float) -> np.ndarray:
         out = np.zeros_like(wi_seq)
         x = x_init
         dt = 0.05
+        x_floor = 0.02 / math.sqrt(b_ext)
         for idx, w_val in enumerate(wi_seq):
-            # Relax dx/dt = 2 * w_val * x - f_peterlin(x) * x / (1 + kappa * x^2) to steady attractor:
-            for _ in range(900):
-                f_p = 1.0 / max(1e-6, 1.0 - x * x)
+            w_f = float(w_val)
+            # Converge dx/dt = 2 * Wi * x - x / [(1 - x^2)*(1 + kappa*x^2)] tightly to steady attractor:
+            for _ in range(5000):
+                f_p = 1.0 / max(1e-7, 1.0 - x * x)
                 drag_boost = 1.0 + kappa_drag * (x * x)
-                dx = 2.0 * float(w_val) * (1.0 - x * x) * 0.0 + (2.0 * float(w_val) * x - (f_p * x) / drag_boost)
-                # Safeguarded implicit-like step in x in (0, 1):
-                x = float(np.clip(x + dt * dx / (1.0 + abs(dx) * dt * 2.0), 0.02 / math.sqrt(b_ext), 0.995))
+                dx = 2.0 * w_f * x - (f_p * x) / drag_boost
+                step = dt * dx / (1.0 + abs(dx) * dt * 2.0)
+                x_next = float(np.clip(x + step, x_floor, 0.998))
+                if abs(x_next - x) < 1e-12:
+                    x = x_next
+                    break
+                x = x_next
             out[idx] = b_ext * (x * x)
         return out
 
@@ -133,8 +168,17 @@ def solve_rolie_poly(
 ) -> dict:
     """The Rolie-Poly model of Likhtman and Graham (2003), integrated in the log-conformation form."""
     t = np.asarray(t_grid, dtype=float).ravel()
-    if t.size < 2 or np.any(np.diff(t) <= 0.0) or G0 <= 0.0 or tau_d <= 0.0 or tau_R <= 0.0:
-        raise ValueError("Require increasing t_grid, G0 > 0, tau_d > 0, and tau_R > 0.")
+    if (
+        t.size < 2
+        or not np.all(np.isfinite(t))
+        or np.any(np.diff(t) <= 0.0)
+        or not all(math.isfinite(v) for v in (G0, tau_d, tau_R, beta_ccr, delta_ccr))
+        or G0 <= 0.0
+        or tau_d <= 0.0
+        or tau_R <= 0.0
+        or beta_ccr < 0.0
+    ):
+        raise ValueError("Require finite increasing t_grid, G0 > 0, tau_d > 0, tau_R > 0, and beta_ccr >= 0.")
 
     I3 = np.eye(3, dtype=float)
 
@@ -225,8 +269,17 @@ def solve_pom_pom_melt(
 ) -> dict:
     """The differential Pom-Pom model of McLeish and Larson (1998) for branched polymer melts."""
     t = np.asarray(t_grid, dtype=float).ravel()
-    if t.size < 2 or np.any(np.diff(t) <= 0.0) or G0 <= 0.0 or tau_b <= 0.0 or tau_s <= 0.0 or q_arms < 1:
-        raise ValueError("Require increasing t_grid, positive G0/tau_b/tau_s, and q_arms >= 1.")
+    if (
+        t.size < 2
+        or not np.all(np.isfinite(t))
+        or np.any(np.diff(t) <= 0.0)
+        or not all(math.isfinite(v) for v in (G0, tau_b, tau_s))
+        or G0 <= 0.0
+        or tau_b <= 0.0
+        or tau_s <= 0.0
+        or q_arms < 1
+    ):
+        raise ValueError("Require finite increasing t_grid, positive G0/tau_b/tau_s, and q_arms >= 1.")
 
     I3 = np.eye(3, dtype=float)
     q = float(q_arms)

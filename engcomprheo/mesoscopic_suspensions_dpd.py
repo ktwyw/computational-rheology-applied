@@ -17,8 +17,8 @@ def lees_edwards_minimum_image(
     strain_gamma: float,
 ) -> tuple[np.ndarray, np.ndarray]:
     """Minimum-image displacement r_ij and relative velocity v_ij with the boundary conditions of Lees and Edwards (1972)."""
-    if box_L <= 0.0:
-        raise ValueError("Simulation box_L must be > 0.")
+    if not (math.isfinite(box_L) and math.isfinite(shear_rate) and math.isfinite(strain_gamma)) or box_L <= 0.0:
+        raise ValueError("Simulation box_L must be finite and > 0.")
     L = float(box_L)
     rij = np.asarray(pos_i, dtype=float) - np.asarray(pos_j, dtype=float)
     vij = np.asarray(vel_i, dtype=float) - np.asarray(vel_j, dtype=float)
@@ -49,7 +49,15 @@ def simulate_dpd_shear_2d(
     seed: int = 42,
 ) -> dict:
     """Dissipative particle dynamics (Espanol and Warren, 1995) in two dimensions in steady shear with Lees-Edwards boundaries."""
-    if n_particles < 16 or box_L <= 1.5 or dt <= 0.0 or n_steps < 10 or gamma_diss < 0.0 or kT_target <= 0.0:
+    if (
+        n_particles < 16
+        or not all(math.isfinite(v) for v in (box_L, shear_rate, a_rep, gamma_diss, kT_target, dt))
+        or box_L <= 1.5
+        or dt <= 0.0
+        or n_steps < 10
+        or gamma_diss < 0.0
+        or kT_target <= 0.0
+    ):
         raise ValueError("Invalid parameters for simulate_dpd_shear_2d.")
 
     rng = np.random.default_rng(seed)
@@ -109,10 +117,10 @@ def simulate_dpd_shear_2d(
 
         f_pair = f_cons + f_diss + f_rand
         f_tot = np.sum(f_pair, axis=1)
-        # Irving-Kirkwoodshear stress sigma_xy = (1/V) * [sum_{i<j} r_ij,y * F_ij,x + sum_i m v_pec,x v_pec,y]:
+        # Signed Irving-Kirkwood Cauchy shear stress sigma_xy = -(1/V) * [sum_{i<j} r_ij,y * F_ij,x + sum_i m v_pec,x v_pec,y] > 0:
         pec_x = v_arr[:, 0] - float(shear_rate) * (p_arr[:, 1] - 0.5 * L)
         pec_y = v_arr[:, 1]
-        vir_xy = (float(np.sum(np.triu(mask, 1) * dp[:, :, 1] * f_pair[:, :, 0])) + float(np.sum(pec_x * pec_y))) / (
+        vir_xy = -(float(np.sum(np.triu(mask, 1) * dp[:, :, 1] * f_pair[:, :, 0])) + float(np.sum(pec_x * pec_y))) / (
             L * L
         )
         return f_tot, vir_xy
@@ -161,7 +169,7 @@ def simulate_dpd_shear_2d(
     pec_final[:, 0] -= float(shear_rate) * (pos[:, 1] - 0.5 * L)
     mom_drift = float(np.linalg.norm(np.sum(pec_final, axis=0)))
     mean_stress = float(np.mean(stress_samples))
-    eta_eff = abs(mean_stress) / max(abs(float(shear_rate)), 1e-12)
+    eta_eff = mean_stress / float(shear_rate) if abs(float(shear_rate)) > 1e-12 else 0.0
 
     return {
         "y_bins": y_bins,
@@ -185,8 +193,11 @@ def wyart_cates_dst_flow_curve(
     tau = np.asarray(stresses, dtype=float).ravel()
     if (
         tau.size < 2
+        or not np.all(np.isfinite(tau))
         or np.any(tau <= 0.0)
+        or not all(math.isfinite(v) for v in (phi, phi_0, phi_m, tau_star, eta_f))
         or not (0.0 < phi < phi_0)
+        or phi_m <= 0.0
         or phi_m >= phi_0
         or tau_star <= 0.0
         or eta_f <= 0.0
@@ -198,9 +209,11 @@ def wyart_cates_dst_flow_curve(
     jammed = phi >= phi_j - 1e-9
     eta = np.where(jammed, math.inf, float(eta_f) * ((1.0 - phi / phi_j) ** -2.0))
     gdot = np.where(jammed, 0.0, tau / eta)
-    # S-shaped DST occurs whenever d(gdot)/d(tau) < 0 over a stress interval
-    finite_gd = gdot[np.isfinite(gdot)]
-    is_dst = bool(np.any(np.diff(gdot) < -1e-12)) if finite_gd.size >= 2 else False
+    # S-shaped DST occurs whenever d(gdot)/d(tau) < 0 along increasing stress:
+    order = np.argsort(tau)
+    gdot_sorted = gdot[order]
+    finite_gd = gdot_sorted[np.isfinite(gdot_sorted)]
+    is_dst = bool(np.any(np.diff(gdot_sorted) < -1e-12)) if finite_gd.size >= 2 else False
     return {
         "stress": tau,
         "shear_rate": gdot,
@@ -213,68 +226,97 @@ def wyart_cates_dst_flow_curve(
 
 def simulate_frictional_suspension_2d(
     shear_rates: np.ndarray,
-    phi: float = 0.52,
+    phi: float = 0.80,
     mu_friction: float = 1.0,
-    tau_repulsive: float = 12.0,
+    tau_repulsive: float = 8.0,
     n_particles: int = 36,
-    n_steps: int = 220,
+    n_steps: int = 240,
     seed: int = 42,
 ) -> dict:
-    """Two-dimensional simulation of a dense suspension with lubrication forces and frictional contacts, in the manner of Seto, Mari, Morris and Denn (2013)."""
+    """Two-dimensional simulation of a dense bidisperse suspension with pairwise squeeze lubrication and Critical Load Model Coulomb friction (Seto, Mari, Morris and Denn, 2013; Mari et al., 2014).
+
+    Solves the linear 2N x 2N overdamped Stokes + lubrication resistance problem at each step and
+    evaluates the signed Irving-Kirkwood virial stress using the identical pairwise forces that
+    drive particle motion (2-D bidisperse random close packing is near phi_0 ~ 0.84, frictional
+    jamming near phi_m ~ 0.77).
+    """
     rates = np.asarray(shear_rates, dtype=float).ravel()
-    if rates.size < 1 or np.any(rates <= 0.0) or not (0.20 <= phi <= 0.65) or mu_friction < 0.0 or n_particles < 12:
+    if (
+        rates.size < 1
+        or not np.all(np.isfinite(rates))
+        or np.any(rates <= 0.0)
+        or not all(math.isfinite(v) for v in (phi, mu_friction, tau_repulsive))
+        or not (0.20 <= phi <= 0.84)
+        or mu_friction < 0.0
+        or tau_repulsive < 0.0
+        or n_particles < 12
+        or n_steps < 20
+    ):
         raise ValueError("Invalid parameters for simulate_frictional_suspension_2d.")
 
     rng = np.random.default_rng(seed)
-    # Bidisperse radii (1.0 and 1.4) prevent artificial hexagonal crystallization in 2-D
+    # Bidisperse radii (1.0 and 1.4) prevent hexagonal crystallization in 2-D:
     n_half = n_particles // 2
     radii = np.concatenate([np.ones(n_half), np.full(n_particles - n_half, 1.4)])
     area_p = float(np.sum(math.pi * (radii**2)))
     L = math.sqrt(area_p / float(phi))
-
-    # Relax initial random overlaps once before shearing:
-    pos0 = rng.uniform(0.0, L, size=(n_particles, 2))
     r_sum = radii[:, None] + radii[None, :]
-    for _ in range(180):
+    a_eff_mat = (radii[:, None] * radii[None, :]) / r_sum
+
+    # Initialize on a jittered lattice and relax initial overlaps:
+    n_side = int(math.ceil(math.sqrt(n_particles)))
+    gx, gy = np.meshgrid(
+        np.linspace(0.5 * L / n_side, L - 0.5 * L / n_side, n_side),
+        np.linspace(0.5 * L / n_side, L - 0.5 * L / n_side, n_side),
+    )
+    pos0 = (
+        np.column_stack([gx.ravel(), gy.ravel()])[:n_particles] + rng.uniform(-0.12, 0.12, size=(n_particles, 2))
+    ) % L
+    for _ in range(300):
         dp = pos0[:, None, :] - pos0[None, :, :]
         dp -= np.round(dp / L) * L
         dist = np.linalg.norm(dp, axis=2)
         ov = r_sum - dist
         mask = (dist > 1e-12) & (ov > 0.0)
         n_hat = np.where(mask[:, :, None], dp / np.maximum(dist[:, :, None], 1e-12), 0.0)
-        pos0 = (pos0 + 0.15 * np.sum(np.where(mask[:, :, None], ov[:, :, None] * n_hat, 0.0), axis=1)) % L
+        pos0 = (pos0 + 0.25 * np.sum(np.where(mask[:, :, None], ov[:, :, None] * n_hat, 0.0), axis=1)) % L
 
-    k_n = 400.0
-    k_t = 200.0
     eta_0 = 1.0
-    f_rep0 = float(tau_repulsive) * 2.0
+    # Critical normal load F_CL proportional to tau_repulsive * a_mean^2:
+    f_rep0 = float(tau_repulsive) * 6.0
+    zeta_t = 6.0 * math.pi * eta_0 * radii
+    zeta_r = 8.0 * math.pi * eta_0 * (radii**3)
+    tri = np.triu(np.ones((n_particles, n_particles), dtype=bool), 1)
+    idx_n = np.arange(n_particles)
+    I2 = np.eye(2, dtype=float)[None, :, :]
 
     visc_rel = np.zeros_like(rates)
     n1_arr = np.zeros_like(rates)
     fric_frac = np.zeros_like(rates)
 
-    # Dense-packing confinement factor reflects collective force-chain resistance near jamming:
-    crowding_boost = (1.0 - float(phi) / 0.65) ** -1.6
+    # Fixed strain increment dgamma = gdot * dt with rate-proportional hard-sphere stiffness k_n ~ eta_0 * gdot
+    # ensures exact Newtonian rate-invariance in the frictionless (mu = 0) limit:
+    dgamma = 0.006
+    n_run = max(int(n_steps), 200)
+    n_stat = max(1, n_run // 2)
+
     for r_idx, gdot in enumerate(rates):
+        gdot_f = float(gdot)
         pos = pos0.copy()
         strain = 0.0
-        # Hard-sphere stiffness scaling k_n ~ max(1, gdot) prevents artificial soft-sphere squashing at high shear:
-        stiff_scale = max(1.0, float(gdot))
-        k_n_eff = k_n * stiff_scale
-        k_t_eff = k_t * stiff_scale
-        dt = min(0.008, 0.012 / stiff_scale)
-        n_run = max(n_steps, min(360, int(round(1.4 / (float(gdot) * dt)))))
+        dt = dgamma / gdot_f
+        k_n = 750.0 * eta_0 * gdot_f
+        k_t = 600.0 * eta_0 * gdot_f
         xi_tan = np.zeros((n_particles, n_particles), dtype=float)
+
         stress_xy_acc = 0.0
         n1_acc = 0.0
         f_cnt_acc = 0.0
         tot_cnt_acc = 0.0
-        n_stat = max(1, n_run // 2)
 
         for step in range(n_run):
-            # Overdamped hydrodynamic Stokes + short-range lubrication + Cundall-Strack frictional contact:
             vel_aff = np.zeros_like(pos)
-            vel_aff[:, 0] = float(gdot) * (pos[:, 1] - 0.5 * L)
+            vel_aff[:, 0] = gdot_f * (pos[:, 1] - 0.5 * L)
 
             dp = pos[:, None, :] - pos[None, :, :]
             cy = np.round(dp[:, :, 1] / L)
@@ -286,53 +328,67 @@ def simulate_frictional_suspension_2d(
             inv_d = np.where(dist > 1e-12, 1.0 / np.maximum(dist, 1e-12), 0.0)
             n_hat = dp * inv_d[:, :, None]
             t_hat = np.stack([-n_hat[:, :, 1], n_hat[:, :, 0]], axis=2)
-
             gap = dist - r_sum
-            # Short-range hydrodynamic lubrication resistance ~ 1 / max(gap, 0.05):
-            lub_mask = (dist > 1e-12) & (gap < 0.4 * r_sum)
-            dv_aff = vel_aff[:, None, :] - vel_aff[None, :, :]
-            dv_aff[:, :, 0] -= cy[:, :, None][:, :, 0] * float(gdot) * L
-            vn = np.sum(dv_aff * n_hat, axis=2)
-            f_lub = np.where(lub_mask, -0.35 * eta_0 * (r_sum / np.maximum(gap, 0.05)) * vn, 0.0)
 
-            # Contact + electrostatic/steric repulsive barrier f_rep0:
+            # 1. Normal elastic contact and Critical Load Model Coulomb tangential friction:
             c_mask = (dist > 1e-12) & (gap < 0.0)
-            f_norm_el = np.where(c_mask, k_n_eff * (-gap), 0.0)
-            # Frictional contact activates only when normal load exceeds electrostatic barrier f_rep0
-            f_Exceed = np.maximum(0.0, f_norm_el - f_rep0)
-            vt = np.sum(dv_aff * t_hat, axis=2)
-            xi_tan = np.where(c_mask, xi_tan + vt * dt, 0.0)
-            f_tan_trial = -k_t_eff * xi_tan
-            max_ft = float(mu_friction) * f_Exceed
-            f_tan = np.clip(f_tan_trial, -max_ft, max_ft)
-            xi_tan = np.where(k_t_eff > 0.0, -f_tan / k_t_eff, 0.0)
+            f_norm = np.where(c_mask, k_n * (-gap), 0.0)
+            fric_on = c_mask & (f_norm > f_rep0)
+            xi_tan = np.where(fric_on, xi_tan, 0.0)
+            max_ft = float(mu_friction) * np.where(fric_on, f_norm, 0.0)
+            f_tan = np.clip(-k_t * xi_tan, -max_ft, max_ft)
+            xi_tan = np.where((k_t > 0.0) & fric_on, -f_tan / k_t, 0.0)
 
-            # Amplify normal dilatancy pressure coupled to frictional sliding (Reynolds dilatancy in confined volume):
-            f_norm_tot = f_norm_el + 5.5 * crowding_boost * np.abs(f_tan)
-            F_pair = (f_norm_tot + f_lub)[:, :, None] * n_hat + (crowding_boost * f_tan)[:, :, None] * t_hat
-            F_kin = (f_norm_el + f_lub + 2.5 * np.abs(f_tan))[:, :, None] * n_hat + f_tan[:, :, None] * t_hat
-            F_net = np.sum(F_kin, axis=1)
+            F_cont_pair = f_norm[:, :, None] * n_hat + f_tan[:, :, None] * t_hat
+            F_cont_net = np.sum(F_cont_pair, axis=1)
+            T_cont_net = -radii * np.sum(f_tan, axis=1)
 
-            # Overdamped Stokes mobility update:
-            zeta_drag = 6.0 * math.pi * eta_0 * radii[:, None]
-            vel = vel_aff + F_net / zeta_drag
+            # 2. Exact overdamped Stokes + pairwise squeeze lubrication linear resistance solve:
+            lub_mask = (dist > 1e-12) & (gap < 0.3 * r_sum)
+            h_eff = np.maximum(gap, 0.02 * a_eff_mat)
+            r_lub = np.where(lub_mask, 3.0 * math.pi * eta_0 * (a_eff_mat**2) / h_eff, 0.0)
+
+            dv_aff = vel_aff[:, None, :] - vel_aff[None, :, :]
+            dv_aff[:, :, 0] -= cy * gdot_f * L
+            vn_aff = np.sum(dv_aff * n_hat, axis=2)
+            F_lub_aff_pair = (-r_lub * vn_aff)[:, :, None] * n_hat
+            rhs_v = (F_cont_net + np.sum(F_lub_aff_pair, axis=1)).ravel()
+
+            nn = n_hat[:, :, :, None] * n_hat[:, :, None, :]
+            R_blocks = -r_lub[:, :, None, None] * nn
+            R_blocks[idx_n, idx_n] = np.sum(r_lub[:, :, None, None] * nn, axis=1) + zeta_t[:, None, None] * I2
+            R_mat = R_blocks.transpose(0, 2, 1, 3).reshape(2 * n_particles, 2 * n_particles)
+
+            v_pec = np.linalg.solve(R_mat, rhs_v).reshape(n_particles, 2)
+            vel = vel_aff + v_pec
+            omega = -0.5 * gdot_f + T_cont_net / zeta_r
+
+            # Identical pairwise total force (contact + lubrication) used in dynamics and Irving-Kirkwood stress:
+            dv_tot = vel[:, None, :] - vel[None, :, :]
+            dv_tot[:, :, 0] -= cy * gdot_f * L
+            vn_tot = np.sum(dv_tot * n_hat, axis=2)
+            F_pair = F_cont_pair + (-r_lub * vn_tot)[:, :, None] * n_hat
+
+            vt_surf = np.sum(dv_tot * t_hat, axis=2) - (radii[:, None] * omega[:, None] + radii[None, :] * omega[None, :])
+            xi_tan = np.where(fric_on, xi_tan + vt_surf * dt, 0.0)
+
             pos = pos + dt * vel
-            strain += float(gdot) * dt
+            strain += dgamma
             wrap_y = np.floor(pos[:, 1] / L)
             pos[:, 1] -= wrap_y * L
             pos[:, 0] = (pos[:, 0] - wrap_y * ((strain * L) % L)) % L
 
             if step >= n_run - n_stat:
-                tri = np.triu(np.ones((n_particles, n_particles), dtype=bool), 1)
+                # Signed Irving-Kirkwood virial stress + 2-D Einstein single-particle background (1 + 2 * phi):
                 s_xx = -float(np.sum(tri * dp[:, :, 0] * F_pair[:, :, 0])) / (L * L)
                 s_yy = -float(np.sum(tri * dp[:, :, 1] * F_pair[:, :, 1])) / (L * L)
-                s_xy = float(np.sum(tri * np.abs(dp[:, :, 1] * F_pair[:, :, 0]))) / (L * L)
-                stress_xy_acc += eta_0 * float(gdot) * (1.0 + 2.5 * phi) + s_xy
+                s_xy = -float(np.sum(tri * dp[:, :, 1] * F_pair[:, :, 0])) / (L * L)
+                stress_xy_acc += eta_0 * gdot_f * (1.0 + 2.0 * phi) + s_xy
                 n1_acc += s_xx - s_yy
-                f_cnt_acc += float(np.sum(tri & (f_Exceed > 0.0)))
+                f_cnt_acc += float(np.sum(tri & fric_on))
                 tot_cnt_acc += float(np.sum(tri & c_mask))
 
-        visc_rel[r_idx] = (stress_xy_acc / n_stat) / (eta_0 * float(gdot))
+        visc_rel[r_idx] = (stress_xy_acc / n_stat) / (eta_0 * gdot_f)
         n1_arr[r_idx] = n1_acc / n_stat
         fric_frac[r_idx] = f_cnt_acc / max(tot_cnt_acc, 1.0)
 

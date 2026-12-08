@@ -19,8 +19,20 @@ def simulate_gle_thermal_probe(
 ) -> dict:
     """A probe particle in a medium with several Maxwell modes: generalized Langevin equation with one auxiliary variable for each mode."""
     t = np.asarray(t_grid, dtype=float).ravel()
-    if t.size < 4 or np.any(np.diff(t) <= 0.0) or probe_radius_a <= 0.0 or kT <= 0.0 or eta_s <= 0.0 or n_probes < 10:
+    if (
+        t.size < 4
+        or not np.all(np.isfinite(t))
+        or np.any(np.diff(t) <= 0.0)
+        or not all(math.isfinite(v) for v in (probe_radius_a, kT, eta_s))
+        or probe_radius_a <= 0.0
+        or kT <= 0.0
+        or eta_s <= 0.0
+        or n_probes < 10
+    ):
         raise ValueError("Invalid parameters for simulate_gle_thermal_probe.")
+    for g, tau in modes_G_tau:
+        if not (math.isfinite(g) and math.isfinite(tau)) or g <= 0.0 or tau <= 0.0:
+            raise ValueError("Each Maxwell mode (G_m, tau_m) must have finite G_m > 0 and tau_m > 0.")
 
     # Overdamped Stokes bead coupled to M Maxwell springs k_m = 6*pi*a*G_m with dashpot friction zeta_m = k_m * tau_m:
     # Exact force balance: zeta_s dx/dt = -sum_m k_m (x - y_m) + sqrt(2*zeta_s*kT)*xi_0
@@ -101,11 +113,24 @@ def mason_gser_moduli(
     """G'(omega) and G''(omega) from a mean-square displacement with the local power-law relation of Mason (2000)."""
     t = np.asarray(t_lag, dtype=float).ravel()
     m = np.asarray(msd, dtype=float).ravel()
+    if t.size != m.size:
+        raise ValueError("t_lag and msd must have the same number of points.")
+    if not (np.all(np.isfinite(t)) and np.all(np.isfinite(m))):
+        raise ValueError("t_lag and msd must contain only finite values.")
     mask = (t > 0.0) & (m > 0.0)
     t_p = t[mask]
     m_p = m[mask]
-    if t_p.size < 5 or probe_radius_a <= 0.0 or kT <= 0.0 or dim not in (1, 2, 3):
-        raise ValueError("Require >= 5 positive lag times/MSD points, probe_radius_a > 0, kT > 0, and dim in {1,2,3}.")
+    if (
+        t_p.size < 5
+        or np.any(np.diff(t_p) <= 0.0)
+        or not (math.isfinite(probe_radius_a) and math.isfinite(kT))
+        or probe_radius_a <= 0.0
+        or kT <= 0.0
+        or dim not in (1, 2, 3)
+    ):
+        raise ValueError(
+            "Require >= 5 strictly increasing positive lag times/MSD points, probe_radius_a > 0, kT > 0, and dim in {1,2,3}."
+        )
 
     log_t = np.log(t_p)
     log_m = np.log(m_p)
@@ -137,13 +162,15 @@ def _basis_potentials_and_stresses(C_batch: np.ndarray) -> tuple[np.ndarray, np.
     I_d = np.eye(d, dtype=float)[None, :, :]
     tr_C = np.trace(C_batch, axis1=1, axis2=2)  # I1
     C2 = C_batch @ C_batch
-    # Basis 1 (Neo-Hookean): C - I; Basis 2 (Quadratic stretch): (tr C - d) * C
-    # Basis 3 (Mooney/Giesekus): C^2 - C; Basis 4 (Cubic stretch): (tr C - d)^2 * C
+    # Basis 1 (Neo-Hookean): C - I,              from convex phi_1 = (1/2)(tr C - ln det C - d)
+    # Basis 2 (Quadratic stretch): (tr C - d) C, from convex phi_2 = (1/4)(tr C - d)^2
+    # Basis 3 (Mooney/Giesekus): C^2 - C,        from convex phi_3 = (1/4) tr((C - I)^2)
+    # Basis 4 (Quartic stretch): (tr C - d)^3 C, from convex phi_4 = (1/8)(tr C - d)^4 (dissipation (tr C - d)^4 >= 0 for all SPD C)
     s1 = (tr_C - float(d))[:, None, None]
     T1 = C_batch - I_d
     T2 = s1 * C_batch
     T3 = C2 - C_batch
-    T4 = (s1**2) * C_batch
+    T4 = (s1**3) * C_batch
     # Stack basis tensors: shape (N, 4, d, d)
     T_stack = np.stack([T1, T2, T3, T4], axis=1)
     return s1.ravel(), T_stack
@@ -191,11 +218,13 @@ def fit_thermodynamic_tensor_rheoml(C_samples: np.ndarray, tau_p_samples: np.nda
         out = np.tensordot(ts, w, axes=([1], [0]))
         return out[0] if single else out
 
-    # Verify SO(d) rotational equivariance and positive Clausius-Duhem dissipation tr(tau_p * (I - C^-1)) >= 0:
+    # Verify SO(d) rotational equivariance on an anisotropic sample (or anisotropic fallback) and positive dissipation:
     th = 0.645  # ~37 degrees
     Q_rot = np.eye(d, dtype=float)
     Q_rot[:2, :2] = np.array([[math.cos(th), -math.sin(th)], [math.sin(th), math.cos(th)]])
-    C0 = C_b[0]
+    aniso_scores = [float(np.linalg.norm(C_b[i] - (np.trace(C_b[i]) / d) * np.eye(d))) for i in range(n_s)]
+    best_idx = int(np.argmax(aniso_scores))
+    C0 = C_b[best_idx] if aniso_scores[best_idx] > 1e-8 else np.diag([2.5] + [0.8] * (d - 1))
     eq_err = float(np.linalg.norm(_predict_fn(Q_rot @ C0 @ Q_rot.T) - Q_rot @ _predict_fn(C0) @ Q_rot.T, ord="fro"))
 
     # Under GENERIC relaxation M(C) ~ C, rate of free-energy dissipation is proportional to tr(tau_p * (I - C^-1)) >= 0:
@@ -222,6 +251,8 @@ def fit_naive_component_mlp(
     """Fit a random-feature network that maps components C_ij to components tau_ij; it is not frame indifferent and is included for comparison."""
     C_b = np.asarray(C_samples, dtype=float)
     Y_b = np.asarray(tau_p_samples, dtype=float)
+    if C_b.ndim != 3 or C_b.shape != Y_b.shape or C_b.shape[1] != C_b.shape[2] or hidden_dim < 1:
+        raise ValueError("Require matching (N, d, d) arrays and hidden_dim >= 1.")
     n_s, d, _ = C_b.shape
     X_in = C_b.reshape(n_s, d * d)
     Y_out = Y_b.reshape(n_s, d * d)

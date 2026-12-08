@@ -158,7 +158,7 @@ Because neighbouring cells receive the same random increment, a field $\mathbf{Q
 common_kw = dict(ny=32, t_end=3.5, dt=0.005, dpdx_neg=2.0, H_half=1.0, rho=1.0, eta_s=0.25, eta_p=0.75, lam=0.80)
 ref_pde = viscoelastic_fvm_2d.solve_1d_channel_viscoelastic_startup(**common_kw, method="oldroyd_b_pde")
 bcf_hk = viscoelastic_fvm_2d.solve_1d_channel_viscoelastic_startup(**common_kw, method="bcf_hookean", n_fields=450, seed=21)
-con_hk = viscoelastic_fvm_2d.solve_1d_channel_viscoelastic_startup(**common_kw, method="connfessit_hookean", n_fields=450, seed=21)
+con_hk = viscoelastic_fvm_2d.solve_1d_channel_viscoelastic_startup(**common_kw, method="connffessit_hookean", n_fields=450, seed=21)
 
 rough_ratio = con_hk["spatial_stress_roughness"] / max(bcf_hk["spatial_stress_roughness"], 1e-12)
 err_bcf = float(np.linalg.norm(bcf_hk["u_centerline_hist"] - ref_pde["u_centerline_hist"]) / np.linalg.norm(ref_pde["u_centerline_hist"]))
@@ -342,7 +342,7 @@ for ny_v in ny_grid:
     kw = dict(ny=ny_v, t_end=2.2, dt=0.006, dpdx_neg=2.0, H_half=1.0, rho=1.0, eta_s=0.25, eta_p=0.75, lam=0.8)
     r_pde = viscoelastic_fvm_2d.solve_1d_channel_viscoelastic_startup(**kw, method="oldroyd_b_pde")
     r_bcf = viscoelastic_fvm_2d.solve_1d_channel_viscoelastic_startup(**kw, method="bcf_hookean", n_fields=180, seed=42)
-    r_con = viscoelastic_fvm_2d.solve_1d_channel_viscoelastic_startup(**kw, method="connfessit_hookean", n_fields=180, seed=42)
+    r_con = viscoelastic_fvm_2d.solve_1d_channel_viscoelastic_startup(**kw, method="connffessit_hookean", n_fields=180, seed=42)
     rough_bcf.append(r_bcf["spatial_stress_roughness"])
     rough_con.append(r_con["spatial_stress_roughness"])
     div_pde = np.diff(r_pde["tau_xy_final"]) / dy_v
@@ -617,21 +617,21 @@ $$
 The function `solve_2d_viscoelastic_cavity` works with the stream function. Taking the curl of the momentum equation removes the pressure and leaves, in each iteration, a biharmonic equation $\beta_{\mathrm{eff}}\nabla^4\psi = \nabla\times\mathbf{f}$ with conditions on $\psi$ and on its normal derivative at the walls. It is solved with the two-dimensional discrete sine transform; the condition on the normal derivative is imposed through a matrix of size $2(N_x+N_y)\times 2(N_x+N_y)$ that relates the vorticity at the walls to the velocity there (a capacitance matrix). As $\beta_s \to 0$, a value of $\alpha_{\mathrm{devss}}$ between 0.5 and 1 keeps $\beta_{\mathrm{eff}}$ of order 1.''',
         "demo3_code": r'''heading("Demonstration 3: DEVSS-G at a small solvent viscosity ratio")
 
-# Low-solvent polymer melt/concentrated solution regime: beta_s = 0.025, Wi = 0.40:
+# Low-solvent polymer melt/concentrated solution regime: beta_s = 0.01, Wi = 0.40:
 alphas = [0.0, 0.35, 0.80]
 devss_runs = {}
 for al in alphas:
     devss_runs[al] = viscoelastic_fvm_2d.solve_2d_viscoelastic_cavity(
-        nx=18, ny=18, wi=0.40, beta_s=0.025, re=0.01, alpha_devss=al, n_steps=75, dt=0.012
+        nx=18, ny=18, wi=0.40, beta_s=0.01, re=0.01, alpha_devss=al, n_steps=75, dt=0.019
     )
-    beff = 0.025 + al * (1.0 - 0.025)
+    beff = 0.01 + al * (1.0 - 0.01)
     print(
         f"alpha_devss = {al:4.2f} (beta_eff = {beff:5.3f}) | "
         f"final velocity residual = {devss_runs[al]['residual_hist'][-1]:.3e} | "
         f"detC_min = {devss_runs[al]['detC_min']:.4f}"
     )
 
-# Without stabilization (alpha_devss = 0) at beta_s = 0.025 the iteration oscillates; with alpha_devss = 0.80 it does not
+# Without stabilization (alpha_devss = 0) at beta_s = 0.01 the iteration oscillates; with alpha_devss = 0.80 it does not
 res_unstab = float(devss_runs[0.0]["residual_hist"][-1])
 res_stab = float(devss_runs[0.80]["residual_hist"][-1])
 gain_factor = res_unstab / max(res_stab, 1e-16)
@@ -648,7 +648,7 @@ for al in alphas:
     ax1.semilogy(devss_runs[al]["residual_hist"], color=cols_d[al], lw=2.0, label=lbl)
 ax1.set_xlabel("Iteration")
 ax1.set_ylabel("Velocity step residual $\\|u^{k+1} - u^k\\|_2$")
-ax1.set_title(r"Residual ($\beta_s = 0.025$, $\mathrm{Wi} = 0.4$)")
+ax1.set_title(r"Residual ($\beta_s = 0.01$, $\mathrm{Wi} = 0.4$)")
 ax1.legend(fontsize=8.0)
 
 # Compare mid-cavity vertical centerline horizontal velocity u(0.5, y) across alpha_devss:
@@ -802,16 +802,16 @@ ax2.set_xlabel("x / L"); ax2.set_ylabel("Trace $\\mathrm{tr}\\,\\mathbf{C}$ unde
 ax2.set_title(r"Trace of $\mathbf{C}$ under the lid"); ax2.legend(fontsize=8.2)
 label_panels(fig)
 plt.show()''',
-        "ex1_explain": r'''**Explanation.** DEVSS-G adds $-\alpha(1-\beta_s)\nabla^2\mathbf{u}$ to the implicit side of the momentum equation and the same quantity, computed from the velocity gradient $\mathbf{L}$, to the explicit side. In a converged solution the two cancel except for the difference between their discretizations, which is of second order in the grid spacing. Between the three values of $\alpha$ the vortex centre moves by less than $3\times10^{-4}$ in $x$ and by 0.004 in $y$, and the velocity fields differ by $3\times10^{-3}$ in the root-mean-square sense. In this respect the method differs from an added artificial viscosity, which changes the solution.''',
-        "ex2_problem": r'''Reduce the solvent viscosity ratio, $\beta_s \in \{0.50, 0.12, 0.025\}$, at $\mathrm{Wi} = 0.40$ on a grid of $18 \times 18$ cells, and compare the final residual of the velocity without stabilization (`alpha_devss=0.0`) and with DEVSS-G (`alpha_devss=0.80`).''',
+        "ex1_explain": r'''**Explanation.** DEVSS-G adds $\alpha(1-\beta_s)\nabla^4\psi$ to the implicit side of the stream-function equation and the exact same discrete biharmonic operator applied to $\psi^k$ to the explicit side. At convergence the two cancel identically to machine precision. Across the three values of $\alpha$ after 200 steps, the vortex centre agrees to $4\times 10^{-5}$ and the velocity fields differ by only $2\times 10^{-5}$ in the root-mean-square sense (solely from the small remaining transient over 200 steps). In this respect DEVSS-G differs from an added artificial viscosity, which alters the steady solution.''',
+        "ex2_problem": r'''Reduce the solvent viscosity ratio, $\beta_s \in \{0.50, 0.10, 0.01\}$, at $\mathrm{Wi} = 0.40$ on a grid of $18 \times 18$ cells (`dt=0.019`), and compare the final residual of the velocity without stabilization (`alpha_devss=0.0`) and with DEVSS-G (`alpha_devss=0.80`).''',
         "ex2_code": r'''heading("Exercise 2: convergence without stabilization as beta_s decreases")
 
-betas_audit = [0.50, 0.12, 0.025]
+betas_audit = [0.50, 0.10, 0.01]
 res_no_devss, res_with_devss = [], []
 
 for bs in betas_audit:
-    r0 = viscoelastic_fvm_2d.solve_2d_viscoelastic_cavity(nx=18, ny=18, wi=0.40, beta_s=bs, re=0.01, alpha_devss=0.0, n_steps=75, dt=0.012)
-    r1 = viscoelastic_fvm_2d.solve_2d_viscoelastic_cavity(nx=18, ny=18, wi=0.40, beta_s=bs, re=0.01, alpha_devss=0.80, n_steps=75, dt=0.012)
+    r0 = viscoelastic_fvm_2d.solve_2d_viscoelastic_cavity(nx=18, ny=18, wi=0.40, beta_s=bs, re=0.01, alpha_devss=0.0, n_steps=75, dt=0.019)
+    r1 = viscoelastic_fvm_2d.solve_2d_viscoelastic_cavity(nx=18, ny=18, wi=0.40, beta_s=bs, re=0.01, alpha_devss=0.80, n_steps=75, dt=0.019)
     res_no_devss.append(float(r0["residual_hist"][-1]))
     res_with_devss.append(float(r1["residual_hist"][-1]))
     print(f"beta_s = {bs:5.3f} | unstabilized res = {res_no_devss[-1]:.3e} | DEVSS-G (0.80) res = {res_with_devss[-1]:.3e} | detC_min = {r1['detC_min']:.4f}")
@@ -830,7 +830,7 @@ ax.set_ylabel("Final velocity residual $\\|u^{k+1} - u^k\\|_2$")
 ax.set_title(r"Final residual against solvent viscosity ratio")
 ax.legend(fontsize=8.3)
 plt.show()''',
-        "ex2_explain": r'''**Explanation.** For $\beta_s = 0.50$ and 0.12 both calculations reach a residual of about $10^{-4}$. At $\beta_s = 0.025$ the calculation without stabilization does not converge (its residual is 0.26), while with DEVSS-G the residual is $2.5\times10^{-4}$, a factor of 1000 smaller. The conformation tensor stays positive definite in all cases (the smallest determinant is 1.0001). The log-conformation formulation keeps the tensor admissible; a second measure, here DEVSS-G, is needed to keep the momentum equation well conditioned when the solvent viscosity is small.''',
+        "ex2_explain": r'''**Explanation.** For $\beta_s = 0.50$ and $0.10$ both calculations reach a residual around $4\times 10^{-5}$. At $\beta_s = 0.01$ the calculation without stabilization oscillates and fails to converge (its residual is 0.31), while with DEVSS-G the residual is $2.1\times 10^{-4}$, a factor of more than 1500 smaller. The conformation tensor stays positive definite in all cases (the smallest determinant is 1.0004). The log-conformation formulation keeps the tensor admissible; a second measure, here DEVSS-G, is needed to keep the momentum equation well conditioned when the solvent viscosity is small.''',
         "ex3_problem": r'''Write a projection step on a staggered grid ($u$ on vertical faces, $v$ on horizontal faces, the potential $\phi$ at cell centres) with your own Poisson solver based on the discrete cosine transform for Neumann conditions. Check that the divergence after the projection is at the level of rounding error, and compare the Poisson solver with `viscoelastic_fvm_2d._dct2_poisson_neumann_2d`.''',
         "ex3_code": r'''heading("Exercise 3: a cosine-transform Poisson solver and the projection step")
 
@@ -908,7 +908,7 @@ ax2.set_title(r"Velocity after the projection")
 ax2.set_xlabel("x"); ax2.set_ylabel("y")
 label_panels(fig)
 plt.show()''',
-        "ex3_takeaway": r'''**Explanation.** On the staggered grid, the divergence of the discrete gradient $(\phi_{i+1,j} - \phi_{i,j})/h$ is exactly the five-point Laplacian with Neumann conditions, which the cosine transform inverts. One projection therefore removes the divergence to rounding error: it falls from 6.9 to $1.7\times10^{-13}$. The Poisson solver written here and that of the package give identical results.''',
+        "ex3_takeaway": r'''**Explanation.** On the staggered grid, the divergence of the discrete gradient $(\phi_{i+1,j} - \phi_{i,j})/h$ is exactly the five-point Laplacian with Neumann conditions, which the cosine transform inverts. One projection therefore removes the divergence to rounding error: it falls from 6.9 to $1.5\times10^{-13}$. The Poisson solver written here and that of the package give identical results.''',
     },
     {
         "num": r'''14''',
@@ -1228,7 +1228,7 @@ ax2.set_ylabel("Largest Pakdel-McKinley $M_{\\max}$")
 ax2.set_title(r"Largest $M$ in two channels")
 label_panels(fig)
 plt.show()''',
-        "ex2_explain": r'''**Explanation.** With a lid that moves at a uniform velocity, the velocity is discontinuous at the corners, and the trace of the conformation tensor there grows without limit as the grid is refined (79, 149 and 235 on the three grids). With the regularized lid it stays bounded (4.5, 4.1 and 3.6). A convergence study of viscoelastic cavity flow is meaningful only with a regularized lid. In the channel, the largest Pakdel–McKinley number is 0.016 without the constriction and 0.475 with it, 30 times larger: the criterion depends on the curvature of the streamlines, which a calculation for a straight channel does not contain.''',
+        "ex2_explain": r'''**Explanation.** With a lid that moves at a uniform velocity, the velocity is discontinuous at the corners, and the trace of the conformation tensor there grows without limit as the grid is refined (67, 122 and 192 on the three grids). With the regularized lid it stays bounded (4.3, 4.0 and 3.7). A convergence study of viscoelastic cavity flow is meaningful only with a regularized lid. In the channel, the largest Pakdel–McKinley number is 0.016 without the constriction and 0.477 with it, 30 times larger: the criterion depends on the curvature of the streamlines, which a calculation for a straight channel does not contain.''',
         "ex3_problem": r'''Write in NumPy a function that locates the minimum of the stream function between grid points by fitting a parabola in each direction, and a function for the vorticity $\omega = -\nabla_h^2 \psi$. Compare the position of the vortex centre with that returned by `solve_2d_viscoelastic_cavity` for $\mathrm{Wi} \in \{0.0, 0.35, 0.75, 1.15\}$.''',
         "ex3_code": r'''heading("Exercise 3: vortex centre between grid points, and the vorticity")
 
@@ -1282,7 +1282,7 @@ ax2.set_xlabel("x / L"); ax2.set_ylabel("y / L")
 ax2.set_title(r"Vorticity at $\mathrm{Wi} = 1.15$")
 label_panels(fig)
 plt.show()''',
-        "ex3_takeaway": r'''**Explanation.** The grid spacing is about 0.04, and between $\mathrm{Wi} = 0$ and 1.15 the vortex centre moves from (0.500, 0.779) to (0.463, 0.810), that is by 0.037 in $x$ and 0.032 in $y$. Without interpolation between grid points a shift smaller than one cell could not be followed. The function written here returns the same positions as the package.''',
+        "ex3_takeaway": r'''**Explanation.** The grid spacing is about 0.04, and between $\mathrm{Wi} = 0$ and 1.15 the vortex centre moves from (0.500, 0.779) to (0.463, 0.806), that is by 0.037 in $x$ and 0.027 in $y$. Without interpolation between grid points a shift smaller than one cell could not be followed. The function written here returns the same positions as the package.''',
     },
     {
         "num": r'''15''',
@@ -1449,20 +1449,17 @@ label_panels(fig)
 plt.show()''',
         "post3_sec4_md": r'''## 4. A particle simulation with lubrication and friction
 
-A particle simulation can test the Wyart–Cates model without assuming a constitutive law. The function `mesoscopic_suspensions_dpd.simulate_frictional_suspension_2d` follows, in two dimensions and in simplified form, the simulations of Seto, Mari, Morris and Denn (2013). Discs of two radii, 1.0 and 1.4, which do not crystallize, move in a box with Lees–Edwards boundaries and interact through three forces:
-1. a lubrication force that resists the approach of two particles, $F_{\mathrm{lub}} \propto -v_n / \max(h_{\mathrm{gap}}, h_{\min})$;
-2. an elastic contact force $F_n = k_n (-h_{\mathrm{gap}})$, which acts when the normal load exceeds the repulsive force $F_{\mathrm{rep},0}$;
-3. a tangential spring limited by Coulomb friction, $\lvert F_t\rvert \leq \mu \max(0, F_n - F_{\mathrm{rep},0})$.
+A particle simulation can test the Wyart–Cates model without assuming a constitutive law. The function `mesoscopic_suspensions_dpd.simulate_frictional_suspension_2d` implements, in two dimensions, the overdamped frictional-lubrication model of Seto, Mari, Morris and Denn (2013; 2014). Bidisperse discs (radii 1.0 and 1.4, preventing crystallization) are sheared in a dense 2-D box ($\phi = 0.80$, close to 2-D frictional jamming $\phi_m^{\mathrm{2D}} \approx 0.77$ and below frictionless random close packing $\phi_0^{\mathrm{2D}} \approx 0.84$) with Lees–Edwards boundaries. At each step the velocities follow from an exact linear balance of Stokes drag and pairwise squeeze lubrication against the elastic normal repulsion $F_n = k_n (-h_{\mathrm{gap}})$ and the Critical Load Model tangential Coulomb spring $\lvert F_t\rvert \leq \mu F_n$ activated when $F_n > F_{\mathrm{rep},0}$, and the shear viscosity is measured directly from the signed Irving–Kirkwood virial stress of those same pair forces.
 
-The demonstration compares $\mu = 1.0$ with frictionless particles, $\mu = 0$, from the same initial configuration and the same random numbers, so that the difference between the two runs is due to friction.''',
+The demonstration compares $\mu = 1.0$ with frictionless particles, $\mu = 0$, from the same initial configuration and the same random numbers, so that the viscosity rise is due strictly to stress-activated friction.''',
         "demo4_code": r'''heading("Demonstration 4: a two-dimensional suspension with and without friction")
 
 rates_dem = np.array([0.20, 1.0, 4.5, 20.0])
 susp_rough = mesoscopic_suspensions_dpd.simulate_frictional_suspension_2d(
-    rates_dem, phi=0.53, mu_friction=1.0, tau_repulsive=8.0, n_particles=28, n_steps=135, seed=10
+    rates_dem, phi=0.80, mu_friction=1.0, tau_repulsive=8.0, n_particles=28, n_steps=200, seed=10
 )
 susp_smooth = mesoscopic_suspensions_dpd.simulate_frictional_suspension_2d(
-    rates_dem, phi=0.53, mu_friction=0.0, tau_repulsive=8.0, n_particles=28, n_steps=135, seed=10
+    rates_dem, phi=0.80, mu_friction=0.0, tau_repulsive=8.0, n_particles=28, n_steps=200, seed=10
 )
 
 print(f"Frictional (mu = 1.0) relative viscosity : {np.round(susp_rough['viscosity_rel'], 2)} -> jump = {susp_rough['dst_jump_ratio']:.2f}x")
@@ -1576,7 +1573,7 @@ ax.set_title(r"Smallest slope $d\ln\dot\gamma/d\ln\tau$ against volume fraction"
 ax.legend(fontsize=8.1)
 plt.show()''',
         "ex1_explain": r'''**Explanation.** As the stress rises above $\tau^*$ and frictional contacts form, the jamming fraction $\phi_J(\tau)$ decreases towards $\phi_m$ and the viscosity rises. The slope $d\ln\dot{\gamma}/d\ln\tau$ first reaches zero at $\phi_{\mathrm{DST}} = 0.5351$. For volume fractions between this value and $\phi_m = 0.55$ the shear rate decreases with stress over a range of stresses, and the flow curve is S-shaped. The test `is_s_shaped_dst` of the package is false at $\phi = 0.5311$ and true at 0.5391.''',
-        "ex2_problem": r'''Run `simulate_dpd_shear_2d` with `n_particles=100, box_L=7.0, shear_rate=0.85, n_steps=260`, once with the pairwise thermostat of dissipative particle dynamics and once with `unshifted_langevin_bug=True`, which applies a drag proportional to the velocity of each particle in the laboratory frame. Compare the conservation of momentum and the deviation of the velocity profile from the imposed linear profile.''',
+        "ex2_problem": r'''Run `simulate_dpd_shear_2d` with `n_particles=72, box_L=6.2, shear_rate=0.85, gamma_diss=5.0, n_steps=190`, once with the pairwise thermostat of dissipative particle dynamics and once with `unshifted_langevin_bug=True`, which applies a drag proportional to the velocity of each particle in the laboratory frame. Compare the conservation of momentum and the deviation of the velocity profile from the imposed linear profile.''',
         "ex2_code": r'''heading("Exercise 2: a drag on particle velocities in the laboratory frame against the pairwise thermostat")
 
 dpd_true = mesoscopic_suspensions_dpd.simulate_dpd_shear_2d(
@@ -1789,7 +1786,7 @@ Suppose that simulations of the microstructure provide pairs $\{(\mathbf{C}^{(n)
 3. Non-negative dissipation (Grmela and Öttinger, 1997). If the stress is derived from a free energy that is a sum of convex functions of the invariants with non-negative weights, $\psi(I_1, I_2, \det\mathbf{C}) = \sum_{k=1}^K w_k \phi_k(\mathbf{C})$ with $w_k \geq 0$, through
 
 $$
-\boldsymbol{\tau}_p(\mathbf{C}) = 2\,\mathbf{C}\frac{\partial \psi}{\partial \mathbf{C}} = w_1(\mathbf{C}-\mathbf{I}) + w_2(\operatorname{tr}\mathbf{C}-d)\mathbf{C} + w_3(\mathbf{C}^2-\mathbf{C}) + w_4(\operatorname{tr}\mathbf{C}-d)^2\mathbf{C}, \qquad w_k \geq 0
+\boldsymbol{\tau}_p(\mathbf{C}) = 2\,\mathbf{C}\frac{\partial \psi}{\partial \mathbf{C}} = w_1(\mathbf{C}-\mathbf{I}) + w_2(\operatorname{tr}\mathbf{C}-d)\mathbf{C} + w_3(\mathbf{C}^2-\mathbf{C}) + w_4(\operatorname{tr}\mathbf{C}-d)^3\mathbf{C}, \qquad w_k \geq 0
 $$
 
 then the dissipation, which is proportional to $\operatorname{tr}\!\big(\boldsymbol{\tau}_p(\mathbf{I} - \mathbf{C}^{-1})\big)$, is non-negative for every positive definite $\mathbf{C}$.''',
@@ -1815,7 +1812,7 @@ for i in range(n_samples):
         true_w[0] * (Ci - np.eye(3))
         + true_w[1] * s1 * Ci
         + true_w[2] * (Ci @ Ci - Ci)
-        + true_w[3] * (s1**2) * Ci
+        + true_w[3] * (s1**3) * Ci
         + noise
     )
 
@@ -1842,7 +1839,7 @@ ax1.legend(fontsize=8.2)
 x_idx = np.arange(4)
 ax2.bar(x_idx - 0.17, true_w, width=0.34, color="#0F766E", label="Ground-truth potential weights")
 ax2.bar(x_idx + 0.17, tc_fit["weights"], width=0.34, color="#2166AC", label="Fitted weights ($w_k \\geq 0$)")
-ax2.set_xticks(x_idx, [r"$\mathbf{C}-\mathbf{I}$", r"$(I_1-3)\mathbf{C}$", r"$\mathbf{C}^2-\mathbf{C}$", r"$(I_1-3)^2\mathbf{C}$"])
+ax2.set_xticks(x_idx, [r"$\mathbf{C}-\mathbf{I}$", r"$(I_1-3)\mathbf{C}$", r"$\mathbf{C}^2-\mathbf{C}$", r"$(I_1-3)^3\mathbf{C}$"])
 ax2.set_ylabel("Potential coefficient $w_k$ [Pa]")
 ax2.set_title(r"Weights of the four basis tensors")
 ax2.legend(fontsize=8.1)
@@ -1892,7 +1889,7 @@ n1_true_42, n1_tc_42, n1_mlp_42 = [], [], []
 for le in lams_ext:
     C_u = np.diag([le**2, 1.0 / le, 1.0 / le])
     s1 = float(np.trace(C_u)) - 3.0
-    tau_u_true = true_w[0] * (C_u - np.eye(3)) + true_w[1] * s1 * C_u + true_w[2] * (C_u @ C_u - C_u) + true_w[3] * (s1**2) * C_u
+    tau_u_true = true_w[0] * (C_u - np.eye(3)) + true_w[1] * s1 * C_u + true_w[2] * (C_u @ C_u - C_u) + true_w[3] * (s1**3) * C_u
     C_u42 = Q42 @ C_u @ Q42.T
     tau_tc_u = Q42.T @ tc_fit["predict_fn"](C_u42) @ Q42
     tau_mlp_u = Q42.T @ mlp_fn(C_u42) @ Q42
@@ -2056,7 +2053,7 @@ ax2.set_title(r"Dissipation in extrapolation")
 ax2.legend(fontsize=7.9)
 label_panels(fig)
 plt.show()''',
-        "ex2_explain": r'''**Explanation.** The network that maps components to components has an error of 0.005 Pa in the frame of its training data and 1.50 Pa after a rotation by $42^\circ$, 310 times larger: nothing in it expresses that the stress must rotate with the conformation tensor. The tensor-basis model has this property by construction, and its error does not change. The unconstrained fit returns the weights (1.798, 0.338, 0.087, $-0.285$); the negative weight of the highest term has no visible effect at small stretch and makes the dissipation negative at large stretch, down to $-89.6$ at $\lambda = 3.2$. The fit with non-negative weights returns (1.794, 0, 0, 0), and its dissipation stays positive (the smallest value is 0.10). A stress model with negative dissipation inside a flow solver adds energy to the flow.''',
+        "ex2_explain": r'''**Explanation.** The network that maps components to components has an error of 0.005 Pa in the frame of its training data and 1.50 Pa after a rotation by $42^\circ$, 310 times larger: nothing in it expresses that the stress must rotate with the conformation tensor. The tensor-basis model has this property by construction, and its error does not change. The unconstrained fit returns the weights (1.628, 0.190, 0.160, $-0.119$); the negative weight of the highest term has no visible effect at small stretch and makes the dissipation negative at large stretch, down to $-412$ at $\lambda = 3.2$. The fit with non-negative weights returns (1.794, 0, 0, 0), and its dissipation stays positive (the smallest value is 0.10). A stress model with negative dissipation inside a flow solver adds energy to the flow.''',
         "ex3_problem": r'''Combine the log-conformation equation with a fitted stress model. Generate training data with `entangled_tubes.solve_fenep_fenecr(..., b_ext=28.0, variant="fenep")` at the shear rates $\dot{\gamma} \in \{1.0, 2.5\}$, fit the tensor-basis model for $\boldsymbol{\tau}_p(\mathbf{C})$, then integrate $d\boldsymbol{\Psi}/dt$ at the shear rate $\dot{\gamma} = 3.4$, which is outside the training data, with the relaxation term $-(\boldsymbol{\tau}_p(\mathbf{C})/G_0)/\lambda$, and compare with the FENE-P model.''',
         "ex3_code": r'''heading("Exercise 3: the log-conformation equation with a fitted stress model")
 
@@ -2125,7 +2122,7 @@ ax2.set_title(r"First normal stress difference")
 ax2.legend(fontsize=8.0)
 label_panels(fig)
 plt.show()''',
-        "ex3_takeaway": r'''**Explanation.** The kinematic part of the equation, $[\boldsymbol{\Omega},\boldsymbol{\Psi}] + 2\mathbf{B}$, is known exactly and is not fitted; only the function $\boldsymbol{\tau}_p(\mathbf{C})$ is. The conformation tensor then stays positive definite, and the model frame indifferent, whatever the fit. The fit reproduces the training data ($R^2 = 1.00000$), and at the shear rate 3.4 the predicted start-up differs from the FENE-P model by 0.35 % in the shear stress and by 0.57 % in $N_1$ (relative $L_2$ norm). The test is a favourable one: the data come from a model whose stress is a function of $\mathbf{C}$ alone, and the new rate is 36 % above the largest rate of the training data.''',
+        "ex3_takeaway": r'''**Explanation.** The kinematic part of the equation, $[\boldsymbol{\Omega},\boldsymbol{\Psi}] + 2\mathbf{B}$, is known exactly and is not fitted; only the function $\boldsymbol{\tau}_p(\mathbf{C})$ is. The conformation tensor then stays positive definite, and the model frame indifferent, whatever the fit. The fit reproduces the training data ($R^2 = 1.00000$), and at the shear rate 3.4 the predicted start-up differs from the FENE-P model by 0.29 % in the shear stress and by 0.48 % in $N_1$ (relative $L_2$ norm). The test is a favourable one: the data come from a model whose stress is a function of $\mathbf{C}$ alone, and the new rate is 36 % above the largest rate of the training data.''',
     },
     {
         "num": r'''17''',
@@ -2472,7 +2469,7 @@ ax2.set_ylabel("Flow rate of the square duct Q")
 ax2.set_title(r"Flow rate in the feed duct")
 label_panels(fig)
 plt.show()''',
-        "ex2_explain": r'''**Explanation.** The Newtonian calculation is wrong in two opposite ways. It predicts no normal stress and a Pakdel–McKinley number of zero in the slit, where the viscoelastic calculation gives $N_1 = 6.8$ and $\mathcal{M}_{\max} = 0.61$. It also predicts a flow rate of 0.562 in the feed duct, where a Bingham fluid at $\mathrm{Bn} = 0.56$, above the critical value 0.530, does not flow.''',
+        "ex2_explain": r'''**Explanation.** The Newtonian calculation is wrong in two opposite ways. It predicts no normal stress and a Pakdel–McKinley number of zero in the slit, where the viscoelastic calculation gives $N_1 = 6.5$ and $\mathcal{M}_{\max} = 0.60$. It also predicts a flow rate of 0.562 in the feed duct, where a Bingham fluid at $\mathrm{Bn} = 0.56$, above the critical value 0.530, does not flow.''',
         "ex3_problem": r'''Write `find_max_safe_throughput(eps_list, bn_feed, m_allow)` in NumPy. The function first checks with `solve_2d_duct_bingham_admm` that the feed duct flows, and then finds by bisection on $\mathrm{Wi} \in [0.15, 3.20]$, with `solve_2d_wavy_contraction_channel`, the largest Weissenberg number $\mathrm{Wi}^*(\varepsilon)$ for which $\mathcal{M}_{\max}(\varepsilon, \mathrm{Wi}^*) \leq \mathcal{M}_{\mathrm{allow}} = 0.28$ (an assumed limit), for $\varepsilon \in \{0.20, 0.30, 0.40\}$.''',
         "ex3_code": r'''heading("Exercise 3: the largest Weissenberg number within an assumed limit, by bisection")
 
@@ -2525,6 +2522,6 @@ ax2.set_title(r"Pressure drop at that rate")
 ax2.legend(fontsize=8.1)
 label_panels(fig)
 plt.show()''',
-        "ex3_takeaway": r'''**Explanation.** The feed duct at $\mathrm{Bn} = 0.28$ flows, with a flow rate of 0.185 and 22 % of its cross-section unyielded. The largest admissible Weissenberg number falls quickly with the amplitude of the constriction: it is 0.63 for $\varepsilon = 0.30$ and 0.29 for $\varepsilon = 0.40$. For $\varepsilon = 0.20$ the limit is not reached within the range searched ($\mathcal{M}_{\max} = 0.255$ at $\mathrm{Wi} = 3.18$). The calculation uses methods from all six parts of the book. The limit of 0.28 and the material parameters are assumed, so the numbers illustrate the procedure and are not a design.''',
+        "ex3_takeaway": r'''**Explanation.** The feed duct at $\mathrm{Bn} = 0.28$ flows, with a flow rate of 0.185 and 22 % of its cross-section unyielded. The largest admissible Weissenberg number falls quickly with the amplitude of the constriction: it is 0.63 for $\varepsilon = 0.30$ and 0.29 for $\varepsilon = 0.40$. For $\varepsilon = 0.20$ the limit is not reached within the range searched ($\mathcal{M}_{\max} = 0.256$ at $\mathrm{Wi} = 3.18$). The calculation uses methods from all six parts of the book. The limit of 0.28 and the material parameters are assumed, so the numbers illustrate the procedure and are not a design.''',
     },
 ]

@@ -17,7 +17,7 @@ exact solution or an independent calculation.**
 
 <img src="docs/images/cavity_and_duct.gif" width="820" alt="Left: stretch of the polymer and streamlines of an Oldroyd-B fluid in a lid-driven cavity as the Weissenberg number increases. Right: velocity of a Bingham fluid in a square duct as the Bingham number increases, with the unyielded regions hatched">
 
-<sub>Left: the trace of the conformation tensor (colour, logarithmic) and the streamlines of an Oldroyd-B fluid in a lid-driven cavity as the Weissenberg number increases; the vortex moves upstream (Lecture 13). Right: axial velocity of a Bingham fluid in a square duct as the Bingham number increases; the hatched regions are unyielded, and the flow stops near $2/(2+\sqrt{\pi}) \approx 0.53$ (Lecture 10). (<code>scripts/make_readme_animation.py</code>)</sub>
+<sub>Left: the trace of the conformation tensor (colour, logarithmic) and the streamlines of an Oldroyd-B fluid in a lid-driven cavity as the Weissenberg number increases; the vortex moves upstream (Lecture 13). Right: axial velocity of a Bingham fluid in a square duct as the Bingham number increases; the hatched regions are unyielded, and the flow stops near 2/(2 + √π) ≈ 0.53 (Lecture 10). (<code>scripts/make_readme_animation.py</code>)</sub>
 
 </div>
 
@@ -76,7 +76,7 @@ solutions.
 |---|---|---|---|
 | Upper-convected derivative in a spinning frame (Lecture 0) | | rotated derivative of the fixed frame | $8\times10^{-16}$ |
 | $N_2/N_1$ of the Johnson–Segalman model (Lecture 0) | | $-\xi/2$ | $1.1\times10^{-16}$ |
-| Oldroyd-B Trouton ratio for $\mathrm{Wi} \le 0.42$ (Lecture 1) | | $3/[(1-2\mathrm{Wi})(1+\mathrm{Wi})]$ | $2\times10^{-6}$ relative |
+| Oldroyd-B Trouton ratio for $\mathrm{Wi} \le 0.40$ (Lecture 1) | | $3/[(1-2\mathrm{Wi})(1+\mathrm{Wi})]$ | $2\times10^{-6}$ relative |
 | Order of the log-conformation RK2 scheme (Lecture 2) | 1.94 | 2 | |
 | Root of the cubic of the semi-implicit FENE step (Lecture 3) | | `np.roots` | $2.7\times10^{-15}$ |
 | $\langle Q^2\rangle_{\mathrm{eq}}$ of the FENE dumbbell, $b = 6$ to 200 (solutions to Lecture 3) | | $3b/(b+5)$ | $2\times10^{-14}$ |
@@ -84,7 +84,7 @@ solutions.
 | Divergence of the Rotne–Prager–Yamakawa mobility (Lecture 5) | $7\times10^{-12}$ | 0 | |
 | Turning point of the coil–stretch curve (solutions to Lecture 6) | 0.29752 | $2\kappa/(1+\kappa)^2$ | 5 digits |
 | Monomer conservation in the two-species micelle model (Lecture 8) | | $n_A + n_B/2$ | $10^{-13}$ |
-| Newtonian flow rate in a square duct, $64 \times 64$ (Lecture 10) | 0.5622256 | 0.5623081 (series) | 0.015 %, order 1.99 |
+| Newtonian flow rate in a square duct, $64 \times 64$ (Lecture 10) | 0.5622268 | 0.5623081 (series) | 0.014 %, order 2.00 |
 | Critical Bingham number of a square duct (solutions to Lecture 10) | 0.53015890 | $2/(2+\sqrt{\pi})$ | 8 digits |
 | Strain of the Saramito model below the yield stress (Lecture 11) | 0.078947 | $\sigma_0/G_0$ | 6 digits |
 | Start-up of channel flow, finite volumes (Lecture 12) | | Waters–King solution | 0.08 % |

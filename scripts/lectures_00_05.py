@@ -705,13 +705,13 @@ $$
 $$
 
 For $\mathrm{Wi} \to 0$ the Trouton ratio tends to the Newtonian value 3. At $\mathrm{Wi} = 1/2$ the rate of stretching by the flow, $2\dot{\varepsilon}$, equals the rate of relaxation, $1/\lambda$, and $C_{xx}$ and the extensional viscosity diverge. Two modifications available in `integrate_homogeneous_constitutive` remove this divergence:
-1. The FENE-P model (finite extensibility with the approximation of Peterlin) replaces the relaxation term by $-(\frac{1}{1 - (\operatorname{tr}\mathbf{C} - d)/b}\mathbf{C} - \mathbf{I})/\lambda$. The trace then stays below $b + d$, and the Trouton ratio approaches a plateau of order $2b$ at high $\mathrm{Wi}$.
+1. The FENE-P model (finite extensibility with the approximation of Peterlin) replaces the relaxation term by $-\big(\frac{b - d}{b - \operatorname{tr}\mathbf{C}}\mathbf{C} - \mathbf{I}\big)/\lambda$. The trace then stays below $b$, and the Trouton ratio approaches a plateau of $2b$ at high $\mathrm{Wi}$.
 2. The Giesekus (1982) model adds the quadratic term $-\frac{\alpha}{\lambda}(\mathbf{C} - \mathbf{I})^2$, with $0 < \alpha < 1$, which stands for a drag that depends on the orientation. The Trouton ratio then tends to $2/\alpha$.''',
         "demo3_code": r'''heading("Demonstration 3: Trouton ratios of the Oldroyd-B, FENE-P and Giesekus models")
 
 wi_ext_ob = np.linspace(0.02, 0.40, 8)
 wi_ext_nl = np.linspace(0.02, 1.60, 12)
-t_ext_ob = np.linspace(0.0, 42.0, 221)
+t_ext_ob = np.linspace(0.0, 65.0, 326)
 t_ext = np.linspace(0.0, 10.0, 121)
 
 tr_ob_num = []
@@ -731,8 +731,8 @@ for w in wi_ext_nl:
     tr_gies_02.append(float(rg02["tau_p_hist"][-1, 0, 0] - rg02["tau_p_hist"][-1, 1, 1]) / float(w))
 
 tr_ob_exact = 3.0 / ((1.0 - 2.0 * wi_ext_ob) * (1.0 + wi_ext_ob))
-rel_err_ob = float(np.max(np.abs(np.array(tr_ob_num[:-1]) - tr_ob_exact[:-1]) / tr_ob_exact[:-1]))
-print(f"Oldroyd-B Trouton ratio (Wi <= 0.42) max rel err: {rel_err_ob:.3e}")
+rel_err_ob = float(np.max(np.abs(np.array(tr_ob_num) - tr_ob_exact) / tr_ob_exact))
+print(f"Oldroyd-B Trouton ratio (Wi <= 0.40) max rel err: {rel_err_ob:.3e}")
 print(f"Wi -> 0 Trouton limit (FENE-P b=120): {tr_fenep_120[0]:.3f} (exact Newtonian = 3.0)")
 print(f"Wi = 1.6 Trouton ratios -> FENE-P(b=50): {tr_fenep_50[-1]:.1f}, FENE-P(b=120): {tr_fenep_120[-1]:.1f}, Giesekus(a=0.2): {tr_gies_02[-1]:.2f}")
 assert rel_err_ob < 1e-2
@@ -1210,7 +1210,7 @@ In contraction dies and in microfluidic cross-slots at high Weissenberg number a
 1. the principal stress difference $\Delta\tau = \sqrt{(\tau_{xx} - \tau_{yy})^2 + 4\tau_{xy}^2}$, which is proportional to the optical retardation by the stress-optical rule, and
 2. the extinction angle $\chi = \frac{1}{2}\arctan\!\left(\frac{2\tau_{xy}}{\tau_{xx} - \tau_{yy}}\right)$, the angle between the principal axis of the stress and the streamline.
 
-The demonstration integrates the FENE-P model with $b = 60$ through a pulse of shear and extension that reaches $\mathrm{Wi} = 24$, with the method `log_psi`, and checks that the trace stays below $b + 3$ and the determinant positive.''',
+The demonstration integrates the FENE-P model with $b = 60$ through a pulse of shear and extension that reaches $\mathrm{Wi} = 24$, with the method `log_psi`, and checks that the trace stays below $b$ and the determinant positive.''',
         "demo4_code": r'''heading("Demonstration 4: a pulse of mixed flow at Wi = 24")
 
 t_pulse = np.linspace(0.0, 4.0, 801)
@@ -1231,16 +1231,16 @@ det_C_hi = np.linalg.det(C_hi)
 delta_tau = np.sqrt((tau_hi[:, 0, 0] - tau_hi[:, 1, 1]) ** 2 + 4.0 * (tau_hi[:, 0, 1] ** 2))
 chi_deg = 0.5 * np.degrees(np.arctan2(2.0 * tau_hi[:, 0, 1], np.maximum(tau_hi[:, 0, 0] - tau_hi[:, 1, 1], 1e-12)))
 
-print(f"Wi=24 FENE-P pulse -> peak tr(C) = {np.max(tr_C_hi):.2f} (< b+3 = 63.0), min det(C) = {np.min(det_C_hi):.3e} > 0")
+print(f"Wi=24 FENE-P pulse -> peak tr(C) = {np.max(tr_C_hi):.2f} (< b = 60.0), min det(C) = {np.min(det_C_hi):.3e} > 0")
 print(f"Peak birefringence anisotropy Delta_tau = {np.max(delta_tau):.1f}, min alignment angle chi = {np.min(chi_deg):.2f} deg")
 assert not sol_hi["blew_up"]
 assert float(np.min(det_C_hi)) > 0.0
-assert float(np.max(tr_C_hi)) < 63.0
+assert float(np.max(tr_C_hi)) < 60.0
 assert float(np.min(chi_deg)) < 12.0  # Strong chain alignment toward x-axis during pulse
 
 fig, axes = plt.subplots(1, 2, figsize=(10.5, 3.8))
 axes[0].plot(t_pulse, tr_C_hi, color="#2166AC", lw=2.1, label=r"Stretch trace $\mathrm{tr}\,\mathbf{C}(t)$")
-axes[0].axhline(63.0, color="#C0392B", ls="--", label="Limit $b + 3 = 63$")
+axes[0].axhline(60.0, color="#C0392B", ls="--", label="Limit $b = 60$")
 axes[0].set_xlabel("Dimensionless time $t / \\lambda$")
 axes[0].set_ylabel(r"Conformation trace $\mathrm{tr}\,\mathbf{C}$")
 axes[0].set_title(r"Trace of $\mathbf{C}$")
@@ -1318,7 +1318,7 @@ C_inv_ex1 = np.linalg.inv(C_ex1)
 
 lam_m, alpha_m, b_m = 0.8, 0.25, 40.0
 cm1 = C_ex1 - np.eye(3)
-fp_fac = 1.0 / (1.0 - (float(np.trace(C_ex1)) - 3.0) / b_m)
+fp_fac = (b_m - 3.0) / (b_m - float(np.trace(C_ex1)))
 
 relax_laws = {
     "Oldroyd-B": -cm1 / lam_m,
@@ -1437,7 +1437,7 @@ def rhs_psi_fenep_scratch(Psi_m: np.ndarray, tv: float) -> np.ndarray:
             comm_t[i, j] = c_ij
             comm_t[j, i] = c_ij
     dPsi_kin = R @ (comm_t + 2.0 * B_t) @ R.T
-    fp = 1.0 / max(1e-12, 1.0 - (float(np.trace(C_m)) - 3.0) / b_3)
+    fp = (b_3 - 3.0) / max(1e-12, b_3 - float(np.trace(C_m)))
     rel_C = -(fp * C_m - np.eye(3)) / lam_3
     rel_psi = R @ ((1.0 / ev)[:, None] * (R.T @ rel_C @ R)) @ R.T
     out = 0.5 * (dPsi_kin + dPsi_kin.T) + 0.5 * (rel_psi + rel_psi.T)
@@ -1509,7 +1509,7 @@ $$
 in which $d\mathbf{W}$ is the increment of a Wiener process. For a spring of finite length, $b = H Q_0^2 / (k_B T)$ is the square of the dimensionless maximum length, so that $\lVert\mathbf{Q}\rVert < \sqrt{b}$. Three spring laws are used:
 
 $$
-\mathbf{F}_{\mathrm{Hook}}(\mathbf{Q}) = \mathbf{Q}, \qquad \mathbf{F}_{\mathrm{FENE}}(\mathbf{Q}) = \frac{\mathbf{Q}}{1 - Q^2 / b}, \qquad \mathbf{F}_{\mathrm{WLC}}(\mathbf{Q}) = \frac{2\sqrt{b}}{3 Q}\left[\frac{1}{(1 - Q/\sqrt{b})^2} - 1 + \frac{4Q}{\sqrt{b}}\right]\mathbf{Q}.
+\mathbf{F}_{\mathrm{Hook}}(\mathbf{Q}) = \mathbf{Q}, \qquad \mathbf{F}_{\mathrm{FENE}}(\mathbf{Q}) = \frac{\mathbf{Q}}{1 - Q^2 / b}, \qquad \mathbf{F}_{\mathrm{WLC}}(\mathbf{Q}) = \frac{\sqrt{b}}{6 Q}\left[\frac{1}{(1 - Q/\sqrt{b})^2} - 1 + \frac{4Q}{\sqrt{b}}\right]\mathbf{Q}.
 $$
 
 The Hookean spring has no maximum length. The FENE spring describes flexible polymers, and the wormlike-chain (WLC) spring describes semiflexible ones such as DNA; its force diverges more steeply at full extension.
@@ -1528,7 +1528,7 @@ r_grid = np.linspace(0.0, 6.85, 200)
 x_rel = r_grid / math.sqrt(b_demo)
 f_hook = r_grid
 f_fene = r_grid / (1.0 - (r_grid**2) / b_demo)
-f_wlc = np.where(x_rel < 1e-7, r_grid, (2.0 / 3.0) * (1.0 / ((1.0 - x_rel) ** 2) - 1.0 + 4.0 * x_rel) / np.maximum(x_rel, 1e-12) * (r_grid / math.sqrt(b_demo)))
+f_wlc = brownian_chains._wlc_spring_factor(x_rel) * r_grid
 
 Y_sweep = np.logspace(-2, 2.5, 60)
 R_cubic = brownian_chains.solve_fene_cubic_radial(Y_sweep, b_ext=b_demo, coeff_alpha=0.25)
@@ -1588,7 +1588,7 @@ assert bd_unsafe_8["overstretched_count"] > 0
 assert float(np.max(bd_safe_8["mean_Q2"])) < 25.0
 
 fig, axes = plt.subplots(1, 2, figsize=(10.5, 3.8))
-axes[0].plot(t_fine_bd, bd_ref_8["mean_Q2"], "k-", lw=2.0, label=r"Fine reference ($\Delta t=0.0125$)")
+axes[0].plot(t_fine_bd, bd_ref_8["mean_Q2"], "k-", lw=2.0, label=r"Fine reference ($\Delta t=0.025$)")
 axes[0].plot(t_coarse_bd, bd_safe_8["mean_Q2"], "-o", color="#2E8B57", lw=2.0, ms=4.5, label=r"Semi-implicit ($\Delta t=0.10$, 0 violations)")
 axes[0].plot(t_coarse_bd, np.clip(bd_unsafe_8["mean_Q2"], 0.0, 45.0), "--s", color="#C0392B", lw=1.9, ms=4.5, label=r"Explicit Euler (overstretches $Q \geq \sqrt{b}$)")
 axes[0].axhline(25.0, color="gray", ls=":", lw=1.5, label="Limit $b = 25$")
@@ -1691,7 +1691,7 @@ for dtw in dt_weak:
 axes[1].loglog(dt_weak, weak_errs, "-o", color="#2E8B57", lw=2.0, ms=5.5, label=r"$|\langle Q^2\rangle_{\Delta t} - \langle Q^2\rangle_{\mathrm{ref}}|$")
 axes[1].loglog(dt_weak, weak_errs[0] * (dt_weak / dt_weak[0]), "k--", lw=1.6, label=r"Weak $\mathcal{O}(\Delta t)$ reference")
 axes[1].set_xlabel(r"Time step $\Delta t / \lambda_H$")
-axes[1].set_ylabel(r"Weak observable error at $t = 1.5$")
+axes[1].set_ylabel(r"Weak observable error at $t = 1.2$")
 axes[1].set_title(r"Error against the time step")
 axes[1].legend(fontsize=8.5)
 log_ticks(axes[1], "x", [0.03, 0.06, 0.12, 0.25])

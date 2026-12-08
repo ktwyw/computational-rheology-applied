@@ -5,6 +5,7 @@ Matplotlib is imported here only, so the rest of the package needs NumPy alone."
 from __future__ import annotations
 
 import re
+import string
 
 import matplotlib as mpl
 
@@ -86,9 +87,9 @@ def label_panels(fig):
             axes.append(ax)
     if len(axes) < 2:
         return
-    for letter, ax in zip("abcdef", axes):
+    for letter, ax in zip(string.ascii_lowercase, axes):
         title = ax.get_title()
-        if not re.match(r"\([a-f]\) ", title):
+        if not re.match(r"\([a-z]\) ", title):
             ax.set_title(f"({letter}) {title}".rstrip())
 
 

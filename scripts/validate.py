@@ -33,7 +33,8 @@ RECORDS: list[tuple[str, str, str, str, bool]] = []
 
 def check_close(sec: str, desc: str, actual: float, expected: float, rtol: float = 1e-9, atol: float = 1e-11) -> None:
     ok = bool(np.isfinite(actual) and np.isclose(actual, expected, rtol=rtol, atol=atol))
-    RECORDS.append((sec, desc, f"{actual:.8g}", f"{expected:.8g} (rtol={rtol:.1e})", ok))
+    tol_str = f"rtol={rtol:.1e}, atol={atol:.1e}" if atol > 1e-11 else f"rtol={rtol:.1e}"
+    RECORDS.append((sec, desc, f"{actual:.8g}", f"{expected:.8g} ({tol_str})", ok))
 
 
 def check_true(sec: str, desc: str, cond: bool, computed_str: str, expected_str: str) -> None:
@@ -150,7 +151,7 @@ t_coarse = np.linspace(0.0, 4.0, 9)  # dt = 0.5 -> direct Euler overshoots relax
 L_step_cess = lambda tv: L_el_stiff if tv < 1.0 else -1.8 * L_el_stiff
 eul_stiff = tensors_kinematics.integrate_homogeneous_constitutive(L_step_cess, np.linspace(0.0, 3.0, 7), lam=0.22, eta_p=1.0, formulation="direct_euler")
 log_stiff = tensors_kinematics.integrate_homogeneous_constitutive(L_step_cess, np.linspace(0.0, 3.0, 7), lam=0.22, eta_p=1.0, formulation="log_psi")
-check_true(SEC2, "Direct Euler update with a large step loses positive definiteness in shear reversal", eul_stiff["blew_up"] or eul_stiff["min_det_C"] <= 0.0, f"min_det={eul_stiff['min_det_C']:.3e}", "≤ 0")
+check_true(SEC2, "Direct Euler update with a large step loses positive definiteness in extensional reversal", eul_stiff["blew_up"] or eul_stiff["min_det_C"] <= 0.0, f"min_det={eul_stiff['min_det_C']:.3e}", "≤ 0")
 check_true(SEC2, r"Log-conformation update with the same step keeps $\det\mathbf{C} > 0$", (not log_stiff["blew_up"]) and log_stiff["min_det_C"] > 0.0, f"min_det={log_stiff['min_det_C']:.3e}", "> 0 (unconditional SPD)")
 
 # ==============================================================================
@@ -330,10 +331,10 @@ check_true(SEC5, "Fraction of the gap at the high rate grows with Wi as the leve
 djs_nodiff = shear_banding_instabilities.solve_1d_diffusive_johnson_segalman(wi_applied=3.0, beta_s=0.05, xi_slip=0.2, l_diff=0.0, ny=64, t_end=90.0, init_perturbation=0.25)
 check_true(SEC5, r"Without stress diffusion the interface is sharper than with $\ell_d = 0.03$", float(np.max(np.abs(np.diff(djs_nodiff["shear_rate_profile"])))) >= float(np.max(np.abs(np.diff(djs_a["shear_rate_profile"])))), "Sharper jump at l_d=0", "Interfacial smoothing")
 
-# VCM wormlike micelle checks:
-vcm = shear_banding_instabilities.solve_1d_vcm_wormlike_micelles(wi_applied=2.8, xi_scission=0.9, ny=56, t_end=45.0)
+# VCM wormlike micelle checks (in the shear-banding regime):
+vcm = shear_banding_instabilities.solve_1d_vcm_wormlike_micelles(wi_applied=3.2, cA_eq=0.05, cB_eq=0.8, xi_scission=2.5, beta_s=0.008, ny=40, t_end=25.0, dt=0.015)
 check_close(SEC5, "Two-species model (VCM) conserves the monomer number $n_A + n_B/2$", vcm["monomer_total"], vcm["monomer_initial"], rtol=1e-10)
-check_close(SEC5, "Mean shear rate of the VCM profile equals the applied Wi = 2.8", float(np.mean(vcm["shear_rate"])), 2.8, rtol=1e-10)
+check_close(SEC5, "Mean shear rate of the VCM profile equals the applied Wi = 3.2", float(np.mean(vcm["shear_rate"])), 3.2, rtol=1e-10)
 check_true(SEC5, "Long micelles are depleted where the shear rate is highest", float(np.corrcoef(vcm["shear_rate"], vcm["nA"])[0, 1]) < -0.5, "corr(gdot, nA) < -0.5", "Chain scission in high-rate band")
 check_true(SEC5, "Short micelles are enriched in the high-shear band", float(np.corrcoef(vcm["shear_rate"], vcm["nB"])[0, 1]) > 0.5, "corr(gdot, nB) > +0.5", "Short-species enrichment")
 
@@ -403,8 +404,13 @@ post_idx = t_evp > 2.01
 check_true(SEC6, "Saramito model recoils elastically when the stress is removed", float(np.min(evp_recoil["shear_rate"][post_idx])) < -1.0 and evp_recoil["strain"][-1] < evp_recoil["strain"][400], f"min_rate={np.min(evp_recoil['shear_rate'][post_idx]):.2f}", "< 0 (elastic recoil)")
 
 evp_rate = viscoplastic_admm.solve_saramito_evp_1d(np.linspace(0.0, 3.0, 301), lambda _t: 2.0, G0=80.0, tau_y=12.0, eta_p=4.0, eta_s=0.5, mode="rate_controlled")
-check_true(SEC6, r"Saramito start-up at constant rate approaches $\tau_y + (\eta_p + \eta_s)\dot{\gamma}$", evp_rate["stress"][-1] > 12.0, f"stress={evp_rate['stress'][-1]:.2f}", "> tau_y")
-check_true(SEC6, "Unyielded fraction grows with Bn (0, 0.28, 0.57)", admm_0["unyielded_area_fraction"] < admm_mid["unyielded_area_fraction"] < admm_sup["unyielded_area_fraction"], f"{admm_mid['unyielded_area_fraction']:.2f} < {admm_sup['unyielded_area_fraction']:.2f}", "Monotone plug growth")
+# Exact steady 3-D Saramito balance in simple shear: tau_xy - tau_y / sqrt(1 + 4*tau_xy^2 / (3*G0^2)) = eta_p * gdot
+s_sar = 12.0 + 4.0 * 2.0
+for _ in range(30):
+    s_sar = 4.0 * 2.0 + 12.0 / math.sqrt(1.0 + (4.0 * s_sar * s_sar) / (3.0 * 80.0 * 80.0))
+sigma_sar_exact = s_sar + 0.5 * 2.0
+check_close(SEC6, "Saramito start-up at constant rate matches the exact 3-D steady shear stress", float(evp_rate["stress"][-1]), sigma_sar_exact, rtol=1e-3)
+check_true(SEC6, "Unyielded fraction grows with Bn (0, 0.32, 0.57)", admm_0["unyielded_area_fraction"] < admm_mid["unyielded_area_fraction"] < admm_sup["unyielded_area_fraction"], f"{admm_mid['unyielded_area_fraction']:.2f} < {admm_sup['unyielded_area_fraction']:.2f}", "Monotone plug growth")
 check_close(SEC6, "At Bn = 0.57 the whole cross-section is unyielded", admm_sup["unyielded_area_fraction"], 1.0, atol=1e-6)
 
 # ==============================================================================
@@ -422,7 +428,7 @@ ch_long = viscoelastic_fvm_2d.solve_1d_channel_viscoelastic_startup(ny=40, t_end
 check_close(SEC7, r"Steady $N_1(y)$ in the channel equals $2\eta_p\lambda(du/dy)^2$", float(np.max(np.abs(ch_long["N1_final"] - n1_exact_cells))), 0.0, atol=0.08)
 
 ch_bcf = viscoelastic_fvm_2d.solve_1d_channel_viscoelastic_startup(ny=32, t_end=3.5, dt=0.005, dpdx_neg=2.0, H_half=1.0, rho=1.0, eta_s=0.25, eta_p=0.75, lam=0.8, method="bcf_hookean", n_fields=450, seed=21)
-ch_conn = viscoelastic_fvm_2d.solve_1d_channel_viscoelastic_startup(ny=32, t_end=3.5, dt=0.005, dpdx_neg=2.0, H_half=1.0, rho=1.0, eta_s=0.25, eta_p=0.75, lam=0.8, method="connfessit_hookean", n_fields=450, seed=21)
+ch_conn = viscoelastic_fvm_2d.solve_1d_channel_viscoelastic_startup(ny=32, t_end=3.5, dt=0.005, dpdx_neg=2.0, H_half=1.0, rho=1.0, eta_s=0.25, eta_p=0.75, lam=0.8, method="connffessit_hookean", n_fields=450, seed=21)
 ch_pde32 = viscoelastic_fvm_2d.solve_1d_channel_viscoelastic_startup(ny=32, t_end=3.5, dt=0.005, dpdx_neg=2.0, H_half=1.0, rho=1.0, eta_s=0.25, eta_p=0.75, lam=0.8, method="oldroyd_b_pde")
 
 err_bcf_pde = float(np.linalg.norm(ch_bcf["u_centerline_hist"] - ch_pde32["u_centerline_hist"]) / np.linalg.norm(ch_pde32["u_centerline_hist"]))
@@ -505,15 +511,15 @@ check_close(SEC8, r"At low stress the Wyart–Cates viscosity equals $\eta_f(1 -
 check_close(SEC8, r"At high stress the Wyart–Cates viscosity equals $\eta_f(1 - \phi/\phi_m)^{-2}$", float(wc_dst["viscosity"][-1]), 0.01 * ((1.0 - 0.542 / 0.55) ** -2.0), rtol=5e-2)
 check_true(SEC8, r"Above $\phi_m$ ($\phi = 0.57 > 0.55$) the suspension jams at high stress", math.isinf(float(wc_sj["viscosity"][-1])) and float(wc_sj["shear_rate"][-1]) == 0.0, "Shear jammed", "eta = inf")
 
-# 2-D Frictional Suspension DEM/Lubrication checks:
+# 2-D Frictional Suspension DEM/Lubrication checks (dense 2-D area fraction phi = 0.80):
 rates_susp = np.array([0.2, 1.0, 5.0, 20.0])
-susp_fric = mesoscopic_suspensions_dpd.simulate_frictional_suspension_2d(rates_susp, phi=0.53, mu_friction=1.0, tau_repulsive=8.0, n_particles=36, n_steps=200, seed=10)
-susp_smooth = mesoscopic_suspensions_dpd.simulate_frictional_suspension_2d(rates_susp, phi=0.53, mu_friction=0.0, tau_repulsive=8.0, n_particles=36, n_steps=200, seed=10)
+susp_fric = mesoscopic_suspensions_dpd.simulate_frictional_suspension_2d(rates_susp, phi=0.80, mu_friction=1.0, tau_repulsive=8.0, n_particles=36, n_steps=200, seed=10)
+susp_smooth = mesoscopic_suspensions_dpd.simulate_frictional_suspension_2d(rates_susp, phi=0.80, mu_friction=0.0, tau_repulsive=8.0, n_particles=36, n_steps=200, seed=10)
 
 check_true(SEC8, r"Frictional suspension ($\mu = 1$) thickens sharply above the repulsive stress", susp_fric["dst_jump_ratio"] > 1.35, f"jump={susp_fric['dst_jump_ratio']:.2f}x", "> 1.35x")
 check_true(SEC8, r"Friction ($\mu = 1$) gives more thickening than lubrication alone ($\mu = 0$)", susp_fric["dst_jump_ratio"] > susp_smooth["dst_jump_ratio"] and float(susp_fric["viscosity_rel"][-1]) > float(susp_smooth["viscosity_rel"][-1]), f"mu=1:{susp_fric['viscosity_rel'][-1]:.2f} > mu=0:{susp_smooth['viscosity_rel'][-1]:.2f}", "Friction drives DST")
 check_true(SEC8, "Fraction of frictional contacts grows with the shear rate", float(susp_fric["frictional_contact_fraction"][-1]) > float(susp_fric["frictional_contact_fraction"][0]), f"{susp_fric['frictional_contact_fraction'][0]:.2f}->{susp_fric['frictional_contact_fraction'][-1]:.2f}", "Stress-activated contacts")
-check_true(SEC8, r"Suspension viscosity exceeds the Einstein value $1 + 2.5\phi$", float(np.min(susp_fric["viscosity_rel"])) > 1.0 + 2.5 * 0.53, f"min_eta_r={np.min(susp_fric['viscosity_rel']):.2f}", "> 2.325")
+check_true(SEC8, r"2-D suspension viscosity exceeds the 2-D Einstein bound $1 + 2\phi$", float(np.min(susp_fric["viscosity_rel"])) > 1.0 + 2.0 * 0.80, f"min_eta_r={np.min(susp_fric['viscosity_rel']):.2f}", "> 2.60")
 
 le_guard = False
 try:
@@ -541,7 +547,14 @@ check_close(SEC9, "Simulated mean-square displacement in a viscoelastic medium a
 # Subdiffusive plateau check (d ln MSD / d ln t << 1 around plateau t ~ 0.01 s):
 gser = microrheology_rheoml.mason_gser_moduli(gle_ve["t"][1:], gle_ve["msd_exact"][1:], probe_radius_a=0.5e-6, kT=4.11e-21, dim=1)
 check_true(SEC9, "Viscoelastic medium gives a plateau (smallest slope below 0.25)", float(np.min(gser["alpha_log_slope"])) < 0.25, f"min_alpha={np.min(gser['alpha_log_slope']):.3f}", "< 0.25")
-check_close(SEC9, r"Generalized Stokes–Einstein relation gives $G''/G' = \tan(\pi\alpha/2)$", gser["kramers_kronig_tan_err"], 0.0, atol=1e-12)
+t_gel = np.geomspace(1e-3, 1e1, 41)
+alpha_gel, A_gel = 0.6, 2.5e-13
+gser_gel = microrheology_rheoml.mason_gser_moduli(t_gel, A_gel * (t_gel**alpha_gel), probe_radius_a=0.5e-6, kT=4.11e-21, dim=1)
+pref_gel = 4.11e-21 / (3.0 * math.pi * 0.5e-6 * A_gel * math.gamma(1.0 + alpha_gel))
+gp_gel_ex = pref_gel * (gser_gel["omega"] ** alpha_gel) * math.cos(0.5 * math.pi * alpha_gel)
+gpp_gel_ex = pref_gel * (gser_gel["omega"] ** alpha_gel) * math.sin(0.5 * math.pi * alpha_gel)
+gel_rel_err = float(max(np.max(np.abs(gser_gel["G_prime"] - gp_gel_ex) / gp_gel_ex), np.max(np.abs(gser_gel["G_double_prime"] - gpp_gel_ex) / gpp_gel_ex)))
+check_close(SEC9, r"Mason's relation recovers exact power-law gel moduli ($\alpha = 0.6$) to $10^{-12}$", gel_rel_err, 0.0, atol=1e-12)
 
 # Compare GSER G'(omega), G''(omega) against exact Maxwell + solvent analytical moduli at plateau omega ~ 30 rad/s:
 om_eval = gser["omega"]

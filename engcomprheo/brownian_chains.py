@@ -8,11 +8,73 @@ from typing import Callable
 import numpy as np
 
 
+def _wlc_spring_factor(x_rel: np.ndarray) -> np.ndarray:
+    """Dimensionless Marko-Siggia wormlike-chain stiffness factor f(x) = F_WLC(Q)/Q with f(0) = 1."""
+    x = np.asarray(x_rel, dtype=float)
+    small = x < 1e-4
+    x_safe = np.where(small, 0.5, np.clip(x, 0.0, 1.0 - 1e-14))
+    # Scaled so F_WLC(Q) -> Q as Q -> 0: f(x) = [1/(1-x)^2 - 1 + 4x] / (6 x)
+    f_exact = (1.0 / ((1.0 - x_safe) ** 2) - 1.0 + 4.0 * x_safe) / (6.0 * x_safe)
+    f_taylor = 1.0 + 0.5 * x + (2.0 / 3.0) * (x**2) + (5.0 / 6.0) * (x**3) + (x**4)
+    return np.where(small, f_taylor, f_exact)
+
+
+def solve_wlc_radial(y_rhs_norm: np.ndarray, b_ext: float, coeff_alpha: float) -> np.ndarray:
+    """Solve R * (1 + coeff_alpha * f_WLC(R / sqrt(b_ext))) = Y for the unique root R in [0, sqrt(b_ext))."""
+    Y = np.asarray(y_rhs_norm, dtype=float)
+    if (
+        not (math.isfinite(b_ext) and math.isfinite(coeff_alpha))
+        or b_ext <= 0.0
+        or coeff_alpha <= 0.0
+        or not np.all(np.isfinite(Y))
+        or np.any(Y < 0.0)
+    ):
+        raise ValueError("Require finite b_ext > 0, coeff_alpha > 0, and non-negative radial norm Y >= 0.")
+
+    sb = math.sqrt(float(b_ext))
+    y = Y / sb
+    a = float(coeff_alpha)
+
+    # Solve in u = 1 - R/sqrt(b) in (0, 1] to preserve full precision near full extension:
+    u_lo = np.sqrt(a / (6.0 * (y + 1.0 + a)))
+    u_hi = np.ones_like(y)
+    u_small = np.maximum(1.0 - y / (1.0 + a), u_lo)
+    u_large = np.sqrt(a / np.maximum(6.0 * (y - 1.0 + 0.5 * a), a))
+    u = np.where(y == 0.0, 1.0, np.clip(np.maximum(u_small, u_large), u_lo, 1.0))
+
+    for _ in range(30):
+        g = (1.0 - u) + (a / 6.0) * (1.0 / (u * u) - 1.0 + 4.0 * (1.0 - u)) - y
+        dg = -1.0 + (a / 6.0) * (-2.0 / (u * u * u) - 4.0)
+        u_lo = np.where(g > 0.0, np.maximum(u_lo, u), u_lo)
+        u_hi = np.where(g < 0.0, np.minimum(u_hi, u), u_hi)
+        u_new = u - g / dg
+        bad = (u_new <= u_lo) | (u_new >= u_hi)
+        u = np.where(y == 0.0, 1.0, np.where(bad, 0.5 * (u_lo + u_hi), u_new))
+
+    x = 1.0 - u
+    # Polish moderate/small roots directly in x to avoid 1 - u cancellation near x = 0:
+    mod_y = (y > 0.0) & (x < 0.5)
+    xs = np.where(mod_y, x, 0.0)
+    for _ in range(6):
+        omx = 1.0 - xs
+        gs = xs * (1.0 + a * _wlc_spring_factor(xs)) - y
+        dgs = 1.0 + (a / 6.0) * (2.0 / (omx**3) + 4.0)
+        xs = np.where(mod_y, np.clip(xs - gs / dgs, 0.0, 0.99), 0.0)
+    x = np.where(mod_y, xs, x)
+    return np.where(Y == 0.0, 0.0, sb * x)
+
+
 def solve_fene_cubic_radial(y_rhs_norm: np.ndarray, b_ext: float, coeff_alpha: float) -> np.ndarray:
     """Solve R * (1 + coeff_alpha / (1 - R^2 / b_ext)) = Y in closed form for the one root R in [0, sqrt(b_ext))."""
     Y = np.asarray(y_rhs_norm, dtype=float)
-    if b_ext <= 0.0 or coeff_alpha <= 0.0 or np.any(Y < 0.0):
-        raise ValueError("Require b_ext > 0, coeff_alpha > 0, and non-negative radial norm Y >= 0.")
+    if (
+        not (math.isfinite(b_ext) and math.isfinite(coeff_alpha))
+        or b_ext <= 0.0
+        or coeff_alpha <= 0.0
+        or not np.all(np.isfinite(Y))
+        or np.any(Y < 0.0)
+    ):
+        raise ValueError("Require finite b_ext > 0, coeff_alpha > 0, and non-negative radial norm Y >= 0.")
 
     # Cubic R^3 - Y R^2 - b*(1 + alpha)*R + b*Y = 0; depress via R = x + Y/3 -> x^3 + p*x + q = 0:
     b = float(b_ext)
@@ -57,19 +119,18 @@ def simulate_dumbbell_bd(
     n_tr = int(n_trajectories)
 
     # Equilibrium sampling in dimensionless units where Hookean <Q_i^2>_eq = 1 (trace = 3):
-    Q = rng.normal(0.0, 1.0, size=(n_tr, 3))
+    Q_gauss = rng.normal(0.0, 1.0, size=(n_tr, 3))
+    Q = Q_gauss.copy()
     if model in ("fene", "wlc"):
-        # Rescale initial equilibrium variance slightly inside finite extensibility sqrt(b_ext):
+        # Rescale initial equilibrium variance inside finite extensibility sqrt(b_ext):
         scale_eq = math.sqrt(b_ext / (b_ext + 5.0))
         Q = Q * scale_eq
         norms0 = np.linalg.norm(Q, axis=1, keepdims=True)
         max_r0 = 0.92 * math.sqrt(b_ext)
         Q = np.where(norms0 > max_r0, Q * (max_r0 / np.maximum(norms0, 1e-12)), Q)
 
-    Q_cv = rng.normal(0.0, 1.0, size=(n_tr, 3)) if not control_variate else Q.copy()
-    if control_variate and model in ("fene", "wlc"):
-        # Synchronized Hookean control variate starts from exact unit-variance Gaussian using same directions:
-        Q_cv = Q / math.sqrt(b_ext / (b_ext + 5.0))
+    # Synchronized Hookean control variate uses the unclipped unit-variance Gaussian so E[Q_cv Q_cv^T] == I exactly:
+    Q_cv = rng.normal(0.0, 1.0, size=(n_tr, 3)) if not control_variate else Q_gauss.copy()
 
     C_det = np.eye(3, dtype=float)  # Exact deterministic Hookean moment <Q_cv Q_cv^T>
 
@@ -80,12 +141,17 @@ def simulate_dumbbell_bd(
         if model == "fene":
             denom = np.where(explicit_unsafe, 1.0 - r2 / b_ext, np.maximum(1.0 - r2 / b_ext, 1e-12))
             return q_arr / denom
-        # Marko-Siggia worm-like chain force interpolated in dimensionless Q / sqrt(b_ext):
-        x_rel = np.clip(np.sqrt(r2 / b_ext), 0.0, 0.985)
-        f_wlc = (
-            (2.0 / 3.0) * (1.0 / ((1.0 - x_rel) ** 2) - 1.0 + 4.0 * x_rel) / np.maximum(x_rel * math.sqrt(b_ext), 1e-12)
-        )
-        return np.where(x_rel < 1e-7, q_arr, f_wlc * q_arr)
+        # Marko-Siggia worm-like chain force scaled so F_WLC(Q) -> Q as Q -> 0:
+        x_rel = np.sqrt(r2 / b_ext)
+        if explicit_unsafe:
+            x_safe = np.where(x_rel < 1e-4, 0.5, x_rel)
+            f_raw = (1.0 / np.where(np.abs(1.0 - x_safe) > 1e-12, (1.0 - x_safe) ** 2, 1e-24) - 1.0 + 4.0 * x_safe) / (
+                6.0 * x_safe
+            )
+            f_wlc = np.where(x_rel < 1e-4, _wlc_spring_factor(x_rel), f_raw)
+        else:
+            f_wlc = _wlc_spring_factor(np.clip(x_rel, 0.0, 1.0 - 1e-9))
+        return f_wlc * q_arr
 
     tau_xy = np.zeros(t.size, dtype=float)
     n1 = np.zeros(t.size, dtype=float)
@@ -106,18 +172,24 @@ def simulate_dumbbell_bd(
 
         if control_variate:
             cv_xy = Q_cv[:, 0] * Q_cv[:, 1] - C_det[0, 1]
-            cv_xx = (Q_cv[:, 0] ** 2 - 1.0) - (C_det[0, 0] - 1.0)
-            cv_yy = (Q_cv[:, 1] ** 2 - 1.0) - (C_det[1, 1] - 1.0)
-            cv_zz = (Q_cv[:, 2] ** 2 - 1.0) - (C_det[2, 2] - 1.0)
-            # Optimal linear control-variate coefficient beta* = Cov(raw, cv) / Var(cv):
-            var_cv = float(np.var(cv_xy))
-            beta_opt = float(np.cov(raw_xy, cv_xy, ddof=0)[0, 1] / var_cv) if var_cv > 1e-14 else 1.0
-            beta_opt = float(np.clip(beta_opt, 0.0, 2.0))
-            est_xy = raw_xy - beta_opt * cv_xy
+            cv_n1 = (Q_cv[:, 0] ** 2 - Q_cv[:, 1] ** 2) - (C_det[0, 0] - C_det[1, 1])
+            cv_n2 = (Q_cv[:, 1] ** 2 - Q_cv[:, 2] ** 2) - (C_det[1, 1] - C_det[2, 2])
+            raw_n1 = raw_xx - raw_yy
+            raw_n2 = raw_yy - raw_zz
+
+            def _opt_beta(raw_v: np.ndarray, cv_v: np.ndarray) -> float:
+                var_c = float(np.var(cv_v))
+                b_val = float(np.cov(raw_v, cv_v, ddof=0)[0, 1] / var_c) if var_c > 1e-14 else 1.0
+                return float(np.clip(b_val, 0.0, 2.0))
+
+            beta_xy = _opt_beta(raw_xy, cv_xy)
+            beta_n1 = _opt_beta(raw_n1, cv_n1)
+            beta_n2 = _opt_beta(raw_n2, cv_n2)
+            est_xy = raw_xy - beta_xy * cv_xy
             tau_xy[step_i] = float(np.mean(est_xy))
             se_tau_xy[step_i] = float(np.std(est_xy, ddof=1) / math.sqrt(n_tr))
-            n1[step_i] = float(np.mean((raw_xx - raw_yy) - beta_opt * (cv_xx - cv_yy)))
-            n2[step_i] = float(np.mean((raw_yy - raw_zz) - beta_opt * (cv_yy - cv_zz)))
+            n1[step_i] = float(np.mean(raw_n1 - beta_n1 * cv_n1))
+            n2[step_i] = float(np.mean(raw_n2 - beta_n2 * cv_n2))
         else:
             tau_xy[step_i] = float(np.mean(raw_xy))
             se_tau_xy[step_i] = raw_se
@@ -141,7 +213,7 @@ def simulate_dumbbell_bd(
         elif explicit_unsafe:
             F_cur = _spring_force(Q)
             Q = Q + (Q @ L_k.T - 0.5 * F_cur) * dt + dW
-            if model == "fene":
+            if model in ("fene", "wlc"):
                 overstretched += int(np.sum(np.sum(Q**2, axis=1) >= b_ext))
         elif model == "fene":
             # Ottinger (1996) semi-implicit predictor-corrector using exact cubic radial step:
@@ -160,12 +232,19 @@ def simulate_dumbbell_bd(
             unit_dir = Y_vec / np.maximum(Y_norm[:, None], 1e-15)
             Q = R_new[:, None] * unit_dir
         else:
-            # Semi-implicit radial step for WLC using 4-step bisection/Newton safeguard inside sqrt(b_ext):
+            # Semi-implicit predictor-corrector radial step solving the exact Marko-Siggia WLC implicit equation:
             F_cur = _spring_force(Q)
-            RHS = Q + (Q @ L_k.T - 0.25 * F_cur) * dt + dW
+            Q_pred = Q + (Q @ L_k.T - 0.5 * F_cur) * dt + dW
+            r_pred = np.linalg.norm(Q_pred, axis=1, keepdims=True)
+            Q_pred_safe = np.where(
+                r_pred >= 0.99 * math.sqrt(b_ext),
+                Q_pred * (0.99 * math.sqrt(b_ext) / np.maximum(r_pred, 1e-12)),
+                Q_pred,
+            )
+            RHS = Q + 0.5 * (Q @ L_k.T + Q_pred_safe @ L_next.T) * dt - 0.25 * F_cur * dt + dW
             Y_norm = np.linalg.norm(RHS, axis=1)
-            R_est = solve_fene_cubic_radial(Y_norm, b_ext=b_ext, coeff_alpha=0.25 * dt)
-            Q = R_est[:, None] * (RHS / np.maximum(Y_norm[:, None], 1e-15))
+            R_new = solve_wlc_radial(Y_norm, b_ext=b_ext, coeff_alpha=0.25 * dt)
+            Q = R_new[:, None] * (RHS / np.maximum(Y_norm[:, None], 1e-15))
 
         if control_variate:
             # Advance synchronized Hookean ensemble with identical dW and exact deterministic C_det via RK2:
@@ -245,8 +324,17 @@ def simulate_rouse_zimm_chain_bd(
     seed: int = 42,
 ) -> dict:
     """Brownian dynamics of bead-spring chains without (use_hi=False) or with (use_hi=True) hydrodynamic interaction, and the Rouse or Zimm relaxation times."""
-    if n_beads < 2 or h_star < 0.0 or dt <= 0.0 or n_steps < 1 or n_chains < 1:
+    if (
+        n_beads < 2
+        or not (math.isfinite(h_star) and math.isfinite(dt) and math.isfinite(shear_rate))
+        or h_star < 0.0
+        or dt <= 0.0
+        or n_steps < 1
+        or n_chains < 1
+    ):
         raise ValueError("Invalid bead count, h_star, dt, n_steps, or n_chains.")
+    if use_hi and h_star >= 1.0 / math.sqrt(2.0):
+        raise ValueError("Pre-averaged Zimm hydrodynamic interaction requires h_star < 1/sqrt(2) (~0.707) for SPD mobility.")
 
     rng = np.random.default_rng(seed)
     # Dimensionless units: spring constant H = 1, k_B T = 1, friction zeta = 1 -> bead radius a = h_star * sqrt(pi):
@@ -270,9 +358,13 @@ def simulate_rouse_zimm_chain_bd(
         idx = np.arange(n_beads)
         sep = np.abs(idx[:, None] - idx[None, :]).astype(float)
         H_zimm = np.where(sep > 0.0, math.sqrt(2.0) * float(h_star) / np.sqrt(np.where(sep > 0.0, sep, 1.0)), 1.0)
+        if float(np.min(np.linalg.eigvalsh(H_zimm))) <= 0.0:
+            raise ValueError("Pre-averaged Zimm matrix H_zimm is not positive definite for this h_star and n_beads.")
         A_rouse = 2.0 * np.eye(n_beads) - np.eye(n_beads, k=1) - np.eye(n_beads, k=-1)
         A_rouse[0, 0] = A_rouse[-1, -1] = 1.0
-        eig_zimm = np.sort(np.linalg.eigvals(H_zimm @ A_rouse).real)[1:]
+        eigs_all = np.linalg.eigvals(H_zimm @ A_rouse).real
+        zero_idx = int(np.argmin(np.abs(eigs_all)))
+        eig_zimm = np.sort(np.delete(eigs_all, zero_idx))
         tau_modes = 1.0 / (2.0 * eig_zimm)
     else:
         tau_modes = tau_rouse
