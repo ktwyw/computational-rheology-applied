@@ -19,9 +19,6 @@ from pathlib import Path
 if hasattr(asyncio, "WindowsSelectorEventLoopPolicy"):
     asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
 
-import nbformat
-from nbclient import NotebookClient
-
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -96,12 +93,12 @@ _stdout.__exit__(None, None, None); plt.show = _show; plt.close("all")
 """
 
 
-def md_cell(source: str):
-    return nbformat.v4.new_markdown_cell(source.strip())
+def md_cell(source: str) -> dict:
+    return {"cell_type": "markdown", "source": source.strip()}
 
 
-def code_cell(source: str):
-    return nbformat.v4.new_code_cell(source.strip())
+def code_cell(source: str) -> dict:
+    return {"cell_type": "code", "source": source.strip()}
 
 
 def figure_cells(num: str, after: str, counter: list) -> list:
@@ -120,7 +117,14 @@ def figure_cells(num: str, after: str, counter: list) -> list:
 
 def save_nb(path: Path, cells: list) -> None:
     """Execute the cells in a fresh kernel, in the notebook's own folder, and store the result."""
-    nb = nbformat.v4.new_notebook(cells=cells)
+    import nbformat
+    from nbclient import NotebookClient
+
+    nb_cells = [
+        nbformat.v4.new_markdown_cell(c["source"]) if c["cell_type"] == "markdown" else nbformat.v4.new_code_cell(c["source"])
+        for c in cells
+    ]
+    nb = nbformat.v4.new_notebook(cells=nb_cells)
     nb.metadata["kernelspec"] = {"display_name": "Python 3", "language": "python", "name": "python3"}
     path.parent.mkdir(parents=True, exist_ok=True)
     NotebookClient(nb, timeout=600, kernel_name="python3",
