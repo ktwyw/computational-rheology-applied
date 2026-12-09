@@ -1,4 +1,4 @@
-"""Map of the 24 models and methods of README.md, drawn from engcomprheo.constants_benchmarks.RHEO_ATLAS_DB.
+"""Map of the 24 models and methods of README.md, drawn from computational_rheology_applied.constants_benchmarks.RHEO_ATLAS_DB.
 
 One tile per entry: its number, its name, the lecture that introduces it and the function that
 implements it. The colour of a tile is the part of the course.
@@ -22,8 +22,8 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from engcomprheo.constants_benchmarks import RHEO_ATLAS_DB  # noqa: E402
-from engcomprheo.plotting import PALETTE, use_style  # noqa: E402
+from computational_rheology_applied.constants_benchmarks import RHEO_ATLAS_DB  # noqa: E402
+from computational_rheology_applied.plotting import PALETTE, use_style  # noqa: E402
 
 PARTS = {
     "I": ("Kinematics and conformation", PALETTE["blue"]),

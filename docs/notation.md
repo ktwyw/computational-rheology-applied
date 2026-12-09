@@ -24,7 +24,7 @@
 | $\mathbf{C}$ | conformation tensor, equal to $\mathbf{I}$ at equilibrium | 1–2, 6, 13–14, 16 |
 | $\boldsymbol{\Psi} = \log\mathbf{C}$ | logarithm of the conformation tensor | 2, 13 |
 | $\psi(\mathbf{C})$ | free energy density, $\tfrac{G_0}{2}(\mathrm{tr}\,\mathbf{C} - \ln\det\mathbf{C} - d)$ for Hookean dumbbells | 1, 16 |
-| $\boldsymbol{\tau}_p$ | polymer contribution to the stress | all |
+| $\boldsymbol{\tau} _ p$ | polymer contribution to the stress | all |
 | $N_1$, $N_2$ | first and second normal stress differences | 0–1, 6, 14 |
 | $\lambda$ | relaxation time (also an eigenvalue of $\mathbf{C}$, as stated) | all |
 | $\eta_s$, $\eta_p$, $\beta_s$ | solvent and polymer viscosities; $\beta_s = \eta_s/\eta_p$ in Lecture 8 (monotonicity threshold $1/8$) and $\beta_s = \eta_s/(\eta_s + \eta_p)$ in Lectures 12–14 | 8, 12–14 |
@@ -33,7 +33,7 @@
 | $\mathbf{Q}$, $b$ | connector vector of a dumbbell and the finite-extensibility parameter | 3–4, 6, 12 |
 | $h^*$ | hydrodynamic interaction parameter | 5 |
 | $\tau_p$ (with mode index) | relaxation time of mode $p$ of a chain | 5 |
-| $\tau_d$, $\tau_R$, $\beta_{\mathrm{CCR}}$ | reptation time, Rouse time and constraint-release parameter of the Rolie-Poly model | 7 |
+| $\tau_d$, $\tau_R$, $\beta _ {\mathrm{CCR}}$ | reptation time, Rouse time and constraint-release parameter of the Rolie-Poly model | 7 |
 | $\tau_b$, $\tau_s$, $q$, $\bar\lambda$ | orientation time, stretch time, number of arms and backbone stretch of the Pom-Pom model | 7 |
 | $\ell_d$ | stress-diffusion length | 8 |
 | $\tau_y$, $\mathrm{Bn}$ | yield stress and Bingham number $\tau_y/(GH)$ | 9–11, 17 |
@@ -41,5 +41,5 @@
 | $r$ | penalty parameter of the augmented Lagrangian | 10 |
 | $\alpha$ | parameter of the DEVSS-G splitting (in Lecture 1, of the Giesekus model) | 1, 13 |
 | $M$ | Pakdel–McKinley number | 14, 17 |
-| $\phi$, $\phi_0$, $\phi_m$, $\tau^*$ | volume fraction, frictionless and frictional jamming fractions, and onset stress of the Wyart–Cates model | 15 |
+| $\phi$, $\phi_0$, $\phi_m$, $\tau^{\ast}$ | volume fraction, frictionless and frictional jamming fractions, and onset stress of the Wyart–Cates model | 15 |
 | $G'$, $G''$ | storage and loss moduli | 4–5, 16 |

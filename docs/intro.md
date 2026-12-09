@@ -1,4 +1,4 @@
-# Computational rheology in Python: constitutive models, Brownian dynamics, log-conformation solvers, yield-stress flow and suspensions
+# Applied Computational Rheology in Python: Constitutive Models, Brownian Dynamics, Log-Conformation Solvers, Yield-Stress Flow, and Suspensions
 
 *How the flow of polymer solutions, melts, gels and suspensions is computed, with every model and
 method written out in NumPy and checked against an exact solution or an independent calculation.*
@@ -21,10 +21,11 @@ dissipation, and closes with a project that uses the methods of all six parts.
 Each lecture is an executed Jupyter notebook of about one hour. It states the model and its
 equations, works through four short demonstrations, and then repeats by hand the calculation of a
 function of the package that it has used. The notebooks share a small Python package,
-`engcomprheo`, written to be read as much as to be used; its core needs NumPy alone. Each lecture
-has numbered, captioned figures and ends with three exercises: one that verifies a result, one that
-looks for a way in which the method fails, and one that asks the reader to write a solver. A worked
-solution to every exercise is given in the *Worked solutions* part of the book.
+`computational_rheology_applied`, written to be read as much as to be used; its core needs NumPy
+alone. Each lecture has numbered, captioned figures and ends with three exercises: one that
+verifies a result, one that looks for a way in which the method fails, and one that asks the reader
+to write a solver. A worked solution to every exercise is given in the *Worked solutions* part of
+the book.
 
 The material parameters are assumed values of the order of those reported for fluids of each kind;
 they are not fitted to measurements. Data that stand for measurements are synthetic: they are
@@ -32,12 +33,17 @@ generated in the notebooks from stated laws, so that the answer is known and a m
 against it.
 
 The level is that of graduate students and final-year undergraduates in engineering or the
-physical sciences. The lectures assume continuum mechanics at the level of the Navier–Stokes
-equations, linear algebra, a little probability, and Python with NumPy. The 24 models and methods
-are listed in the [list of models and methods](atlas.md), symbols in
-[Notation and conventions](notation.md), a plan for a semester in the [syllabus](syllabus.md), the
-checks of the package in the [validation report](validation.md), and original papers and books for
-further study in [Suggested references](references.md).
+physical sciences. Within the computational rheology series, this volume serves as the applied
+intermediate bridge between foundational rheometry and generalized Newtonian flows
+([engrheo](https://github.com/ktwyw/engrheo)) and advanced viscoelastic PDE analysis, mixed finite
+elements, and spectral-element methods
+([computational-rheology-advanced](https://github.com/ktwyw/computational-rheology-advanced)). The
+lectures assume continuum mechanics at the level of the Navier–Stokes equations, linear algebra, a
+little probability, and Python with NumPy. The 24 models and methods are listed in the
+[list of models and methods](atlas.md), symbols in [Notation and conventions](notation.md), a plan
+for a semester in the [syllabus](syllabus.md), the checks of the package in the
+[validation report](validation.md), and original papers and books for further study in
+[Suggested references](references.md).
 
 ## Part I. Objectivity, the conformation tensor and the log-conformation formulation
 
@@ -101,12 +107,20 @@ further study in [Suggested references](references.md).
 
 ## Companion books
 
+- [computational-rheology-advanced](https://github.com/ktwyw/computational-rheology-advanced): advanced computational rheology — viscoelastic PDE spectra, LBB inf-sup mixed finite elements, high-order spectral elements, and benchmark singularities.
+- [engrheo](https://github.com/ktwyw/engrheo): engineering rheology — viscometric kinematics, linear viscoelasticity, and generalized Newtonian flows.
 - [engcfd](https://github.com/ktwyw/engcfd): computational fluid dynamics and finite-volume transport for Newtonian fluids.
-- [engsim](https://github.com/ktwyw/engsim): molecular dynamics and Monte Carlo simulation from scratch.
+- [molecular-simulations-1-foundations](https://github.com/ktwyw/molecular-simulations-1-foundations): molecular dynamics and Monte Carlo simulation from scratch.
 - [onsager-variational-methods](https://github.com/ktwyw/onsager-variational-methods): variational methods in soft matter.
 - [engtransport](https://github.com/ktwyw/engtransport): heat and mass transfer through worked problems.
-- [engmaterials](https://github.com/ktwyw/engmaterials): computational materials science.
+- [computational-materials-science](https://github.com/ktwyw/computational-materials-science): computational materials science across electronic, atomistic, phase-field, and continuum scales.
 - [engthink](https://github.com/ktwyw/engthink): computational thinking for engineers.
 - [engml-1-foundations](https://github.com/ktwyw/engml-1-foundations), [engml-2-applied](https://github.com/ktwyw/engml-2-applied) and [engml-3-frontier](https://github.com/ktwyw/engml-3-frontier): machine learning and physics-informed modelling, in three volumes.
 - [error-analysis](https://github.com/ktwyw/error-analysis): evaluating, propagating and reporting uncertainty.
 - [from-formulas-to-programs](https://github.com/ktwyw/from-formulas-to-programs): a first course in programming for engineers.
+
+## Author and licence
+
+- **Author:** Yanwei Wang, School of Engineering, Nazarbayev University, Astana, Kazakhstan (`wangyanwei@gmail.com`) · [NU Researcher Profile](https://research.nu.edu.kz/en/persons/yanwei-wang/) · [GitHub @ktwyw](https://github.com/ktwyw) · [ORCID 0000-0002-8488-9833](https://orcid.org/0000-0002-8488-9833)
+- **Repository:** [github.com/ktwyw/computational-rheology-applied](https://github.com/ktwyw/computational-rheology-applied)
+- **Licence:** Source code under the [MIT Licence](https://github.com/ktwyw/computational-rheology-applied/blob/main/LICENSE); original explanatory prose, figures, and notebook outputs under [CC BY 4.0](https://github.com/ktwyw/computational-rheology-applied/blob/main/DATA_LICENSE.md).

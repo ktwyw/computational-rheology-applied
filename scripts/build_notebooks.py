@@ -11,9 +11,13 @@ Run from the repository root:
     python scripts/build_notebooks.py 05 14      # lectures 05 and 14 only
 """
 
+import asyncio
 import hashlib
 import sys
 from pathlib import Path
+
+if hasattr(asyncio, "WindowsSelectorEventLoopPolicy"):
+    asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
 
 import nbformat
 from nbclient import NotebookClient
@@ -41,26 +45,34 @@ PART_OF = {num: folder for folder, (_, nums) in PARTS.items() for num in nums}
 
 PREAMBLE_CODE = r'''
 try:                      # use the installed package, or the copy in this repository
-    import engcomprheo
+    import computational_rheology_applied
 except ImportError:
     import pathlib, subprocess, sys
     for _root in [pathlib.Path.cwd(), *pathlib.Path.cwd().parents]:
-        if (_root / "engcomprheo" / "__init__.py").exists():
+        if (_root / "computational_rheology_applied" / "__init__.py").exists():
             sys.path.insert(0, str(_root))
             break
     else:                 # on Google Colab: install from GitHub
         subprocess.run([sys.executable, "-m", "pip", "install", "-q",
-                        "git+https://github.com/ktwyw/engcomprheo.git"], check=True)
-    import engcomprheo
+                        "git+https://github.com/ktwyw/computational-rheology-applied.git@v1.1.0"], check=True)
+    import computational_rheology_applied
 
 import inspect
 import math
 import numpy as np
 import matplotlib.pyplot as plt
-from engcomprheo import (brownian_chains, constants_benchmarks, entangled_tubes, mesoscopic_suspensions_dpd,
-                         microrheology_rheoml, shear_banding_instabilities, tensors_kinematics,
-                         viscoelastic_fvm_2d, viscoplastic_admm)
-from engcomprheo.plotting import label_panels, log_ticks, panel_label, use_style
+from computational_rheology_applied import (
+    brownian_chains,
+    constants_benchmarks,
+    entangled_tubes,
+    mesoscopic_suspensions_dpd,
+    microrheology_rheoml,
+    shear_banding_instabilities,
+    tensors_kinematics,
+    viscoelastic_fvm_2d,
+    viscoplastic_admm,
+)
+from computational_rheology_applied.plotting import label_panels, log_ticks, panel_label, use_style
 
 use_style()
 trapezoid = getattr(np, "trapezoid", None) or np.trapz   # NumPy 2 renamed trapz to trapezoid
@@ -189,7 +201,7 @@ def main(only: list) -> None:
             continue
         save_nb(REPO_ROOT / "notebooks" / part / f"{item['slug']}.ipynb", lecture_cells(item))
         save_nb(REPO_ROOT / "solutions" / part / f"{num}_solutions.ipynb", solution_cells(item))
-        print(f"built lecture {num} and its solutions")
+        print(f"built lecture {num} and its solutions", flush=True)
 
 
 if __name__ == "__main__":

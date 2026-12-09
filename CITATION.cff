@@ -1,17 +1,18 @@
 cff-version: 1.2.0
 message: "If you use this material, please cite it as below."
 type: software
-title: "engcomprheo: computational rheology in Python. Constitutive models, Brownian dynamics, log-conformation solvers, yield-stress flow and suspensions"
-version: 1.0.0
-date-released: "2026-11-29"
+title: "Applied Computational Rheology in Python: Constitutive Models, Brownian Dynamics, Log-Conformation Solvers, Yield-Stress Flow, and Suspensions"
+version: 1.1.0
+date-released: "2026-12-09"
 authors:
   - family-names: Wang
     given-names: Yanwei
     orcid: "https://orcid.org/0000-0002-8488-9833"
-    email: yanwei.wang@nu.edu.kz
-    affiliation: "Department of Chemical and Materials Engineering, School of Engineering, Nazarbayev University, Astana, Kazakhstan"
-repository-code: "https://github.com/ktwyw/engcomprheo"
-url: "https://ktwyw.github.io/engcomprheo/"
+    email: wangyanwei@gmail.com
+    affiliation: "School of Engineering, Nazarbayev University, Astana, Kazakhstan"
+    website: "https://research.nu.edu.kz/en/persons/yanwei-wang/"
+repository-code: "https://github.com/ktwyw/computational-rheology-applied"
+url: "https://ktwyw.github.io/computational-rheology-applied/"
 license:
   - MIT
   - CC-BY-4.0
@@ -25,15 +26,16 @@ keywords:
   - non-Newtonian flow
   - education
 abstract: >-
-  An open book of executed Jupyter notebooks, with a small NumPy package, on
-  computational rheology: frame indifference and convected derivatives; the
-  conformation tensor and the log-conformation formulation; Brownian dynamics of
-  FENE dumbbells and of bead-spring chains with hydrodynamic interaction; FENE-P,
-  Rolie-Poly and Pom-Pom models; shear banding; Bingham flow with the augmented
-  Lagrangian method and the Saramito model; start-up of viscoelastic channel flow
-  with Brownian configuration fields; a two-dimensional log-conformation solver;
+  An open book of 36 executed Jupyter notebooks, with a pure-NumPy package
+  (computational_rheology_applied), on applied computational rheology: frame
+  indifference and convected derivatives; the conformation tensor and the
+  log-conformation formulation; Brownian dynamics of FENE dumbbells and of
+  bead-spring chains with hydrodynamic interaction; FENE-P, Rolie-Poly and
+  Pom-Pom models; shear banding; Bingham flow with the augmented Lagrangian
+  method and the Saramito model; start-up of viscoelastic channel flow with
+  Brownian configuration fields; a two-dimensional log-conformation solver;
   dissipative particle dynamics and discontinuous shear thickening; passive
-  microrheology and a frame-invariant stress model fitted to data. Every method is
-  written out in NumPy and checked against an exact solution or an independent
-  calculation. Material parameters are assumed and data that stand for
-  measurements are synthetic.
+  microrheology and a frame-invariant stress model fitted to data. Every method
+  is written out in NumPy and checked against an exact solution or an
+  independent calculation. Material parameters are assumed and data that stand
+  for measurements are synthetic.

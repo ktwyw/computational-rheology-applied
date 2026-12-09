@@ -3,27 +3,29 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "engcomprheo"
-version = "1.0.0"
-description = "Constitutive models, Brownian dynamics of dumbbells and chains, log-conformation solvers, yield-stress flow, micro-macro methods, suspensions and microrheology: a small NumPy package, companion to the engcomprheo book of executed notebooks."
+name = "computational-rheology-applied"
+version = "1.1.0"
+description = "Applied Computational Rheology in Python: constitutive models, Brownian dynamics, log-conformation solvers, yield-stress flow, suspensions, and microrheology in pure NumPy."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE", "DATA_LICENSE.md"]
-authors = [{ name = "Yanwei Wang", email = "yanwei.wang@nu.edu.kz" }]
+authors = [{ name = "Yanwei Wang", email = "wangyanwei@gmail.com" }]
 requires-python = ">=3.10"
 dependencies = ["numpy>=1.24"]
 keywords = ["computational rheology", "viscoelasticity", "log-conformation", "Brownian dynamics", "yield stress", "shear banding", "non-Newtonian flow", "education"]
 
 [project.urls]
-Homepage = "https://ktwyw.github.io/engcomprheo/"
-Repository = "https://github.com/ktwyw/engcomprheo"
+Homepage = "https://ktwyw.github.io/computational-rheology-applied/"
+Repository = "https://github.com/ktwyw/computational-rheology-applied"
+Issues = "https://github.com/ktwyw/computational-rheology-applied/issues"
+Author = "https://research.nu.edu.kz/en/persons/yanwei-wang/"
 
 [project.optional-dependencies]
 book = ["matplotlib>=3.7", "jupyterlab", "nbformat>=5.9", "nbclient>=0.9", "ipykernel", "pillow"]
-test = ["pytest", "matplotlib>=3.7"]
+test = ["pytest", "pyflakes", "matplotlib>=3.7", "markdown-it-py>=3.0"]
 
 [tool.setuptools]
-packages = ["engcomprheo"]
+packages = ["computational_rheology_applied"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

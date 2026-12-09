@@ -26,8 +26,8 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from engcomprheo import viscoelastic_fvm_2d, viscoplastic_admm  # noqa: E402
-from engcomprheo.plotting import PALETTE, use_style  # noqa: E402
+from computational_rheology_applied import viscoelastic_fvm_2d, viscoplastic_admm  # noqa: E402
+from computational_rheology_applied.plotting import PALETTE, use_style  # noqa: E402
 
 N_FRAMES = 30
 

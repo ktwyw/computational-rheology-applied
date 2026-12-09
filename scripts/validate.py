@@ -1,4 +1,4 @@
-"""Validation of engcomprheo: 180 checks against exact solutions, identities and independent calculations.
+"""Validation of computational_rheology_applied: 180 checks against exact solutions, identities and independent calculations.
 
 Run:  python scripts/validate.py      (writes docs/validation.md)
 """
@@ -15,8 +15,8 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-import engcomprheo
-from engcomprheo import (
+import computational_rheology_applied
+from computational_rheology_applied import (
     brownian_chains,
     constants_benchmarks,
     entangled_tubes,
@@ -45,7 +45,7 @@ def check_true(sec: str, desc: str, cond: bool, computed_str: str, expected_str:
 # 1. Benchmarks, Waters-King Shear Waves & list of 24 models and methods (20 checks)
 # ==============================================================================
 SEC1 = "Parameter sets, the Waters–King solution and the list of models and methods"
-check_true(SEC1, "Package version is 1.0.0", engcomprheo.__version__ == "1.0.0", engcomprheo.__version__, "1.0.0")
+check_true(SEC1, "Package version is 1.1.0", computational_rheology_applied.__version__ == "1.1.0", computational_rheology_applied.__version__, "1.1.0")
 check_close(SEC1, "Six parameter sets are defined", float(len(constants_benchmarks.BENCHMARK_FLUIDS_DB)), 6.0)
 check_close(SEC1, r"Critical Bingham number of the square duct equals $2/(2+\sqrt{\pi})$ (Mosolov and Miasnikov)", constants_benchmarks.MOSOLOV_SQUARE_DUCT_BN_CRIT, 2.0 / (2.0 + math.sqrt(math.pi)))
 check_true(SEC1, "Critical Bingham number of the square duct lies below that of the plane channel, 1", 0.53 < constants_benchmarks.MOSOLOV_SQUARE_DUCT_BN_CRIT < 0.531, f"{constants_benchmarks.MOSOLOV_SQUARE_DUCT_BN_CRIT:.6f}", "In (0.530, 0.531)")
@@ -56,7 +56,7 @@ check_true(SEC1, "Entries of the list are numbered 1 to 24", ids_atlas == list(r
 resolved_cnt = 0
 for entry in constants_benchmarks.RHEO_ATLAS_DB:
     mod_name, fn_name = entry["module_fn"].split(".")
-    mod_obj = getattr(engcomprheo, mod_name, None)
+    mod_obj = getattr(computational_rheology_applied, mod_name, None)
     fn_obj = getattr(mod_obj, fn_name, None) if mod_obj is not None else None
     if callable(fn_obj):
         resolved_cnt += 1
@@ -260,8 +260,8 @@ for g_r in rates_rp:
     tau_no_ccr.append(float(r0["tau_xy"][-1]))
     tau_with_ccr.append(float(r1["tau_xy"][-1]))
 
-check_true(SEC4, r"Rolie-Poly without stretch and with $\beta_{\mathrm{CCR}} = 0$ has a decreasing shear stress at large $\mathrm{Wi}_d$", tau_no_ccr[2] < tau_no_ccr[1], f"{tau_no_ccr[2]:.3f} < {tau_no_ccr[1]:.3f}", "Decreasing without CCR")
-check_true(SEC4, r"Rolie-Poly with $\beta_{\mathrm{CCR}} = 1$ has a monotonic flow curve", tau_with_ccr[2] > tau_with_ccr[1] > tau_with_ccr[0], f"{[round(x,3) for x in tau_with_ccr]}", "Strictly increasing")
+check_true(SEC4, r"Rolie-Poly without stretch and with $\beta _ {\mathrm{CCR}} = 0$ has a decreasing shear stress at large $\mathrm{Wi} _ d$", tau_no_ccr[2] < tau_no_ccr[1], f"{tau_no_ccr[2]:.3f} < {tau_no_ccr[1]:.3f}", "Decreasing without CCR")
+check_true(SEC4, r"Rolie-Poly with $\beta _ {\mathrm{CCR}} = 1$ has a monotonic flow curve", tau_with_ccr[2] > tau_with_ccr[1] > tau_with_ccr[0], f"{[round(x,3) for x in tau_with_ccr]}", "Strictly increasing")
 
 rp_stretch = entangled_tubes.solve_rolie_poly(lambda _t: np.array([[0.0, 8.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0]]), np.linspace(0.0, 4.0, 201), G0=1.0, tau_d=4.0, tau_R=0.5, beta_ccr=0.5)
 check_true(SEC4, "Rolie-Poly with stretch shows a stress overshoot and stretch above 1 in start-up", float(np.max(rp_stretch["tau_xy"])) > 1.15 * float(rp_stretch["tau_xy"][-1]) and float(np.max(rp_stretch["stretch_lambda"])) > 1.1, f"max_lam={np.max(rp_stretch['stretch_lambda']):.2f}", "Overshoot & stretch > 1")
@@ -624,7 +624,7 @@ def write_validation_md() -> None:
     lines = [
         "# Validation",
         "",
-        f"{passed} of {total} checks pass. Each check compares a function of `engcomprheo` with an exact solution, an identity or an independent calculation.",
+        f"{passed} of {total} checks pass. Each check compares a function of `computational_rheology_applied` with an exact solution, an identity or an independent calculation.",
         "",
         "This file is written by `python scripts/validate.py`, which needs only NumPy.",
         "",

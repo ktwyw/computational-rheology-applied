@@ -1,4 +1,4 @@
-"""Unit tests of the nine modules of engcomprheo, one per lecture, and the 180 checks of scripts/validate.py."""
+"""Unit tests of the nine modules of computational_rheology_applied, one per lecture, and the 180 checks of scripts/validate.py."""
 
 from __future__ import annotations
 
@@ -14,8 +14,8 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-import engcomprheo
-from engcomprheo import (
+import computational_rheology_applied
+from computational_rheology_applied import (
     brownian_chains,
     constants_benchmarks,
     entangled_tubes,
@@ -28,9 +28,9 @@ from engcomprheo import (
 )
 
 
-class EngcomprheoValidationTest(unittest.TestCase):
+class AppliedCompRheoValidationTest(unittest.TestCase):
     def test_00_frame_indifference_and_convected_derivatives(self) -> None:
-        self.assertEqual(engcomprheo.__version__, "1.0.0")
+        self.assertEqual(computational_rheology_applied.__version__, "1.1.0")
         A = np.array([[2.0, 0.4], [0.4, 1.2]])
         L = np.array([[0.1, 1.5], [-0.2, -0.1]])
         dA = np.array([[0.2, -0.1], [-0.1, 0.1]])
@@ -133,7 +133,7 @@ def test_plotting_palette_is_applied():
     import matplotlib as mpl
     from matplotlib.colors import to_hex
 
-    from engcomprheo.plotting import PALETTE, use_style
+    from computational_rheology_applied.plotting import PALETTE, use_style
 
     use_style()
     cycle = mpl.rcParams["axes.prop_cycle"].by_key()["color"]

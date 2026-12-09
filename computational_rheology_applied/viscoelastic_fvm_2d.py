@@ -74,10 +74,6 @@ def _log_step_2d_field(
     ct = np.cos(th)
     st = np.sin(th)
 
-    C_xx = (ct**2) * lam_1 + (st**2) * lam_2
-    C_yy = (st**2) * lam_1 + (ct**2) * lam_2
-    C_xy = ct * st * (lam_1 - lam_2)
-
     # 2. Transform velocity gradient L into eigenbasis M = R^T L R:
     # R = [[ct, -st], [st, ct]] -> R^T = [[ct, st], [-st, ct]]
     t00 = ct * L_xx + st * L_yx

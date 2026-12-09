@@ -16,13 +16,13 @@ The second subject of the lecture is the coupling of a flow calculation to a sto
         ],
         "sec1_md": r'''## 1. Start-up of channel flow and the Waters–King solution
 
-Consider the flow $\mathbf{u} = (u(y,t), 0, 0)$ of an Oldroyd-B fluid in a plane channel, $-H \le y \le H$, which starts from rest ($u(y,0)=0$, $\boldsymbol{\tau}_p(y,0)=\mathbf{0}$) when the pressure gradient $-\partial p/\partial x = G_p$ is applied:
+Consider the flow $\mathbf{u} = (u(y,t), 0, 0)$ of an Oldroyd-B fluid in a plane channel, $-H \le y \le H$, which starts from rest ($u(y,0)=0$, $\boldsymbol{\tau} _ p(y,0)=\mathbf{0}$) when the pressure gradient $-\partial p/\partial x = G_p$ is applied:
 
 $$
 \rho \frac{\partial u}{\partial t} = G_p + \eta_s \frac{\partial^2 u}{\partial y^2} + \frac{\partial \tau_{p,xy}}{\partial y}, \qquad \tau_{p,xy} + \lambda \frac{\partial \tau_{p,xy}}{\partial t} = \eta_p \frac{\partial u}{\partial y}
 $$
 
-In this parallel flow the convective terms of the equation for $\tau_{p,xy}$ vanish ($u\,\partial_x \tau_{p,xy} = 0$), so that the problem for the velocity and the shear stress is linear. The normal stress follows from $\tau_{p,xx} + \lambda \partial_t \tau_{p,xx} = 2\lambda \tau_{p,xy}\,\partial_y u$ and is quadratic in the shear rate.
+In this parallel flow the convective terms of the equation for $\tau _ {p,xy}$ vanish ($u\,\partial_x \tau _ {p,xy} = 0$), so that the problem for the velocity and the shear stress is linear. The normal stress follows from $\tau _ {p,xx} + \lambda \partial_t \tau _ {p,xx} = 2\lambda \tau _ {p,xy}\,\partial_y u$ and is quadratic in the shear rate.
 
 With $y$ scaled by $H$, $u$ by the steady centreline velocity $U_\infty = G_p H^2/(2\eta_0)$, where $\eta_0 = \eta_s + \eta_p$, and $t$ by the viscous time $\tau_\nu = \rho H^2/\eta_0$, the problem contains two dimensionless groups, which do not depend on $G_p$:
 
@@ -30,7 +30,7 @@ $$
 \mathrm{El} = \frac{\mathrm{Wi}}{\mathrm{Re}} = \frac{\lambda \eta_0}{\rho H^2}, \qquad \beta_s = \frac{\eta_s}{\eta_0} \in [0, 1]
 $$
 
-Waters and King (1970) expanded the difference between the steady and the current velocity in modes that vanish at the walls, $w(y,t) = u_\infty(y) - u(y,t) = \sum_{n=0}^{\infty} W_n(t)\cos(k_n y)$ with $k_n = (2n+1)\pi/(2H)$. Eliminating $\tau_{p,xy}$ gives the equation of a damped oscillator for each mode:
+Waters and King (1970) expanded the difference between the steady and the current velocity in modes that vanish at the walls, $w(y,t) = u_\infty(y) - u(y,t) = \sum _ {n=0}^{\infty} W_n(t)\cos(k_n y)$ with $k_n = (2n+1)\pi/(2H)$. Eliminating $\tau _ {p,xy}$ gives the equation of a damped oscillator for each mode:
 
 $$
 \rho\lambda \ddot{W}_n + \left(\rho + \lambda\eta_s k_n^2\right)\dot{W}_n + \eta_0 k_n^2 W_n = 0
@@ -95,9 +95,9 @@ plt.show()''',
 Demonstration 1 shows how elasticity changes the start-up of the flow. At $\mathrm{El}=0$ the velocity obeys a diffusion equation, and the centreline velocity cannot exceed its steady value, $u(0,t) \leq U_\infty$. For $\mathrm{El} \gtrsim 0.35$ at $\beta_s = 0.10$ the equations behave as a damped wave equation, and the velocity overshoots the steady profile before it settles.
 
 The function `viscoelastic_fvm_2d.solve_1d_channel_viscoelastic_startup` solves the same problem numerically, also for models that are not linear, on a staggered grid, which avoids a decoupling of velocity and stress between neighbouring points:
-- The velocity $u_j^n$ is stored at the $N_y + 1$ cell faces $y_j = -H + j\Delta y$, with $u_0 = u_{N_y} = 0$ at the walls.
-- The polymer stresses $(\tau_{xy}, \tau_{xx}, \tau_{yy})_{j+1/2}^n$ are stored at the $N_y$ cell centres. The velocity gradient $\dot{\gamma}_{j+1/2} = (u_{j+1} - u_j)/\Delta y$ and the derivative of the stress $(\partial_y \tau_{xy})_j = (\tau_{xy,j+1/2} - \tau_{xy,j-1/2})/\Delta y$ are then central differences of second order.
-- The solvent term $\eta_s \partial_{yy} u^{n+1}$ is implicit and is inverted with the discrete sine transform, which removes the restriction $\Delta t \lesssim \rho \Delta y^2 / \eta_s$ of an explicit scheme.''',
+- The velocity $u_j^n$ is stored at the $N_y + 1$ cell faces $y_j = -H + j\Delta y$, with $u_0 = u _ {N_y} = 0$ at the walls.
+- The polymer stresses $(\tau _ {xy}, \tau _ {xx}, \tau _ {yy}) _ {j+1/2}^n$ are stored at the $N_y$ cell centres. The velocity gradient $\dot{\gamma} _ {j+1/2} = (u _ {j+1} - u_j)/\Delta y$ and the derivative of the stress $(\partial_y \tau _ {xy}) _ j = (\tau _ {xy,j+1/2} - \tau _ {xy,j-1/2})/\Delta y$ are then central differences of second order.
+- The solvent term $\eta_s \partial _ {yy} u^{n+1}$ is implicit and is inverted with the discrete sine transform, which removes the restriction $\Delta t \lesssim \rho \Delta y^2 / \eta_s$ of an explicit scheme.''',
         "demo2_code": r'''heading("Demonstration 2: the finite-volume solver against the Waters-King solution")
 
 pde_run = viscoelastic_fvm_2d.solve_1d_channel_viscoelastic_startup(
@@ -143,16 +143,16 @@ label_panels(fig)
 plt.show()''',
         "post2_sec3_md": r'''## 3. Coupling to stochastic simulations: configuration fields and independent ensembles
 
-For models such as the FENE dumbbell no exact constitutive equation exists, and a closure such as FENE-P introduces errors in fast start-up flows (Lecture 6). A micro–macro method avoids the constitutive equation: it simulates $N_f$ connector vectors in each cell of the flow calculation and passes the Kramers stress $\boldsymbol{\tau}_p = G_0(\langle \mathbf{Q}\otimes\mathbf{F}(\mathbf{Q})\rangle - \mathbf{I})$ to the momentum equation. There are two ways to choose the random numbers:
+For models such as the FENE dumbbell no exact constitutive equation exists, and a closure such as FENE-P introduces errors in fast start-up flows (Lecture 6). A micro–macro method avoids the constitutive equation: it simulates $N_f$ connector vectors in each cell of the flow calculation and passes the Kramers stress $\boldsymbol{\tau} _ p = G_0(\langle \mathbf{Q}\otimes\mathbf{F}(\mathbf{Q})\rangle - \mathbf{I})$ to the momentum equation. There are two ways to choose the random numbers:
 
-1. Independent ensembles (CONNFFESSIT; Laso and Öttinger, 1993). Each cell $j$ has its own ensemble with its own random increments $d\mathbf{W}_{j,k}(t)$. The statistical errors of neighbouring cells, $\delta\tau_{xy,j} \sim N_f^{-1/2}$, are then uncorrelated, and the error of the derivative $\partial_y \tau_{xy} \approx (\tau_{xy,j+1} - \tau_{xy,j})/\Delta y$ is of order $N_f^{-1/2}/\Delta y$, which grows as the grid is refined.
-2. Brownian configuration fields (Hulsen, van Heel and van den Brule, 1997). The ensemble consists of $N_f$ fields $\mathbf{Q}_k(y, t)$, each uniform in $y$ at the start and each driven by a random increment $d\mathbf{W}_k(t)$ that is the same at all positions ($\partial_y d\mathbf{W}_k = \mathbf{0}$):
+1. Independent ensembles (CONNFFESSIT; Laso and Öttinger, 1993). Each cell $j$ has its own ensemble with its own random increments $d\mathbf{W} _ {j,k}(t)$. The statistical errors of neighbouring cells, $\delta\tau _ {xy,j} \sim N_f^{-1/2}$, are then uncorrelated, and the error of the derivative $\partial_y \tau _ {xy} \approx (\tau _ {xy,j+1} - \tau _ {xy,j})/\Delta y$ is of order $N_f^{-1/2}/\Delta y$, which grows as the grid is refined.
+2. Brownian configuration fields (Hulsen, van Heel and van den Brule, 1997). The ensemble consists of $N_f$ fields $\mathbf{Q} _ k(y, t)$, each uniform in $y$ at the start and each driven by a random increment $d\mathbf{W} _ k(t)$ that is the same at all positions ($\partial_y d\mathbf{W} _ k = \mathbf{0}$):
 
 $$
 d\mathbf{Q}_k(y, t) = \left[\mathbf{L}(y, t)\mathbf{Q}_k(y, t) - \frac{1}{2\lambda}\mathbf{F}\!\big(\mathbf{Q}_k(y,t)\big)\right]dt + \frac{1}{\sqrt{\lambda}}\,d\mathbf{W}_k(t)
 $$
 
-Because neighbouring cells receive the same random increment, a field $\mathbf{Q}_k(y,t)$ varies in space only through the velocity gradient $\partial_y u(y,t)$, which is smooth. The noise of the derivative of the stress is smaller by more than a factor of ten.''',
+Because neighbouring cells receive the same random increment, a field $\mathbf{Q} _ k(y,t)$ varies in space only through the velocity gradient $\partial_y u(y,t)$, which is smooth. The noise of the derivative of the stress is smaller by more than a factor of ten.''',
         "demo3_code": r'''heading("Demonstration 3: configuration fields against independent ensembles of the same size")
 
 common_kw = dict(ny=32, t_end=3.5, dt=0.005, dpdx_neg=2.0, H_half=1.0, rho=1.0, eta_s=0.25, eta_p=0.75, lam=0.80)
@@ -191,10 +191,10 @@ label_panels(fig)
 plt.show()''',
         "post3_sec4_md": r'''## 4. Start-up with FENE configuration fields
 
-For Hookean dumbbells the configuration fields reproduce the Oldroyd-B model, for which a constitutive equation exists. The method becomes useful when the linear spring is replaced by the FENE spring, $\mathbf{F}(\mathbf{Q}) = \mathbf{Q}/(1 - \lVert\mathbf{Q}\rVert^2/b)$. The fields are then advanced with the semi-implicit step of Lecture 3 (`brownian_chains.solve_fene_cubic_radial`), which keeps $\lVert\mathbf{Q}_k\rVert < \sqrt{b}$ for any time step.
+For Hookean dumbbells the configuration fields reproduce the Oldroyd-B model, for which a constitutive equation exists. The method becomes useful when the linear spring is replaced by the FENE spring, $\mathbf{F}(\mathbf{Q}) = \mathbf{Q}/(1 - \lVert\mathbf{Q}\rVert^2/b)$. The fields are then advanced with the semi-implicit step of Lecture 3 (`brownian_chains.solve_fene_cubic_radial`), which keeps $\lVert\mathbf{Q} _ k\rVert < \sqrt{b}$ for any time step.
 
 With a large pressure gradient ($G_p = 3.2$) the shear rate at the walls exceeds $\lambda^{-1}$:
-- Near the walls the finite extensibility limits the stretch of the dumbbells, and the polymer viscosity is lower than at rest, $\eta_p(\dot{\gamma}) < \eta_{p,0}$.
+- Near the walls the finite extensibility limits the stretch of the dumbbells, and the polymer viscosity is lower than at rest, $\eta_p(\dot{\gamma}) < \eta _ {p,0}$.
 - With less resistance at the walls, the steady velocity in the centre is higher than for the Oldroyd-B fluid, and the overshoot is smaller. No closure approximation is involved.''',
         "demo4_code": r'''heading("Demonstration 4: FENE configuration fields for several values of b")
 
@@ -236,7 +236,7 @@ The cell below prints the source of `constants_benchmarks.waters_king_startup_po
 
 ### Check against the package
 
-For each mode $k_m = (2m+1)\pi/(2H)$ the initial amplitude $w_m(0)$ is the Fourier coefficient of the steady profile $u_\infty(y)$. Because the polymer stress is zero at the start, the initial rate of change is $\dot{w}_m(0) = -(\eta_0 k_m^2/\rho)\,w_m(0)$; the cell checks this with `assert np.allclose(..., atol=1e-13)`. For large $k_m$, and $\eta_s > 0$, $\lambda\eta_s k_m^2 \gg \rho$: the solvent viscosity damps the modes of short wavelength, while the modes of long wavelength oscillate.''',
+For each mode $k_m = (2m+1)\pi/(2H)$ the initial amplitude $w_m(0)$ is the Fourier coefficient of the steady profile $u_\infty(y)$. Because the polymer stress is zero at the start, the initial rate of change is $\dot{w} _ m(0) = -(\eta_0 k_m^2/\rho)\,w_m(0)$; the cell checks this with `assert np.allclose(..., atol=1e-13)`. For large $k_m$, and $\eta_s > 0$, $\lambda\eta_s k_m^2 \gg \rho$: the solvent viscosity damps the modes of short wavelength, while the modes of long wavelength oscillate.''',
         "inside_code": r'''heading("Inside the algorithm: the modes of the Waters-King solution")
 print(show_source(constants_benchmarks.waters_king_startup_poiseuille))
 
@@ -276,16 +276,16 @@ lib_wk = constants_benchmarks.waters_king_startup_poiseuille(y_chk, t_chk, dpdx_
 max_diff = float(np.max(np.abs(u_standalone - lib_wk["u_yt"])))
 n_underdamped = int(np.sum(disc < 0.0))
 print(f"Number of underdamped viscoelastic Fourier modes (disc < 0): {n_underdamped} / 80")
-print(f"Max pointwise discrepancy against engcomprheo Waters-King      : {max_diff:.3e}")
+print(f"Max pointwise discrepancy against package Waters-King          : {max_diff:.3e}")
 assert np.allclose(u_standalone, lib_wk["u_yt"], atol=1e-13)''',
         "check_code": r'''heading("Self-check for the exercises")
-assert engcomprheo.__version__ == "1.0.0"
+assert computational_rheology_applied.__version__ == "1.1.0"
 assert np.max(wk_runs[4.00]["u_centerline"]) > 1.35 * wk_runs[4.00]["u_centerline_steady"]
 assert rel_l2_u < 0.015
 assert rough_ratio > 10.0
 assert fene_runs[12.0]["u_centerline_hist"][-1] > bcf_inf["u_centerline_hist"][-1]
 print("All checks passed.")''',
-        "ex1_problem": r'''The lowest mode of the Waters–King solution, with wavenumber $k_0 = \pi/(2H)$, oscillates when $\Delta_0(\mathrm{El}, \beta_s) = (1 + \beta_s \kappa_0 \mathrm{El})^2 - 4\kappa_0 \mathrm{El}$ is negative, where $\kappa_0 = \pi^2/4$. Find the two roots $\mathrm{El}_\pm^*(\beta_s)$ of $\Delta_0 = 0$ and plot them for $0.02 < \beta_s < 0.98$. Check with `waters_king_startup_poiseuille` at $\beta_s = 0.20$ that the centreline velocity is monotonic for an elasticity number below $\mathrm{El}_-^*$ and exceeds its steady value $U_\infty$ for one between the two roots.''',
+        "ex1_problem": r'''The lowest mode of the Waters–King solution, with wavenumber $k_0 = \pi/(2H)$, oscillates when $\Delta_0(\mathrm{El}, \beta_s) = (1 + \beta_s \kappa_0 \mathrm{El})^2 - 4\kappa_0 \mathrm{El}$ is negative, where $\kappa_0 = \pi^2/4$. Find the two roots $\mathrm{El} _ \pm^{\ast}(\beta_s)$ of $\Delta_0 = 0$ and plot them for $0.02 < \beta_s < 0.98$. Check with `waters_king_startup_poiseuille` at $\beta_s = 0.20$ that the centreline velocity is monotonic for an elasticity number below $\mathrm{El} _ -^{\ast}$ and exceeds its steady value $U_\infty$ for one between the two roots.''',
         "ex1_code": r'''heading("Exercise 1: the range of elasticity numbers with velocity overshoot")
 
 kappa0 = (math.pi**2) / 4.0
@@ -330,8 +330,8 @@ ax2.set_title(r"Centreline velocity at $\beta_s = 0.2$")
 ax2.legend(fontsize=8.2)
 label_panels(fig)
 plt.show()''',
-        "ex1_explain": r'''**Explanation.** For $0 < \beta_s < 1$ the equation $\Delta_0 = 0$ has two positive roots, and the lowest mode oscillates only between them. Below $\mathrm{El}_-^*$ the fluid responds almost as a Newtonian fluid; above $\mathrm{El}_+^*$ the solvent brings the velocity to its steady profile before the polymer stress has changed. At $\beta_s = 0.20$ the roots are 0.113 and 36.4. The centreline velocity does not exceed its steady value at $\mathrm{El} = 0.079$ and exceeds it by 19 % at $\mathrm{El} = 0.395$. Without solvent ($\beta_s \to 0$) the lower root tends to $1/\pi^2 \approx 0.1013$ and the upper root to infinity.''',
-        "ex2_problem": r'''Compare independent ensembles in each cell (the CONNFFESSIT approach) with Brownian configuration fields at a fixed ensemble size $N_f = 180$ on grids of $N_y \in \{16, 28, 44\}$ cells (`t_end=2.2, dt=0.006`). Compute the roughness of the stress profile (`spatial_stress_roughness`, the norm of $\partial_{yy}\tau_{xy}$) and the root-mean-square error of $\partial_y\tau_{xy}$, the force that enters the momentum equation, relative to the solution of the Oldroyd-B equation.''',
+        "ex1_explain": r'''**Explanation.** For $0 < \beta_s < 1$ the equation $\Delta_0 = 0$ has two positive roots, and the lowest mode oscillates only between them. Below $\mathrm{El} _ -^{\ast}$ the fluid responds almost as a Newtonian fluid; above $\mathrm{El} _ +^{\ast}$ the solvent brings the velocity to its steady profile before the polymer stress has changed. At $\beta_s = 0.20$ the roots are 0.113 and 36.4. The centreline velocity does not exceed its steady value at $\mathrm{El} = 0.079$ and exceeds it by 19 % at $\mathrm{El} = 0.395$. Without solvent ($\beta_s \to 0$) the lower root tends to $1/\pi^2 \approx 0.1013$ and the upper root to infinity.''',
+        "ex2_problem": r'''Compare independent ensembles in each cell (the CONNFFESSIT approach) with Brownian configuration fields at a fixed ensemble size $N_f = 180$ on grids of $N_y \in \lbrace 16, 28, 44 \rbrace$ cells (`t_end=2.2, dt=0.006`). Compute the roughness of the stress profile (`spatial_stress_roughness`, the norm of $\partial _ {yy}\tau _ {xy}$) and the root-mean-square error of $\partial_y\tau _ {xy}$, the force that enters the momentum equation, relative to the solution of the Oldroyd-B equation.''',
         "ex2_code": r'''heading("Exercise 2: independent ensembles against configuration fields on finer grids")
 
 ny_grid = [16, 28, 44]
@@ -376,8 +376,8 @@ ax2.set_title(r"Error of the stress gradient")
 ax2.legend(fontsize=8.0)
 label_panels(fig)
 plt.show()''',
-        "ex2_explain": r'''**Explanation.** The momentum equation contains the derivative of the stress. With independent random numbers in each cell, the statistical error of the stress differs from cell to cell, and its derivative grows as the grid is refined: the error of $\partial_y\tau_{xy}$ rises from 0.60 to 1.40 between 16 and 44 cells, and the roughness from 6.7 to 54. To keep the error constant, the ensemble would have to grow in proportion to $\Delta y^{-2}$. With configuration fields every cell receives the same random numbers, the statistical error is a smooth function of position, and the error of the derivative stays at 0.22 on all three grids.''',
-        "ex3_problem": r'''Write a solver in NumPy for start-up of channel flow with Hookean configuration fields: assemble the tridiagonal matrix of the implicit solvent term, and advance $N_f = 400$ fields in antithetic pairs with random increments $d\mathbf{W}_k$ that are uniform in space. Compare with `solve_1d_channel_viscoelastic_startup`, with which it should agree to rounding error, and with `waters_king_startup_poiseuille`.''',
+        "ex2_explain": r'''**Explanation.** The momentum equation contains the derivative of the stress. With independent random numbers in each cell, the statistical error of the stress differs from cell to cell, and its derivative grows as the grid is refined: the error of $\partial_y\tau _ {xy}$ rises from 0.60 to 1.40 between 16 and 44 cells, and the roughness from 6.7 to 54. To keep the error constant, the ensemble would have to grow in proportion to $\Delta y^{-2}$. With configuration fields every cell receives the same random numbers, the statistical error is a smooth function of position, and the error of the derivative stays at 0.22 on all three grids.''',
+        "ex3_problem": r'''Write a solver in NumPy for start-up of channel flow with Hookean configuration fields: assemble the tridiagonal matrix of the implicit solvent term, and advance $N_f = 400$ fields in antithetic pairs with random increments $d\mathbf{W} _ k$ that are uniform in space. Compare with `solve_1d_channel_viscoelastic_startup`, with which it should agree to rounding error, and with `waters_king_startup_poiseuille`.''',
         "ex3_code": r'''heading("Exercise 3: a configuration-field solver for start-up of channel flow")
 
 ny_s, nf_s = 32, 400
@@ -438,7 +438,7 @@ ax.set_ylabel("Centreline velocity u(0, t)")
 ax.set_title(r"Centreline velocity")
 ax.legend(fontsize=8.2)
 plt.show()''',
-        "ex3_takeaway": r'''**Explanation.** Two choices make the method work. The fields are generated in pairs $(\mathbf{Q}_k, -\mathbf{Q}_k)$, which removes the odd moments of the ensemble exactly, and each field receives one random increment $d\mathbf{W}_k(t)$ for all cells, so that the noise has no spatial derivative. The solver reproduces the result of the package to $1.1\times10^{-14}$, and with 400 fields it differs from the Waters–King solution by 5.2 % in the $L_2$ norm. No constitutive equation is used.''',
+        "ex3_takeaway": r'''**Explanation.** Two choices make the method work. The fields are generated in pairs $(\mathbf{Q} _ k, -\mathbf{Q} _ k)$, which removes the odd moments of the ensemble exactly, and each field receives one random increment $d\mathbf{W} _ k(t)$ for all cells, so that the noise has no spatial derivative. The solver reproduces the result of the package to $1.1\times10^{-14}$, and with 400 fields it differs from the Waters–King solution by 5.2 % in the $L_2$ norm. No constitutive equation is used.''',
     },
     {
         "num": r'''13''',
@@ -449,7 +449,7 @@ plt.show()''',
 The DEVSS method of Guénette and Fortin (1995) adds a viscous term to the implicit side of the momentum equation and subtracts the same term on the explicit side; in the variant DEVSS-G of Liu, Bornside, Armstrong and Brown (1998) the subtracted term is computed from the velocity gradient. The converged solution is unchanged and the iteration is stabilized. This lecture treats the building blocks of a two-dimensional solver (a Poisson solver and the projection step, a log-conformation step, and DEVSS-G) and applies the solver of the package, which works with the stream function, to cavity flow.''',
         "objectives": [
             r'''Explain why the coupled iteration fails as $\beta_s = \eta_s/\eta_0 \to 0$.''',
-            r'''Derive the DEVSS-G terms, with the effective viscosity ratio $\beta_{\mathrm{eff}} = \beta_s + \alpha_{\mathrm{devss}}(1-\beta_s)$, and show that they cancel in a converged solution.''',
+            r'''Derive the DEVSS-G terms, with the effective viscosity ratio $\beta _ {\mathrm{eff}} = \beta_s + \alpha _ {\mathrm{devss}}(1-\beta_s)$, and show that they cancel in a converged solution.''',
             r'''Check the Poisson solver based on the discrete cosine transform, the projection step and the two-dimensional log-conformation step against exact solutions.''',
             r'''Compute cavity flow at small solvent viscosity ratios, with $\det\mathbf{C} = \exp(\operatorname{tr}\boldsymbol{\Psi}) > 0$ everywhere.''',
         ],
@@ -461,7 +461,7 @@ $$
 \mathrm{Re}\left(\frac{\partial \mathbf{u}}{\partial t} + \mathbf{u}\cdot\nabla\mathbf{u}\right) = -\nabla p + \beta_s \nabla^2\mathbf{u} + \nabla\cdot\boldsymbol{\tau}_p, \qquad \nabla\cdot\mathbf{u} = 0
 $$
 
-with the polymer stress $\boldsymbol{\tau}_p = \frac{1-\beta_s}{\mathrm{Wi}}(\mathbf{C} - \mathbf{I})$. To make a velocity field divergence free, or to obtain the pressure $p(x,y)$ from the momentum balance, one solves a Poisson problem $-\nabla_h^2 p = f$ with Neumann conditions on a cell-centred grid. The problem has a solution only if $f$ has zero mean, and the solution is fixed by requiring that $p$ has zero mean as well.
+with the polymer stress $\boldsymbol{\tau} _ p = \frac{1-\beta_s}{\mathrm{Wi}}(\mathbf{C} - \mathbf{I})$. To make a velocity field divergence free, or to obtain the pressure $p(x,y)$ from the momentum balance, one solves a Poisson problem $-\nabla_h^2 p = f$ with Neumann conditions on a cell-centred grid. The problem has a solution only if $f$ has zero mean, and the solution is fixed by requiring that $p$ has zero mean as well.
 
 The function `viscoelastic_fvm_2d._dct2_poisson_neumann_2d` uses the discrete cosine transform. The cosine modes correspond to an even reflection of the cell values across the four walls, and they are the eigenvectors of the five-point Laplacian with Neumann conditions, with the eigenvalues
 
@@ -469,7 +469,7 @@ $$
 \lambda_{k_x, k_y} = \frac{4}{h_x^2}\sin^2\!\left(\frac{\pi k_x}{2 N_x}\right) + \frac{4}{h_y^2}\sin^2\!\left(\frac{\pi k_y}{2 N_y}\right), \qquad (k_x, k_y) \neq (0, 0)
 $$
 
-A velocity field $\mathbf{u}^*$ is made divergence free by subtracting $\nabla_h \phi$, where $-\nabla_h^2 \phi = -\nabla_h\cdot\mathbf{u}^*$ (the projection step). The cost is of order $N_x N_y \log(N_x N_y)$ operations.''',
+A velocity field $\mathbf{u}^{\ast}$ is made divergence free by subtracting $\nabla_h \phi$, where $-\nabla_h^2 \phi = -\nabla_h\cdot\mathbf{u}^{\ast}$ (the projection step). The cost is of order $N_x N_y \log(N_x N_y)$ operations.''',
         "demo1_code": r'''heading("Demonstration 1: the Poisson solver and the projection step")
 
 # 1. Verify exact discrete 5-point Neumann Laplacian inversion to machine precision (~1e-14):
@@ -505,7 +505,7 @@ for ng in grids:
 
 rate_p = math.log(errs_h2[-2] / errs_h2[-1]) / math.log(2.0)
 print(f"Discrete 5-point Neumann Poisson residual ||-Lap_h(p) - rhs||_inf : {alg_err:.3e}")
-print(f"Grid errors (N=16, 32, 64): {[round(e, 6) for e in errs_h2]} -> observed order = {rate_p:.3f}")
+print(f"Grid errors (N=16, 32, 64): {[round(float(e), 6) for e in errs_h2]} -> observed order = {rate_p:.3f}")
 
 assert alg_err < 1e-11
 assert abs(float(np.mean(p_sol))) < 1e-14
@@ -528,14 +528,14 @@ label_panels(fig)
 plt.show()''',
         "post1_sec2_md": r'''## 2. The log-conformation step in two dimensions
 
-In a two-dimensional flow the logarithm $\boldsymbol{\Psi}(x,y,t) = \log\mathbf{C}(x,y,t)$ has three independent components, $\Psi_{xx}$, $\Psi_{yy}$ and $\Psi_{xy}$. A call of `np.linalg.eigh` in a Python loop over all cells would be slow. The function `viscoelastic_fvm_2d._log_step_2d_field` uses instead the closed-form eigenvalues and eigenvectors of a symmetric $2\times 2$ matrix, for all cells at once:
+In a two-dimensional flow the logarithm $\boldsymbol{\Psi}(x,y,t) = \log\mathbf{C}(x,y,t)$ has three independent components, $\Psi _ {xx}$, $\Psi _ {yy}$ and $\Psi _ {xy}$. A call of `np.linalg.eigh` in a Python loop over all cells would be slow. The function `viscoelastic_fvm_2d._log_step_2d_field` uses instead the closed-form eigenvalues and eigenvectors of a symmetric $2\times 2$ matrix, for all cells at once:
 
 $$
 \psi_{1,2} = \frac{\Psi_{xx} + \Psi_{yy}}{2} \pm \sqrt{\left(\frac{\Psi_{xx} - \Psi_{yy}}{2}\right)^2 + \Psi_{xy}^2}, \qquad \theta = \frac{1}{2}\operatorname{atan2}\!\left(2\Psi_{xy},\, \Psi_{xx} - \Psi_{yy}\right)
 $$
 
-1. The eigenvalues of $\mathbf{C}$ are $\lambda_{1,2} = e^{\psi_{1,2}} > 0$, so that $\det\mathbf{C} = \lambda_1\lambda_2 = \exp(\Psi_{xx} + \Psi_{yy}) > 0$ in every cell.
-2. The velocity gradient $\mathbf{L} = \nabla\mathbf{u}$ is transformed to the principal axes, $\tilde{\mathbf{M}} = \mathbf{R}^T\mathbf{L}\mathbf{R}$. The off-diagonal term of the commutator of Lecture 2, $[\tilde{\boldsymbol{\Omega}}, \operatorname{diag}(\psi_1, \psi_2)]_{12} = \frac{\lambda_2 \tilde{m}_{12} + \lambda_1 \tilde{m}_{21}}{\lambda_2 - \lambda_1}(\psi_2 - \psi_1)$, is replaced by its limit $\tilde{m}_{12} + \tilde{m}_{21}$ when the two eigenvalues are nearly equal.
+1. The eigenvalues of $\mathbf{C}$ are $\lambda _ {1,2} = e^{\psi _ {1,2}} > 0$, so that $\det\mathbf{C} = \lambda_1\lambda_2 = \exp(\Psi _ {xx} + \Psi _ {yy}) > 0$ in every cell.
+2. The velocity gradient $\mathbf{L} = \nabla\mathbf{u}$ is transformed to the principal axes, $\tilde{\mathbf{M}} = \mathbf{R}^T\mathbf{L}\mathbf{R}$. The off-diagonal term of the commutator of Lecture 2, $[\tilde{\boldsymbol{\Omega}}, \operatorname{diag}(\psi_1, \psi_2)] _ {12} = \frac{\lambda_2 \tilde{m} _ {12} + \lambda_1 \tilde{m} _ {21}}{\lambda_2 - \lambda_1}(\psi_2 - \psi_1)$, is replaced by its limit $\tilde{m} _ {12} + \tilde{m} _ {21}$ when the two eigenvalues are nearly equal.
 3. The advection term $(\mathbf{u}\cdot\nabla)\boldsymbol{\Psi}$ is discretized with first-order upwind differences, which do not produce undershoots.''',
         "demo2_code": r'''heading("Demonstration 2: the two-dimensional log-conformation step in plane Poiseuille flow")
 
@@ -606,15 +606,15 @@ label_panels(fig)
 plt.show()''',
         "post2_sec3_md": r'''## 3. DEVSS-G stabilization as $\beta_s \to 0$
 
-The polymer stress is now coupled to the momentum equation. In the simplest iteration the velocity is obtained from $-\beta_s \nabla^2\mathbf{u}^{k+1} + \nabla p^{k+1} = \nabla\cdot\boldsymbol{\tau}_p^k$, with the polymer stress of the previous iterate. When $\beta_s \ll 1$ the divergence of the polymer stress is divided by a small number, and an error of the stress is amplified by the factor $(1-\beta_s)/\beta_s \gg 1$ in each iteration.
+The polymer stress is now coupled to the momentum equation. In the simplest iteration the velocity is obtained from $-\beta_s \nabla^2\mathbf{u}^{k+1} + \nabla p^{k+1} = \nabla\cdot\boldsymbol{\tau} _ p^k$, with the polymer stress of the previous iterate. When $\beta_s \ll 1$ the divergence of the polymer stress is divided by a small number, and an error of the stress is amplified by the factor $(1-\beta_s)/\beta_s \gg 1$ in each iteration.
 
-The discrete elastic-viscous split stress method (DEVSS, Guénette and Fortin, 1995; in the variant DEVSS-G of Liu, Bornside, Armstrong and Brown, 1998) adds the viscous term $\alpha_{\mathrm{devss}}(1-\beta_s)\nabla^2\mathbf{u}$ to the implicit left-hand side and subtracts the same quantity, computed from the velocity gradient of the previous iterate as $\nabla\cdot[\alpha_{\mathrm{devss}}(1-\beta_s)(\mathbf{L} + \mathbf{L}^T)]$, on the right-hand side:
+The discrete elastic-viscous split stress method (DEVSS, Guénette and Fortin, 1995; in the variant DEVSS-G of Liu, Bornside, Armstrong and Brown, 1998) adds the viscous term $\alpha _ {\mathrm{devss}}(1-\beta_s)\nabla^2\mathbf{u}$ to the implicit left-hand side and subtracts the same quantity, computed from the velocity gradient of the previous iterate as $\nabla\cdot[\alpha _ {\mathrm{devss}}(1-\beta_s)(\mathbf{L} + \mathbf{L}^T)]$, on the right-hand side:
 
 $$
 -\beta_{\mathrm{eff}}\nabla^2\mathbf{u} + \nabla p = \nabla\cdot\Big[\boldsymbol{\tau}_p - \alpha_{\mathrm{devss}}(1-\beta_s)\left(\mathbf{L} + \mathbf{L}^T\right)\Big] - \mathrm{Re}\,\mathbf{u}\cdot\nabla\mathbf{u}, \qquad \beta_{\mathrm{eff}} = \beta_s + \alpha_{\mathrm{devss}}(1-\beta_s)
 $$
 
-The function `solve_2d_viscoelastic_cavity` works with the stream function. Taking the curl of the momentum equation removes the pressure and leaves, in each iteration, a biharmonic equation $\beta_{\mathrm{eff}}\nabla^4\psi = \nabla\times\mathbf{f}$ with conditions on $\psi$ and on its normal derivative at the walls. It is solved with the two-dimensional discrete sine transform; the condition on the normal derivative is imposed through a matrix of size $2(N_x+N_y)\times 2(N_x+N_y)$ that relates the vorticity at the walls to the velocity there (a capacitance matrix). As $\beta_s \to 0$, a value of $\alpha_{\mathrm{devss}}$ between 0.5 and 1 keeps $\beta_{\mathrm{eff}}$ of order 1.''',
+The function `solve_2d_viscoelastic_cavity` works with the stream function. Taking the curl of the momentum equation removes the pressure and leaves, in each iteration, a biharmonic equation $\beta _ {\mathrm{eff}}\nabla^4\psi = \nabla\times\mathbf{f}$ with conditions on $\psi$ and on its normal derivative at the walls. It is solved with the two-dimensional discrete sine transform; the condition on the normal derivative is imposed through a matrix of size $2(N_x+N_y)\times 2(N_x+N_y)$ that relates the vorticity at the walls to the velocity there (a capacitance matrix). As $\beta_s \to 0$, a value of $\alpha _ {\mathrm{devss}}$ between 0.5 and 1 keeps $\beta _ {\mathrm{eff}}$ of order 1.''',
         "demo3_code": r'''heading("Demonstration 3: DEVSS-G at a small solvent viscosity ratio")
 
 # Low-solvent polymer melt/concentrated solution regime: beta_s = 0.01, Wi = 0.40:
@@ -665,9 +665,9 @@ plt.show()''',
         "post3_sec4_md": r'''## 4. Cavity flow: stream function, pressure and stretch
 
 With DEVSS-G in the momentum equation and the log-conformation step for the polymer, the solver returns the stream function, the velocity, the pressure, $\boldsymbol{\Psi}$ and $\mathbf{C}$:
-- The velocity derived from the stream function, $u = \partial_y\psi$ and $v = -\partial_x\psi$, is divergence free in the interior, and it matches the velocity of the lid, $u_{\mathrm{lid}}(x) = 16x^2(1-x)^2$.
+- The velocity derived from the stream function, $u = \partial_y\psi$ and $v = -\partial_x\psi$, is divergence free in the interior, and it matches the velocity of the lid, $u _ {\mathrm{lid}}(x) = 16x^2(1-x)^2$.
 - The pressure $p(x,y)$ follows from the divergence of the momentum equation, with `_dct2_poisson_neumann_2d`.
-- The stretch $\operatorname{tr}\mathbf{C}(x,y)$ is largest in the sheared layer under the lid and is carried towards the downstream corner. The determinant $\det\mathbf{C}(x,y) = \exp(\Psi_{xx} + \Psi_{yy})$ is positive in every cell.''',
+- The stretch $\operatorname{tr}\mathbf{C}(x,y)$ is largest in the sheared layer under the lid and is carried towards the downstream corner. The determinant $\det\mathbf{C}(x,y) = \exp(\Psi _ {xx} + \Psi _ {yy})$ is positive in every cell.''',
         "demo4_code": r'''heading("Demonstration 4: cavity flow at Wi = 0.90")
 
 cav2d = viscoelastic_fvm_2d.solve_2d_viscoelastic_cavity(
@@ -719,7 +719,11 @@ The cell below prints the source of `viscoelastic_fvm_2d._log_step_2d_field` and
 
 ### Check against the package
 
-A symmetric matrix $\boldsymbol{\Psi} = \begin{pmatrix}\Psi_{xx} & \Psi_{xy}\\ \Psi_{xy} & \Psi_{yy}\end{pmatrix}$ has the eigenvalues $\frac{1}{2}(\Psi_{xx}+\Psi_{yy}) \pm \sqrt{(\frac{\Psi_{xx}-\Psi_{yy}}{2})^2 + \Psi_{xy}^2}$, and its principal axes are at the angle $\theta = \frac{1}{2}\operatorname{atan2}(2\Psi_{xy}, \Psi_{xx}-\Psi_{yy})$. The grid of the check includes the point $\boldsymbol{\Psi} = \mathbf{0}$, where the two eigenvalues are equal. The two implementations agree to rounding error (< 1e-12).''',
+A symmetric $2\times 2$ matrix
+
+$$\boldsymbol{\Psi} = \begin{pmatrix}\Psi_{xx} & \Psi_{xy}\\ \Psi_{xy} & \Psi_{yy}\end{pmatrix}$$
+
+has the eigenvalues $\frac{1}{2}(\Psi _ {xx}+\Psi _ {yy}) \pm \sqrt{(\frac{\Psi _ {xx}-\Psi _ {yy}}{2})^2 + \Psi _ {xy}^2}$, and its principal axes are at the angle $\theta = \frac{1}{2}\operatorname{atan2}(2\Psi _ {xy}, \Psi _ {xx}-\Psi _ {yy})$. The grid of the check includes the point $\boldsymbol{\Psi} = \mathbf{0}$, where the two eigenvalues are equal. The two implementations agree to rounding error (< 1e-12).''',
         "inside_code": r'''heading("Inside the algorithm: the 2 x 2 log-conformation step against a cell-by-cell reference")
 print(show_source(viscoelastic_fvm_2d._log_step_2d_field))
 
@@ -771,7 +775,7 @@ assert gain_factor > 100.0
 assert cav2d["detC_min"] > 0.5
 assert max_log_err < 1e-12
 print("All checks passed.")''',
-        "ex1_problem": r'''Check that the DEVSS-G terms do not change the steady solution. Run `solve_2d_viscoelastic_cavity` with `nx=21, ny=21, wi=0.55, beta_s=0.30, re=0.02, n_steps=200` for $\alpha_{\mathrm{devss}} \in \{0.25, 0.55, 0.95\}$, and compare the velocity fields and the position of the vortex centre.''',
+        "ex1_problem": r'''Check that the DEVSS-G terms do not change the steady solution. Run `solve_2d_viscoelastic_cavity` with `nx=21, ny=21, wi=0.55, beta_s=0.30, re=0.02, n_steps=200` for $\alpha _ {\mathrm{devss}} \in \lbrace 0.25, 0.55, 0.95 \rbrace$, and compare the velocity fields and the position of the vortex centre.''',
         "ex1_code": r'''heading("Exercise 1: the steady solution for three values of alpha_devss")
 
 al_vals = [0.25, 0.55, 0.95]
@@ -803,7 +807,7 @@ ax2.set_title(r"Trace of $\mathbf{C}$ under the lid"); ax2.legend(fontsize=8.2)
 label_panels(fig)
 plt.show()''',
         "ex1_explain": r'''**Explanation.** DEVSS-G adds $\alpha(1-\beta_s)\nabla^4\psi$ to the implicit side of the stream-function equation and the exact same discrete biharmonic operator applied to $\psi^k$ to the explicit side. At convergence the two cancel identically to machine precision. Across the three values of $\alpha$ after 200 steps, the vortex centre agrees to $4\times 10^{-5}$ and the velocity fields differ by only $2\times 10^{-5}$ in the root-mean-square sense (solely from the small remaining transient over 200 steps). In this respect DEVSS-G differs from an added artificial viscosity, which alters the steady solution.''',
-        "ex2_problem": r'''Reduce the solvent viscosity ratio, $\beta_s \in \{0.50, 0.10, 0.01\}$, at $\mathrm{Wi} = 0.40$ on a grid of $18 \times 18$ cells (`dt=0.019`), and compare the final residual of the velocity without stabilization (`alpha_devss=0.0`) and with DEVSS-G (`alpha_devss=0.80`).''',
+        "ex2_problem": r'''Reduce the solvent viscosity ratio, $\beta_s \in \lbrace 0.50, 0.10, 0.01 \rbrace$, at $\mathrm{Wi} = 0.40$ on a grid of $18 \times 18$ cells (`dt=0.019`), and compare the final residual of the velocity without stabilization (`alpha_devss=0.0`) and with DEVSS-G (`alpha_devss=0.80`).''',
         "ex2_code": r'''heading("Exercise 2: convergence without stabilization as beta_s decreases")
 
 betas_audit = [0.50, 0.10, 0.01]
@@ -908,7 +912,7 @@ ax2.set_title(r"Velocity after the projection")
 ax2.set_xlabel("x"); ax2.set_ylabel("y")
 label_panels(fig)
 plt.show()''',
-        "ex3_takeaway": r'''**Explanation.** On the staggered grid, the divergence of the discrete gradient $(\phi_{i+1,j} - \phi_{i,j})/h$ is exactly the five-point Laplacian with Neumann conditions, which the cosine transform inverts. One projection therefore removes the divergence to rounding error: it falls from 6.9 to $1.5\times10^{-13}$. The Poisson solver written here and that of the package give identical results.''',
+        "ex3_takeaway": r'''**Explanation.** On the staggered grid, the divergence of the discrete gradient $(\phi _ {i+1,j} - \phi _ {i,j})/h$ is exactly the five-point Laplacian with Neumann conditions, which the cosine transform inverts. One projection therefore removes the divergence to rounding error: it falls from 6.9 to $1.5\times10^{-13}$. The Poisson solver written here and that of the package give identical results.''',
     },
     {
         "num": r'''14''',
@@ -918,9 +922,9 @@ plt.show()''',
 
 Both effects come from the tension along curved streamlines. Pakdel and McKinley (1996) combined the curvature of the streamlines and the normal stress into one dimensionless number $\mathcal{M}$, which is large where such an instability is expected. This lecture computes the shift of the vortex, shows why the lid velocity must be regularized at the corners, and evaluates $\mathcal{M}$ in a channel with wavy walls.''',
         "objectives": [
-            r'''Explain why a lid that moves at a uniform velocity gives a stress singularity at the corners, and use the regularized velocity $u_{\mathrm{lid}}(x) = 16x^2(1-x)^2$.''',
+            r'''Explain why a lid that moves at a uniform velocity gives a stress singularity at the corners, and use the regularized velocity $u _ {\mathrm{lid}}(x) = 16x^2(1-x)^2$.''',
             r'''Compute the upstream shift of the vortex centre as the Weissenberg number increases (`re=0.01`).''',
-            r'''Define the Pakdel–McKinley number $\mathcal{M}(x,y) = \sqrt{(\lambda\lvert\mathbf{u}\rvert/\mathcal{R})\,(\tau_{11}/(\eta_0\dot{\gamma}))}$ and evaluate it in a channel with wavy walls.''',
+            r'''Define the Pakdel–McKinley number $\mathcal{M}(x,y) = \sqrt{(\lambda\lvert\mathbf{u}\rvert/\mathcal{R})\,(\tau _ {11}/(\eta_0\dot{\gamma}))}$ and evaluate it in a channel with wavy walls.''',
             r'''Map the largest value of $\mathcal{M}$ against the amplitude $\varepsilon$ of the constriction and the Weissenberg number.''',
         ],
         "sec1_md": r'''## 1. Cavity flow and the upstream shift of the vortex
@@ -932,8 +936,8 @@ u_{\mathrm{lid}}(x) = 16 \left(\frac{x}{L}\right)^2 \left(1 - \frac{x}{L}\right)
 $$
 
 At a negligible Reynolds number ($\mathrm{Re} = 0.01$), consider the Weissenberg number $\mathrm{Wi} = \lambda U_0 / L$ increasing from 0 to 1.2:
-- The fluid that is carried along the lid from left to right is sheared, and its polymer acquires a tension along the streamlines, $\tau_{xx} > 0$ ($\operatorname{tr}\mathbf{C} \gg 2$).
-- Near the downstream corner the streamlines turn downwards with a radius of curvature $\mathcal{R}$. A tension along a curved streamline acts as a force $\tau_{11}/\mathcal{R}$ towards the centre of curvature, which resists the turn. The recirculation changes, and the centre of the main vortex moves upstream, to $x_c < 0.5$.''',
+- The fluid that is carried along the lid from left to right is sheared, and its polymer acquires a tension along the streamlines, $\tau _ {xx} > 0$ ($\operatorname{tr}\mathbf{C} \gg 2$).
+- Near the downstream corner the streamlines turn downwards with a radius of curvature $\mathcal{R}$. A tension along a curved streamline acts as a force $\tau _ {11}/\mathcal{R}$ towards the centre of curvature, which resists the turn. The recirculation changes, and the centre of the main vortex moves upstream, to $x_c < 0.5$.''',
         "demo1_code": r'''heading("Demonstration 1: shift of the vortex centre with Weissenberg number (Re = 0.01)")
 
 wi_sweep = [0.0, 0.4, 0.8, 1.2]
@@ -982,9 +986,9 @@ label_panels(fig)
 plt.show()''',
         "post1_sec2_md": r'''## 2. Regularization of the lid velocity
 
-Consider the choice `regularized_lid=False`, that is $u_{\mathrm{lid}}(x) = 1$ up to the side walls $x = 0$ and $x = L$. At the two upper corners the velocity changes from 1 on the lid to 0 on the side wall within one grid spacing $h_y$, so that $\partial_y u \sim 1/h_y$: the velocity gradient there grows without limit as the grid is refined.
+Consider the choice `regularized_lid=False`, that is $u _ {\mathrm{lid}}(x) = 1$ up to the side walls $x = 0$ and $x = L$. At the two upper corners the velocity changes from 1 on the lid to 0 on the side wall within one grid spacing $h_y$, so that $\partial_y u \sim 1/h_y$: the velocity gradient there grows without limit as the grid is refined.
 
-The demonstration compares the stretch $\operatorname{tr}\mathbf{C}(x, y_{\mathrm{top}})$ in the row of cells under the lid for the regularized lid velocity $16x^2(1-x)^2$ and for the uniform one, at the same $\mathrm{Wi} = 0.85$.''',
+The demonstration compares the stretch $\operatorname{tr}\mathbf{C}(x, y _ {\mathrm{top}})$ in the row of cells under the lid for the regularized lid velocity $16x^2(1-x)^2$ and for the uniform one, at the same $\mathrm{Wi} = 0.85$.''',
         "demo2_code": r'''heading("Demonstration 2: regularized and uniform lid velocity")
 
 cav_reg = viscoelastic_fvm_2d.solve_2d_viscoelastic_cavity(
@@ -1021,7 +1025,7 @@ label_panels(fig)
 plt.show()''',
         "post2_sec3_md": r'''## 3. Channels with wavy walls and the Pakdel–McKinley criterion
 
-Viscoelastic flows become unstable at negligible Reynolds number in contractions, in channels with wavy walls, in Taylor–Couette cells and in cone-and-plate rheometers. Pakdel and McKinley (1996) described these elastic instabilities with one criterion. It compares the distance $\ell_e = \lambda \lvert\mathbf{u}\rvert$ that the fluid travels in one relaxation time with the radius of curvature $\mathcal{R}$ of the streamline, and the tension $\tau_{11}$ along the streamline with the viscous shear stress $\eta_0 \dot{\gamma}$:
+Viscoelastic flows become unstable at negligible Reynolds number in contractions, in channels with wavy walls, in Taylor–Couette cells and in cone-and-plate rheometers. Pakdel and McKinley (1996) described these elastic instabilities with one criterion. It compares the distance $\ell_e = \lambda \lvert\mathbf{u}\rvert$ that the fluid travels in one relaxation time with the radius of curvature $\mathcal{R}$ of the streamline, and the tension $\tau _ {11}$ along the streamline with the viscous shear stress $\eta_0 \dot{\gamma}$:
 
 $$
 \mathcal{M}(x,y) = \sqrt{\frac{\lambda \lvert\mathbf{u}(x,y)\rvert}{\mathcal{R}(x,y)} \, \frac{\tau_{11}(x,y)}{\eta_0 \dot{\gamma}(x,y)}} \geq \mathcal{M}_{\mathrm{crit}}
@@ -1069,7 +1073,7 @@ label_panels(fig)
 plt.show()''',
         "post3_sec4_md": r'''## 4. A map in the plane $(\varepsilon, \mathrm{Wi})$
 
-In the design of an extrusion die the amplitude of the constriction, $\varepsilon$, is weighed against the speed of the line, which sets $\mathrm{Wi}$. The demonstration computes the largest value $\mathcal{M}_{\max}(\varepsilon, \mathrm{Wi}) = \max_{x,y}\mathcal{M}(x,y)$ for $\varepsilon = 0$, 0.15, 0.30 and 0.45 and $\mathrm{Wi} = 0.4$, 0.9, 1.5 and 2.2. A smaller amplitude allows a larger Weissenberg number at the same $\mathcal{M}_{\max}$.''',
+In the design of an extrusion die the amplitude of the constriction, $\varepsilon$, is weighed against the speed of the line, which sets $\mathrm{Wi}$. The demonstration computes the largest value $\mathcal{M} _ {\max}(\varepsilon, \mathrm{Wi}) = \max _ {x,y}\mathcal{M}(x,y)$ for $\varepsilon = 0$, 0.15, 0.30 and 0.45 and $\mathrm{Wi} = 0.4$, 0.9, 1.5 and 2.2. A smaller amplitude allows a larger Weissenberg number at the same $\mathcal{M} _ {\max}$.''',
         "demo4_code": r'''heading("Demonstration 4: largest Pakdel-McKinley number against amplitude and Weissenberg number")
 
 eps_grid = [0.0, 0.15, 0.30, 0.45]
@@ -1082,7 +1086,7 @@ for i, ep_v in enumerate(eps_grid):
             nx=28, ny=16, constriction_eps=ep_v, wi=wi_v, beta_s=0.30, n_steps=140, dt=0.006
         )
         M_peak_mat[i, j] = float(np.max(w_ij["pakdel_M_field"]))
-    print(f"eps = {ep_v:4.2f} | peak M across Wi {wi_map}: {[round(x, 3) for x in M_peak_mat[i]]}")
+    print(f"eps = {ep_v:4.2f} | peak M across Wi {wi_map}: {[round(float(x), 3) for x in M_peak_mat[i]]}")
 
 # Straight channel (eps = 0) has near-zero curvature M, while M grows monotonically with both eps and Wi
 assert np.all(M_peak_mat[0, :] < 0.08)
@@ -1117,7 +1121,7 @@ The cell below prints the source of `shear_banding_instabilities.pakdel_mckinley
 
 ### Check against the package
 
-In steady shear of an Oldroyd-B fluid along streamlines of radius $\mathcal{R}$ in a gap of width $d$, the shear rate is $\dot{\gamma} = U/d$ and the tension is $\tau_{11} = 2\eta_p\lambda\dot{\gamma}^2 = 2(1-\beta_s)\eta_0\lambda\dot{\gamma}^2$. Substituting these into the definition gives
+In steady shear of an Oldroyd-B fluid along streamlines of radius $\mathcal{R}$ in a gap of width $d$, the shear rate is $\dot{\gamma} = U/d$ and the tension is $\tau _ {11} = 2\eta_p\lambda\dot{\gamma}^2 = 2(1-\beta_s)\eta_0\lambda\dot{\gamma}^2$. Substituting these into the definition gives
 
 $$
 \mathcal{M} = \sqrt{\frac{\lambda U}{\mathcal{R}} \, \frac{2(1-\beta_s)\eta_0 \lambda \dot{\gamma}^2}{\eta_0 \dot{\gamma}}} = \mathrm{Wi}\,\sqrt{2(1-\beta_s)\frac{d}{\mathcal{R}}}, \qquad \mathrm{Wi} = \frac{\lambda U}{d}
@@ -1152,7 +1156,7 @@ assert corner_tr_raw > 15.0 * corner_tr_reg
 assert float(np.max(wavy["pakdel_M_field"])) > 0.25
 assert max_err_pm < 1e-14
 print("All checks passed.")''',
-        "ex1_problem": r'''For flow of an Oldroyd-B fluid with curved streamlines in a gap of width $d$ and radius of curvature $\mathcal{R}$, derive the critical Weissenberg number $\mathrm{Wi}_{\mathrm{crit}}(d/\mathcal{R}, \beta_s) = \mathcal{M}_{\mathrm{crit}} / \sqrt{2(1-\beta_s)(d/\mathcal{R})}$ from the Pakdel–McKinley criterion with $\mathcal{M}_{\mathrm{crit}} = 5.92$. Evaluate it for $d/\mathcal{R}$ between 0.02 and 0.40 for the assumed parameters `BOGER_PIB` ($\beta_s = 1.2/3.0 = 0.40$) and for a dilute solution ($\beta_s = 0.85$), and check each value with `pakdel_mckinley_criterion`.''',
+        "ex1_problem": r'''For flow of an Oldroyd-B fluid with curved streamlines in a gap of width $d$ and radius of curvature $\mathcal{R}$, derive the critical Weissenberg number $\mathrm{Wi} _ {\mathrm{crit}}(d/\mathcal{R}, \beta_s) = \mathcal{M} _ {\mathrm{crit}} / \sqrt{2(1-\beta_s)(d/\mathcal{R})}$ from the Pakdel–McKinley criterion with $\mathcal{M} _ {\mathrm{crit}} = 5.92$. Evaluate it for $d/\mathcal{R}$ between 0.02 and 0.40 for the assumed parameters `BOGER_PIB` ($\beta_s = 1.2/3.0 = 0.40$) and for a dilute solution ($\beta_s = 0.85$), and check each value with `pakdel_mckinley_criterion`.''',
         "ex1_code": r'''heading("Exercise 1: critical Weissenberg number against curvature and viscosity ratio")
 
 curv_ratios = np.linspace(0.02, 0.40, 40)
@@ -1190,8 +1194,8 @@ ax.set_ylabel("Critical Weissenberg number $\\mathrm{Wi}_{\\mathrm{crit}}$")
 ax.set_title(r"Critical Weissenberg number against curvature")
 ax.legend(fontsize=8.1)
 plt.show()''',
-        "ex1_explain": r'''**Explanation.** The critical Weissenberg number is proportional to $[(1-\beta_s)(d/\mathcal{R})]^{-1/2}$: a stronger curvature or a larger polymer contribution to the viscosity lowers it, and in a straight channel ($d/\mathcal{R} \to 0$) it is infinite. At $d/\mathcal{R} = 0.10$ it is 17.1 for $\beta_s = 0.40$ and 34.2 for $\beta_s = 0.85$, a factor of 2, as the ratio $\sqrt{0.60/0.15}$ requires. The function `pakdel_mckinley_criterion` returns $\mathcal{M}_{\mathrm{crit}}$ at each of these points to $2\times10^{-15}$.''',
-        "ex2_problem": r'''(1) Run `solve_2d_viscoelastic_cavity` at $\mathrm{Wi}=0.75$ on grids of $N \in \{16, 22, 28\}$ cells in each direction with `regularized_lid=False` and with `True`, and compare the trace of the conformation tensor at the corner of the lid. (2) Compare the largest Pakdel–McKinley number $\mathcal{M}$ in `solve_2d_wavy_contraction_channel` for a straight channel ($\varepsilon = 0.0$) and for $\varepsilon = 0.38$ at $\mathrm{Wi}=1.6$.''',
+        "ex1_explain": r'''**Explanation.** The critical Weissenberg number is proportional to $[(1-\beta_s)(d/\mathcal{R})]^{-1/2}$: a stronger curvature or a larger polymer contribution to the viscosity lowers it, and in a straight channel ($d/\mathcal{R} \to 0$) it is infinite. At $d/\mathcal{R} = 0.10$ it is 17.1 for $\beta_s = 0.40$ and 34.2 for $\beta_s = 0.85$, a factor of 2, as the ratio $\sqrt{0.60/0.15}$ requires. The function `pakdel_mckinley_criterion` returns $\mathcal{M} _ {\mathrm{crit}}$ at each of these points to $2\times10^{-15}$.''',
+        "ex2_problem": r'''(1) Run `solve_2d_viscoelastic_cavity` at $\mathrm{Wi}=0.75$ on grids of $N \in \lbrace 16, 22, 28 \rbrace$ cells in each direction with `regularized_lid=False` and with `True`, and compare the trace of the conformation tensor at the corner of the lid. (2) Compare the largest Pakdel–McKinley number $\mathcal{M}$ in `solve_2d_wavy_contraction_channel` for a straight channel ($\varepsilon = 0.0$) and for $\varepsilon = 0.38$ at $\mathrm{Wi}=1.6$.''',
         "ex2_code": r'''heading("Exercise 2: corner stretch with and without a regularized lid, and the effect of a constriction")
 
 meshes = [16, 22, 28]
@@ -1207,8 +1211,8 @@ w_curved = viscoelastic_fvm_2d.solve_2d_wavy_contraction_channel(nx=32, ny=18, c
 m_straight = float(np.max(w_straight["pakdel_M_field"]))
 m_curved = float(np.max(w_curved["pakdel_M_field"]))
 
-print(f"Unregularized corner tr(C) across N={meshes} : {[round(v, 2) for v in corner_raw_n]} (diverges with mesh)")
-print(f"Regularized   corner tr(C) across N={meshes} : {[round(v, 3) for v in corner_reg_n]} (bounded)")
+print(f"Unregularized corner tr(C) across N={meshes} : {[round(float(v), 2) for v in corner_raw_n]} (diverges with mesh)")
+print(f"Regularized   corner tr(C) across N={meshes} : {[round(float(v), 3) for v in corner_reg_n]} (bounded)")
 print(f"Straight slit M_max = {m_straight:.4f} against constricted eps=0.38 M_max = {m_curved:.4f} ({m_curved/max(m_straight,1e-9):.1f}x higher)")
 
 assert corner_raw_n[-1] > corner_raw_n[0]
@@ -1229,7 +1233,7 @@ ax2.set_title(r"Largest $M$ in two channels")
 label_panels(fig)
 plt.show()''',
         "ex2_explain": r'''**Explanation.** With a lid that moves at a uniform velocity, the velocity is discontinuous at the corners, and the trace of the conformation tensor there grows without limit as the grid is refined (67, 122 and 192 on the three grids). With the regularized lid it stays bounded (4.3, 4.0 and 3.7). A convergence study of viscoelastic cavity flow is meaningful only with a regularized lid. In the channel, the largest Pakdel–McKinley number is 0.016 without the constriction and 0.477 with it, 30 times larger: the criterion depends on the curvature of the streamlines, which a calculation for a straight channel does not contain.''',
-        "ex3_problem": r'''Write in NumPy a function that locates the minimum of the stream function between grid points by fitting a parabola in each direction, and a function for the vorticity $\omega = -\nabla_h^2 \psi$. Compare the position of the vortex centre with that returned by `solve_2d_viscoelastic_cavity` for $\mathrm{Wi} \in \{0.0, 0.35, 0.75, 1.15\}$.''',
+        "ex3_problem": r'''Write in NumPy a function that locates the minimum of the stream function between grid points by fitting a parabola in each direction, and a function for the vorticity $\omega = -\nabla_h^2 \psi$. Compare the position of the vortex centre with that returned by `solve_2d_viscoelastic_cavity` for $\mathrm{Wi} \in \lbrace 0.0, 0.35, 0.75, 1.15 \rbrace$.''',
         "ex3_code": r'''heading("Exercise 3: vortex centre between grid points, and the vorticity")
 
 def locate_vortex_and_vorticity_scratch(x: np.ndarray, y: np.ndarray, psi: np.ndarray) -> tuple[float, float, np.ndarray]:
@@ -1290,10 +1294,10 @@ plt.show()''',
         "title": r'''15. Lees–Edwards shear, dissipative particle dynamics and discontinuous shear thickening''',
         "hook": r'''A simulation of a sheared fluid between walls is disturbed by the layering of particles at the walls, and a thermostat that applies a drag to the velocity of each particle damps the flow itself. Lees and Edwards (1972) removed the walls with periodic boundaries that move with the shear. In dissipative particle dynamics, in the form given by Español and Warren (1995), the thermostat acts on the relative velocities of pairs of particles, so that momentum is conserved.
 
-The second subject is shear thickening. A dense suspension such as cornstarch in water flows easily at low stress and becomes very viscous above a characteristic stress $\tau^*$. In the model of Wyart and Cates (2014) the stress pushes particles into frictional contact, which lowers the volume fraction at which the suspension jams. Depending on the volume fraction, the viscosity rises continuously, jumps, or diverges.''',
+The second subject is shear thickening. A dense suspension such as cornstarch in water flows easily at low stress and becomes very viscous above a characteristic stress $\tau^{\ast}$. In the model of Wyart and Cates (2014) the stress pushes particles into frictional contact, which lowers the volume fraction at which the suspension jams. Depending on the volume fraction, the viscosity rises continuously, jumps, or diverges.''',
         "objectives": [
             r'''Implement Lees–Edwards boundary conditions, which shift the position and the velocity of a particle that crosses the boundary in the gradient direction.''',
-            r'''Check the relation $\sigma_{\mathrm{DPD}}^2 = 2\gamma_{\mathrm{DPD}} k_B T$ between the random and the dissipative forces of dissipative particle dynamics, and the conservation of momentum.''',
+            r'''Check the relation $\sigma _ {\mathrm{DPD}}^2 = 2\gamma _ {\mathrm{DPD}} k_B T$ between the random and the dissipative forces of dissipative particle dynamics, and the conservation of momentum.''',
             r'''Compute the flow curves of the Wyart–Cates model and distinguish continuous shear thickening, discontinuous shear thickening ($d\dot{\gamma}/d\tau < 0$) and jamming.''',
             r'''Simulate a two-dimensional suspension of particles with lubrication forces and frictional contacts, with and without friction.''',
         ],
@@ -1305,13 +1309,13 @@ $$
 c_y = \operatorname{round}\!\left(\frac{y_i - y_j}{L}\right), \qquad \Delta y_{\mathrm{LE}} = (y_i - y_j) - c_y L, \qquad \Delta x_{\mathrm{LE}} = \operatorname{wrap}_L\!\Big((x_i - x_j) - c_y (\gamma L \bmod L)\Big), \qquad \Delta v_{x,\mathrm{LE}} = (v_{x,i} - v_{x,j}) - c_y \dot{\gamma} L
 $$
 
-The work of shearing heats the fluid, and a thermostat has to remove the heat without changing the momentum. In dissipative particle dynamics, in the form given by Español and Warren (1995), all forces act between pairs of particles closer than a cut-off $r_c$ and are equal and opposite, $\mathbf{F}_{ij} = -\mathbf{F}_{ji}$:
+The work of shearing heats the fluid, and a thermostat has to remove the heat without changing the momentum. In dissipative particle dynamics, in the form given by Español and Warren (1995), all forces act between pairs of particles closer than a cut-off $r_c$ and are equal and opposite, $\mathbf{F} _ {ij} = -\mathbf{F} _ {ji}$:
 
 $$
 \mathbf{F}_{ij} = a_{\mathrm{rep}} w(r_{ij})\hat{\mathbf{e}}_{ij} - \gamma_{\mathrm{DPD}} w^2(r_{ij})(\hat{\mathbf{e}}_{ij}\cdot\mathbf{v}_{ij})\hat{\mathbf{e}}_{ij} + \frac{\sigma_{\mathrm{DPD}}}{\sqrt{\Delta t}} w(r_{ij})\zeta_{ij}\hat{\mathbf{e}}_{ij}, \qquad \zeta_{ij} = \zeta_{ji} \sim \mathcal{N}(0, 1)
 $$
 
-where $w(r) = 1 - r/r_c$. The relation $\sigma_{\mathrm{DPD}}^2 = 2\gamma_{\mathrm{DPD}} k_B T$ between the amplitudes of the random and the dissipative forces makes the equilibrium distribution that of the temperature $T$.''',
+where $w(r) = 1 - r/r_c$. The relation $\sigma _ {\mathrm{DPD}}^2 = 2\gamma _ {\mathrm{DPD}} k_B T$ between the amplitudes of the random and the dissipative forces makes the equilibrium distribution that of the temperature $T$.''',
         "demo1_code": r'''heading("Demonstration 1: Lees-Edwards boundaries and dissipative particle dynamics in shear")
 
 # 1. Exact check of Lees-Edwards cross-boundary displacement & velocity jump:
@@ -1359,9 +1363,9 @@ label_panels(fig)
 plt.show()''',
         "post1_sec2_md": r'''## 2. The thermostat and the viscosity
 
-The friction coefficient $\gamma_{\mathrm{DPD}}$ and the noise amplitude $\sigma_{\mathrm{DPD}} = \sqrt{2\gamma_{\mathrm{DPD}} k_B T}$ affect two quantities differently:
-- The kinetic temperature, $k_B T_{\mathrm{kin}} = \frac{1}{2(N-1)}\sum_i m \lVert \mathbf{v}_i - \dot{\gamma}(y_i - L/2)\hat{\mathbf{e}}_x\rVert^2$, computed from the velocities relative to the mean flow, stays at the target value whatever $\gamma_{\mathrm{DPD}}$.
-- The viscosity, computed from the stress with the Irving–Kirkwood expression, increases with $\gamma_{\mathrm{DPD}}$ through the contribution of the dissipative forces. The total momentum relative to the mean flow stays below $10^{-11}$ for all parameter values.''',
+The friction coefficient $\gamma _ {\mathrm{DPD}}$ and the noise amplitude $\sigma _ {\mathrm{DPD}} = \sqrt{2\gamma _ {\mathrm{DPD}} k_B T}$ affect two quantities differently:
+- The kinetic temperature, $k_B T _ {\mathrm{kin}} = \frac{1}{2(N-1)}\sum_i m \lVert \mathbf{v} _ i - \dot{\gamma}(y_i - L/2)\hat{\mathbf{e}} _ x\rVert^2$, computed from the velocities relative to the mean flow, stays at the target value whatever $\gamma _ {\mathrm{DPD}}$.
+- The viscosity, computed from the stress with the Irving–Kirkwood expression, increases with $\gamma _ {\mathrm{DPD}}$ through the contribution of the dissipative forces. The total momentum relative to the mean flow stays below $10^{-11}$ for all parameter values.''',
         "demo2_code": r'''heading("Demonstration 2: temperature and viscosity of the dissipative particle dynamics fluid")
 
 gam_vals = [2.0, 4.5, 8.5]
@@ -1395,7 +1399,7 @@ label_panels(fig)
 plt.show()''',
         "post2_sec3_md": r'''## 3. The Wyart–Cates model of shear thickening
 
-In a dense suspension, with a volume fraction $\phi$ above about 0.45 (as in the assumed parameter set `BENCHMARK_FLUIDS_DB["SILICA_DST"]`), a short-range repulsion between the particles keeps them apart at low stress; $\tau^*$ is the stress needed to overcome it. At low stress the particles are lubricated, and the viscosity diverges only at the jamming fraction of frictionless particles, $\phi_0 \approx 0.64$. When the stress exceeds $\tau^*$, particles come into frictional contact, and the jamming fraction decreases towards that of frictional particles, $\phi_m \approx 0.55$ (Wyart and Cates, 2014):
+In a dense suspension, with a volume fraction $\phi$ above about 0.45 (as in the assumed parameter set `BENCHMARK_FLUIDS_DB["SILICA_DST"]`), a short-range repulsion between the particles keeps them apart at low stress; $\tau^{\ast}$ is the stress needed to overcome it. At low stress the particles are lubricated, and the viscosity diverges only at the jamming fraction of frictionless particles, $\phi_0 \approx 0.64$. When the stress exceeds $\tau^{\ast}$, particles come into frictional contact, and the jamming fraction decreases towards that of frictional particles, $\phi_m \approx 0.55$ (Wyart and Cates, 2014):
 
 $$
 f(\tau) = \exp\!\left(-\frac{\tau^*}{\tau}\right), \qquad \phi_J(\tau) = f(\tau)\phi_m + \big[1 - f(\tau)\big]\phi_0, \qquad \eta(\phi, \tau) = \eta_f \left(1 - \frac{\phi}{\phi_J(\tau)}\right)^{-2}
@@ -1403,7 +1407,7 @@ $$
 
 The flow curve $\dot{\gamma}(\tau) = \tau / \eta(\phi, \tau)$ has three forms, depending on $\phi$:
 1. Continuous shear thickening, at moderate $\phi$: $d\dot{\gamma}/d\tau > 0$ everywhere, and the viscosity rises smoothly from a low to a high plateau.
-2. Discontinuous shear thickening, for $\phi_{\mathrm{DST}} < \phi < \phi_m$: the curve $\dot{\gamma}(\tau)$ is S-shaped, with $d\dot{\gamma}/d\tau < 0$ over a range of stress, and the stress jumps when the shear rate is controlled.
+2. Discontinuous shear thickening, for $\phi _ {\mathrm{DST}} < \phi < \phi_m$: the curve $\dot{\gamma}(\tau)$ is S-shaped, with $d\dot{\gamma}/d\tau < 0$ over a range of stress, and the stress jumps when the shear rate is controlled.
 3. Shear jamming, for $\phi_m \leq \phi < \phi_0$: the suspension flows at low stress, and at a finite stress the jamming fraction $\phi_J(\tau)$ falls to $\phi$; the viscosity diverges and the flow stops.''',
         "demo3_code": r'''heading("Demonstration 3: Wyart-Cates flow curves: continuous thickening, discontinuous thickening and jamming")
 
@@ -1449,7 +1453,7 @@ label_panels(fig)
 plt.show()''',
         "post3_sec4_md": r'''## 4. A particle simulation with lubrication and friction
 
-A particle simulation can test the Wyart–Cates model without assuming a constitutive law. The function `mesoscopic_suspensions_dpd.simulate_frictional_suspension_2d` implements, in two dimensions, the overdamped frictional-lubrication model of Seto, Mari, Morris and Denn (2013; 2014). Bidisperse discs (radii 1.0 and 1.4, preventing crystallization) are sheared in a dense 2-D box ($\phi = 0.80$, close to 2-D frictional jamming $\phi_m^{\mathrm{2D}} \approx 0.77$ and below frictionless random close packing $\phi_0^{\mathrm{2D}} \approx 0.84$) with Lees–Edwards boundaries. At each step the velocities follow from an exact linear balance of Stokes drag and pairwise squeeze lubrication against the elastic normal repulsion $F_n = k_n (-h_{\mathrm{gap}})$ and the Critical Load Model tangential Coulomb spring $\lvert F_t\rvert \leq \mu F_n$ activated when $F_n > F_{\mathrm{rep},0}$, and the shear viscosity is measured directly from the signed Irving–Kirkwood virial stress of those same pair forces.
+A particle simulation can test the Wyart–Cates model without assuming a constitutive law. The function `mesoscopic_suspensions_dpd.simulate_frictional_suspension_2d` implements, in two dimensions, the overdamped frictional-lubrication model of Seto, Mari, Morris and Denn (2013; 2014). Bidisperse discs (radii 1.0 and 1.4, preventing crystallization) are sheared in a dense 2-D box ($\phi = 0.80$, close to 2-D frictional jamming $\phi_m^{\mathrm{2D}} \approx 0.77$ and below frictionless random close packing $\phi_0^{\mathrm{2D}} \approx 0.84$) with Lees–Edwards boundaries. At each step the velocities follow from an exact linear balance of Stokes drag and pairwise squeeze lubrication against the elastic normal repulsion $F_n = k_n (-h _ {\mathrm{gap}})$ and the Critical Load Model tangential Coulomb spring $\lvert F_t\rvert \leq \mu F_n$ activated when $F_n > F _ {\mathrm{rep},0}$, and the shear viscosity is measured directly from the signed Irving–Kirkwood virial stress of those same pair forces.
 
 The demonstration compares $\mu = 1.0$ with frictionless particles, $\mu = 0$, from the same initial configuration and the same random numbers, so that the viscosity rise is due strictly to stress-activated friction.''',
         "demo4_code": r'''heading("Demonstration 4: a two-dimensional suspension with and without friction")
@@ -1488,11 +1492,11 @@ label_panels(fig)
 plt.show()''',
         "post4_inside_md": r'''## Inside the algorithm: minimum image under shear and pairwise forces
 
-The cell below prints the source of `mesoscopic_suspensions_dpd.lees_edwards_minimum_image` and checks in NumPy that Lees–Edwards boundaries combined with symmetric random numbers $\zeta_{ij} = \zeta_{ji}$ give pair forces that obey Newton's third law, so that $\sum_{i=1}^N \mathbf{F}_i = \mathbf{0}$ also for pairs that interact across the sheared boundary.
+The cell below prints the source of `mesoscopic_suspensions_dpd.lees_edwards_minimum_image` and checks in NumPy that Lees–Edwards boundaries combined with symmetric random numbers $\zeta _ {ij} = \zeta _ {ji}$ give pair forces that obey Newton's third law, so that $\sum _ {i=1}^N \mathbf{F} _ i = \mathbf{0}$ also for pairs that interact across the sheared boundary.
 
 ### Check against the package
 
-Consider two particles near the upper and the lower boundary, $y_i \approx L - 0.1$ and $y_j \approx 0.1$, which interact through the image shifted by $c_y = +1$. Exchanging $i$ and $j$ changes the sign of $c_y$, and with it the signs of the displacement and of the relative velocity: $\mathbf{r}_{ij,\mathrm{LE}} = -\mathbf{r}_{ji,\mathrm{LE}}$ and $\mathbf{v}_{ij,\mathrm{LE}} = -\mathbf{v}_{ji,\mathrm{LE}}$, to rounding error (< 1e-15).''',
+Consider two particles near the upper and the lower boundary, $y_i \approx L - 0.1$ and $y_j \approx 0.1$, which interact through the image shifted by $c_y = +1$. Exchanging $i$ and $j$ changes the sign of $c_y$, and with it the signs of the displacement and of the relative velocity: $\mathbf{r} _ {ij,\mathrm{LE}} = -\mathbf{r} _ {ji,\mathrm{LE}}$ and $\mathbf{v} _ {ij,\mathrm{LE}} = -\mathbf{v} _ {ji,\mathrm{LE}}$, to rounding error (< 1e-15).''',
         "inside_code": r'''heading("Inside the algorithm: minimum image under shear and conservation of momentum")
 print(show_source(mesoscopic_suspensions_dpd.lees_edwards_minimum_image))
 
@@ -1535,7 +1539,7 @@ assert wc_runs[dst_db["phi"]]["is_s_shaped_dst"]
 assert susp_rough["dst_jump_ratio"] > susp_smooth["dst_jump_ratio"]
 assert net_force_norm < 1e-13
 print("All checks passed.")''',
-        "ex1_problem": r'''In the Wyart–Cates model with $\phi_0 = 0.64$ and $\phi_m = 0.55$, find the volume fraction $\phi_{\mathrm{DST}}$ above which the flow curve is S-shaped (discontinuous shear thickening) and below which the thickening is continuous. Compute the minimum over the stress of $d\ln\dot{\gamma}/d\ln\tau$ for $\phi \in [0.46, 0.548]$ from the analytical derivative, and check the change of sign with `wyart_cates_dst_flow_curve`.''',
+        "ex1_problem": r'''In the Wyart–Cates model with $\phi_0 = 0.64$ and $\phi_m = 0.55$, find the volume fraction $\phi _ {\mathrm{DST}}$ above which the flow curve is S-shaped (discontinuous shear thickening) and below which the thickening is continuous. Compute the minimum over the stress of $d\ln\dot{\gamma}/d\ln\tau$ for $\phi \in [0.46, 0.548]$ from the analytical derivative, and check the change of sign with `wyart_cates_dst_flow_curve`.''',
         "ex1_code": r'''heading("Exercise 1: the onset volume fraction of discontinuous shear thickening")
 
 phi0, phim = 0.64, 0.55
@@ -1572,7 +1576,7 @@ ax.set_ylabel("Minimum log slope min d(ln $\\dot{\\gamma}$)/d(ln $\\tau$)")
 ax.set_title(r"Smallest slope $d\ln\dot\gamma/d\ln\tau$ against volume fraction")
 ax.legend(fontsize=8.1)
 plt.show()''',
-        "ex1_explain": r'''**Explanation.** As the stress rises above $\tau^*$ and frictional contacts form, the jamming fraction $\phi_J(\tau)$ decreases towards $\phi_m$ and the viscosity rises. The slope $d\ln\dot{\gamma}/d\ln\tau$ first reaches zero at $\phi_{\mathrm{DST}} = 0.5351$. For volume fractions between this value and $\phi_m = 0.55$ the shear rate decreases with stress over a range of stresses, and the flow curve is S-shaped. The test `is_s_shaped_dst` of the package is false at $\phi = 0.5311$ and true at 0.5391.''',
+        "ex1_explain": r'''**Explanation.** As the stress rises above $\tau^{\ast}$ and frictional contacts form, the jamming fraction $\phi_J(\tau)$ decreases towards $\phi_m$ and the viscosity rises. The slope $d\ln\dot{\gamma}/d\ln\tau$ first reaches zero at $\phi _ {\mathrm{DST}} = 0.5351$. For volume fractions between this value and $\phi_m = 0.55$ the shear rate decreases with stress over a range of stresses, and the flow curve is S-shaped. The test `is_s_shaped_dst` of the package is false at $\phi = 0.5311$ and true at 0.5391.''',
         "ex2_problem": r'''Run `simulate_dpd_shear_2d` with `n_particles=72, box_L=6.2, shear_rate=0.85, gamma_diss=5.0, n_steps=190`, once with the pairwise thermostat of dissipative particle dynamics and once with `unshifted_langevin_bug=True`, which applies a drag proportional to the velocity of each particle in the laboratory frame. Compare the conservation of momentum and the deviation of the velocity profile from the imposed linear profile.''',
         "ex2_code": r'''heading("Exercise 2: a drag on particle velocities in the laboratory frame against the pairwise thermostat")
 
@@ -1608,8 +1612,8 @@ ax2.set_ylabel("Drift of the total momentum")
 ax2.set_title(r"Drift of the total momentum")
 label_panels(fig)
 plt.show()''',
-        "ex2_explain": r'''**Explanation.** A drag $-\gamma \mathbf{v}_i$ on each particle acts on the mean flow as well as on the thermal motion: it removes momentum (the drift is 9.3, against $3\times10^{-14}$ with the pairwise thermostat) and distorts the velocity profile (a root-mean-square deviation of 1.40 against 0.20). The pairwise drag $-\gamma w^2(\hat{\mathbf{e}}_{ij}\cdot\mathbf{v}_{ij})\hat{\mathbf{e}}_{ij}$ depends on relative velocities alone, so it conserves momentum and is unchanged by a uniform translation of the system. A thermostat that subtracts an assumed linear profile before applying the drag is also wrong when the real profile is not linear, as in shear banding.''',
-        "ex3_problem": r'''Write a function in NumPy that follows the Wyart–Cates flow curve at $\phi = 0.543$ ($\phi_0=0.64, \phi_m=0.55, \tau^*=18\text{ Pa}, \eta_f=0.01\text{ Pa}\cdot\text{s}$) while the shear rate is increased and then decreased, and compute the jump of the viscosity and the area of the hysteresis loop.''',
+        "ex2_explain": r'''**Explanation.** A drag $-\gamma \mathbf{v} _ i$ on each particle acts on the mean flow as well as on the thermal motion: it removes momentum (the drift is 9.3, against $3\times10^{-14}$ with the pairwise thermostat) and distorts the velocity profile (a root-mean-square deviation of 1.40 against 0.20). The pairwise drag $-\gamma w^2(\hat{\mathbf{e}} _ {ij}\cdot\mathbf{v} _ {ij})\hat{\mathbf{e}} _ {ij}$ depends on relative velocities alone, so it conserves momentum and is unchanged by a uniform translation of the system. A thermostat that subtracts an assumed linear profile before applying the drag is also wrong when the real profile is not linear, as in shear banding.''',
+        "ex3_problem": r'''Write a function in NumPy that follows the Wyart–Cates flow curve at $\phi = 0.543$ ($\phi_0=0.64, \phi_m=0.55, \tau^{\ast}=18\text{ Pa}, \eta_f=0.01\text{ Pa}\cdot\text{s}$) while the shear rate is increased and then decreased, and compute the jump of the viscosity and the area of the hysteresis loop.''',
         "ex3_code": r'''heading("Exercise 3: hysteresis of the Wyart-Cates flow curve under controlled shear rate")
 
 tau_dense = np.logspace(-0.4, 3.2, 3000)
@@ -1678,7 +1682,7 @@ The second half concerns stress models fitted to data. A neural network that map
         "objectives": [
             r'''Simulate a probe particle in a medium with several Maxwell modes, with one auxiliary variable for each mode.''',
             r'''Obtain $G'(\omega)$ and $G''(\omega)$ from the mean-square displacement $\langle\Delta x^2(t)\rangle$ with the local power-law form of the generalized Stokes–Einstein relation (Mason, 2000), and check $G''/G' = \tan(\pi\alpha/2)$ for a power law.''',
-            r'''Write a stress model $\boldsymbol{\tau}_p(\mathbf{C}) = 2\mathbf{C}\,\partial\psi/\partial\mathbf{C}$ on a tensor basis, with weights $w_k \geq 0$.''',
+            r'''Write a stress model $\boldsymbol{\tau} _ p(\mathbf{C}) = 2\mathbf{C}\,\partial\psi/\partial\mathbf{C}$ on a tensor basis, with weights $w_k \geq 0$.''',
             r'''Compare this model with a network that maps components to components (`fit_naive_component_mlp`) under a rotation of the axes.''',
         ],
         "sec1_md": r'''## 1. A probe particle in a viscoelastic medium
@@ -1691,8 +1695,8 @@ $$
 
 The system is linear. After a symmetrizing transformation with the friction matrix $\mathbf{K} = \operatorname{diag}(\zeta_s, \zeta_1, \dots, \zeta_M)$ its normal modes give the exact mean-square displacement $\langle \Delta x^2(t)\rangle$ and an exact update over a time step of any size, so that five decades of time can be covered. The mean-square displacement has three regimes, described by the local exponent $\alpha = d\ln\langle \Delta x^2\rangle/d\ln t$:
 - Short times, $t \ll \eta_s / G_0$: diffusion in the solvent, $\langle\Delta x^2\rangle \approx 2(k_B T/\zeta_s)t$ and $\alpha \to 1$.
-- Intermediate times, $\eta_s/G_0 \ll t \ll \tau_{\max}$: the elastic modes hold the probe, the mean-square displacement has a plateau, and $\alpha \ll 1$.
-- Long times, $t \gg \tau_{\max}$: diffusion with the coefficient $D_\infty = k_B T / [6\pi a (\eta_s + \sum_m G_m\tau_m)]$, set by the zero-shear viscosity, and $\alpha \to 1$.''',
+- Intermediate times, $\eta_s/G_0 \ll t \ll \tau _ {\max}$: the elastic modes hold the probe, the mean-square displacement has a plateau, and $\alpha \ll 1$.
+- Long times, $t \gg \tau _ {\max}$: diffusion with the coefficient $D_\infty = k_B T / [6\pi a (\eta_s + \sum_m G_m\tau_m)]$, set by the zero-shear viscosity, and $\alpha \to 1$.''',
         "demo1_code": r'''heading("Demonstration 1: mean-square displacement of a probe over five decades of time")
 
 t_lag = np.concatenate([[0.0], np.geomspace(1.0e-4, 10.0, 65)])
@@ -1731,7 +1735,7 @@ label_panels(fig)
 plt.show()''',
         "post1_sec2_md": r'''## 2. Moduli from the mean-square displacement
 
-The moduli follow from the Laplace transform of the mean-square displacement, which is difficult to compute from noisy data. Mason (2000) approximated the mean-square displacement around the time $t = 1/\omega$ by a power law, $\langle\Delta r^2(t)\rangle \sim t^{\alpha(\omega)}$ with $\alpha(\omega) = \left.\frac{d\ln\langle\Delta r^2(t)\rangle}{d\ln t}\right|_{t=1/\omega}$ between 0 and 1. This gives algebraic formulas for the moduli, in $d = 1$, 2 or 3 dimensions:
+The moduli follow from the Laplace transform of the mean-square displacement, which is difficult to compute from noisy data. Mason (2000) approximated the mean-square displacement around the time $t = 1/\omega$ by a power law, $\langle\Delta r^2(t)\rangle \sim t^{\alpha(\omega)}$ with $\alpha(\omega) = \left.\frac{d\ln\langle\Delta r^2(t)\rangle}{d\ln t}\right| _ {t=1/\omega}$ between 0 and 1. This gives algebraic formulas for the moduli, in $d = 1$, 2 or 3 dimensions:
 
 $$
 \lvert G^*(\omega)\rvert = \frac{d\,k_B T}{3\pi a \langle\Delta r^2(1/\omega)\rangle \Gamma\!\big(1 + \alpha(\omega)\big)}, \qquad G'(\omega) = \lvert G^*(\omega)\rvert\cos\!\left(\frac{\pi\alpha(\omega)}{2}\right), \qquad G''(\omega) = \lvert G^*(\omega)\rvert\sin\!\left(\frac{\pi\alpha(\omega)}{2}\right)
@@ -1779,17 +1783,17 @@ label_panels(fig)
 plt.show()''',
         "post2_sec3_md": r'''## 3. A stress model on a tensor basis with non-negative weights
 
-Suppose that simulations of the microstructure provide pairs $\{(\mathbf{C}^{(n)}, \boldsymbol{\tau}_p^{(n)})\}_{n=1}^N$ of the conformation tensor and the polymer stress. A function $\boldsymbol{\tau}_p(\mathbf{C})$ fitted to them should satisfy three conditions, for every positive definite $\mathbf{C}$ and every rotation $\mathbf{Q}$:
+Suppose that simulations of the microstructure provide pairs $\lbrace (\mathbf{C}^{(n)}, \boldsymbol{\tau} _ p^{(n)}) \rbrace _ {n=1}^N$ of the conformation tensor and the polymer stress. A function $\boldsymbol{\tau} _ p(\mathbf{C})$ fitted to them should satisfy three conditions, for every positive definite $\mathbf{C}$ and every rotation $\mathbf{Q}$:
 
-1. Zero stress at equilibrium and symmetry: $\boldsymbol{\tau}_p(\mathbf{I}) = \mathbf{0}$ and $\boldsymbol{\tau}_p^T = \boldsymbol{\tau}_p$.
-2. Frame indifference: $\boldsymbol{\tau}_p(\mathbf{Q}\mathbf{C}\mathbf{Q}^T) = \mathbf{Q}\boldsymbol{\tau}_p(\mathbf{C})\mathbf{Q}^T$.
-3. Non-negative dissipation (Grmela and Öttinger, 1997). If the stress is derived from a free energy that is a sum of convex functions of the invariants with non-negative weights, $\psi(I_1, I_2, \det\mathbf{C}) = \sum_{k=1}^K w_k \phi_k(\mathbf{C})$ with $w_k \geq 0$, through
+1. Zero stress at equilibrium and symmetry: $\boldsymbol{\tau} _ p(\mathbf{I}) = \mathbf{0}$ and $\boldsymbol{\tau} _ p^T = \boldsymbol{\tau} _ p$.
+2. Frame indifference: $\boldsymbol{\tau} _ p(\mathbf{Q}\mathbf{C}\mathbf{Q}^T) = \mathbf{Q}\boldsymbol{\tau} _ p(\mathbf{C})\mathbf{Q}^T$.
+3. Non-negative dissipation (Grmela and Öttinger, 1997). If the stress is derived from a free energy that is a sum of convex functions of the invariants with non-negative weights, $\psi(I_1, I_2, \det\mathbf{C}) = \sum _ {k=1}^K w_k \phi_k(\mathbf{C})$ with $w_k \geq 0$, through
 
 $$
 \boldsymbol{\tau}_p(\mathbf{C}) = 2\,\mathbf{C}\frac{\partial \psi}{\partial \mathbf{C}} = w_1(\mathbf{C}-\mathbf{I}) + w_2(\operatorname{tr}\mathbf{C}-d)\mathbf{C} + w_3(\mathbf{C}^2-\mathbf{C}) + w_4(\operatorname{tr}\mathbf{C}-d)^3\mathbf{C}, \qquad w_k \geq 0
 $$
 
-then the dissipation, which is proportional to $\operatorname{tr}\!\big(\boldsymbol{\tau}_p(\mathbf{I} - \mathbf{C}^{-1})\big)$, is non-negative for every positive definite $\mathbf{C}$.''',
+then the dissipation, which is proportional to $\operatorname{tr}\!\big(\boldsymbol{\tau} _ p(\mathbf{I} - \mathbf{C}^{-1})\big)$, is non-negative for every positive definite $\mathbf{C}$.''',
         "demo3_code": r'''heading("Demonstration 3: fit of a tensor-basis stress model to synthetic data")
 
 rng_tc = np.random.default_rng(77)
@@ -1847,7 +1851,7 @@ label_panels(fig)
 plt.show()''',
         "post3_sec4_md": r'''## 4. Rotation of the axes: tensor-basis model against component-wise network
 
-The function `fit_thermodynamic_tensor_rheoml` is now compared with a network that maps the nine components $C_{ij}$ to the nine components $\tau_{ij}$ (`fit_naive_component_mlp`). Both are fitted to the same synthetic data `C_data, tau_data`, in which the principal axes of $\mathbf{C}$ are close to the coordinate axes, and both have a small error on these data. The demonstration then rotates the principal axes by an angle $\theta$ between $0^\circ$ and $180^\circ$, as happens to a fluid element along a curved streamline, and measures how far each model departs from $\boldsymbol{\tau}_p(\mathbf{Q}\mathbf{C}\mathbf{Q}^T) = \mathbf{Q}\boldsymbol{\tau}_p(\mathbf{C})\mathbf{Q}^T$.''',
+The function `fit_thermodynamic_tensor_rheoml` is now compared with a network that maps the nine components $C _ {ij}$ to the nine components $\tau _ {ij}$ (`fit_naive_component_mlp`). Both are fitted to the same synthetic data `C_data, tau_data`, in which the principal axes of $\mathbf{C}$ are close to the coordinate axes, and both have a small error on these data. The demonstration then rotates the principal axes by an angle $\theta$ between $0^\circ$ and $180^\circ$, as happens to a fluid element along a curved streamline, and measures how far each model departs from $\boldsymbol{\tau} _ p(\mathbf{Q}\mathbf{C}\mathbf{Q}^T) = \mathbf{Q}\boldsymbol{\tau} _ p(\mathbf{C})\mathbf{Q}^T$.''',
         "demo4_code": r'''heading("Demonstration 4: rotation of the axes from 0 to 180 degrees")
 
 mlp_fn = microrheology_rheoml.fit_naive_component_mlp(C_data, tau_data, hidden_dim=24, seed=77)
@@ -1948,7 +1952,7 @@ assert tc_fit["is_thermodynamically_admissible"]
 assert eq_err_mlp[idx_42] > 0.25 and max(eq_err_tc) < 1e-12
 assert err_gp_gel < 1e-12
 print("All checks passed.")''',
-        "ex1_problem": r'''A probe of radius $a = 0.5\,\mu\text{m}$ at $k_B T = 4.11\times 10^{-21}\text{ J}$ moves in one dimension in a medium with one Maxwell mode and a solvent ($G_0 = 4.0\text{ Pa}, \tau_1 = 0.25\text{ s}, \eta_s = 2\times 10^{-3}\text{ Pa}\cdot\text{s}$). Derive the plateau of the mean-square displacement at intermediate times, $\langle\Delta x^2\rangle_{\mathrm{plat}} = k_B T / (3\pi a G_0)$, and its slope at long times, $2 D_\infty = 2 k_B T / [6\pi a (\eta_s + G_0\tau_1)]$, and compare both with `simulate_gle_thermal_probe`.''',
+        "ex1_problem": r'''A probe of radius $a = 0.5\,\mu\text{m}$ at $k_B T = 4.11\times 10^{-21}\text{ J}$ moves in one dimension in a medium with one Maxwell mode and a solvent ($G_0 = 4.0\text{ Pa}, \tau_1 = 0.25\text{ s}, \eta_s = 2\times 10^{-3}\text{ Pa}\cdot\text{s}$). Derive the plateau of the mean-square displacement at intermediate times, $\langle\Delta x^2\rangle _ {\mathrm{plat}} = k_B T / (3\pi a G_0)$, and its slope at long times, $2 D_\infty = 2 k_B T / [6\pi a (\eta_s + G_0\tau_1)]$, and compare both with `simulate_gle_thermal_probe`.''',
         "ex1_code": r'''heading("Exercise 1: plateau and long-time slope of the mean-square displacement")
 
 a_j, kT_j, es_j = 0.5e-6, 4.11e-21, 2.0e-3
@@ -2054,7 +2058,7 @@ ax2.legend(fontsize=7.9)
 label_panels(fig)
 plt.show()''',
         "ex2_explain": r'''**Explanation.** The network that maps components to components has an error of 0.005 Pa in the frame of its training data and 1.50 Pa after a rotation by $42^\circ$, 310 times larger: nothing in it expresses that the stress must rotate with the conformation tensor. The tensor-basis model has this property by construction, and its error does not change. The unconstrained fit returns the weights (1.628, 0.190, 0.160, $-0.119$); the negative weight of the highest term has no visible effect at small stretch and makes the dissipation negative at large stretch, down to $-412$ at $\lambda = 3.2$. The fit with non-negative weights returns (1.794, 0, 0, 0), and its dissipation stays positive (the smallest value is 0.10). A stress model with negative dissipation inside a flow solver adds energy to the flow.''',
-        "ex3_problem": r'''Combine the log-conformation equation with a fitted stress model. Generate training data with `entangled_tubes.solve_fenep_fenecr(..., b_ext=28.0, variant="fenep")` at the shear rates $\dot{\gamma} \in \{1.0, 2.5\}$, fit the tensor-basis model for $\boldsymbol{\tau}_p(\mathbf{C})$, then integrate $d\boldsymbol{\Psi}/dt$ at the shear rate $\dot{\gamma} = 3.4$, which is outside the training data, with the relaxation term $-(\boldsymbol{\tau}_p(\mathbf{C})/G_0)/\lambda$, and compare with the FENE-P model.''',
+        "ex3_problem": r'''Combine the log-conformation equation with a fitted stress model. Generate training data with `entangled_tubes.solve_fenep_fenecr(..., b_ext=28.0, variant="fenep")` at the shear rates $\dot{\gamma} \in \lbrace 1.0, 2.5 \rbrace$, fit the tensor-basis model for $\boldsymbol{\tau} _ p(\mathbf{C})$, then integrate $d\boldsymbol{\Psi}/dt$ at the shear rate $\dot{\gamma} = 3.4$, which is outside the training data, with the relaxation term $-(\boldsymbol{\tau} _ p(\mathbf{C})/G_0)/\lambda$, and compare with the FENE-P model.''',
         "ex3_code": r'''heading("Exercise 3: the log-conformation equation with a fitted stress model")
 
 t_tr = np.linspace(0.0, 5.0, 121)
@@ -2122,7 +2126,7 @@ ax2.set_title(r"First normal stress difference")
 ax2.legend(fontsize=8.0)
 label_panels(fig)
 plt.show()''',
-        "ex3_takeaway": r'''**Explanation.** The kinematic part of the equation, $[\boldsymbol{\Omega},\boldsymbol{\Psi}] + 2\mathbf{B}$, is known exactly and is not fitted; only the function $\boldsymbol{\tau}_p(\mathbf{C})$ is. The conformation tensor then stays positive definite, and the model frame indifferent, whatever the fit. The fit reproduces the training data ($R^2 = 1.00000$), and at the shear rate 3.4 the predicted start-up differs from the FENE-P model by 0.29 % in the shear stress and by 0.48 % in $N_1$ (relative $L_2$ norm). The test is a favourable one: the data come from a model whose stress is a function of $\mathbf{C}$ alone, and the new rate is 36 % above the largest rate of the training data.''',
+        "ex3_takeaway": r'''**Explanation.** The kinematic part of the equation, $[\boldsymbol{\Omega},\boldsymbol{\Psi}] + 2\mathbf{B}$, is known exactly and is not fitted; only the function $\boldsymbol{\tau} _ p(\mathbf{C})$ is. The conformation tensor then stays positive definite, and the model frame indifferent, whatever the fit. The fit reproduces the training data ($R^2 = 1.00000$), and at the shear rate 3.4 the predicted start-up differs from the FENE-P model by 0.29 % in the shear stress and by 0.48 % in $N_1$ (relative $L_2$ norm). The test is a favourable one: the data come from a model whose stress is a function of $\mathbf{C}$ alone, and the new rate is 36 % above the largest rate of the training data.''',
     },
     {
         "num": r'''17''',
@@ -2135,7 +2139,7 @@ The calculation has four stages and uses all nine modules of the package. All ma
             r'''Stage 1: characterize the model polymer with Brownian dynamics (`brownian_chains`), a closure (`entangled_tubes`), the free energy (`tensors_kinematics`), microrheology and a fitted stress model (`microrheology_rheoml`).''',
             r'''Stage 2: check the feed duct for flow with the augmented Lagrangian method (`viscoplastic_admm`), and the fluid for shear banding (`shear_banding_instabilities`) and discontinuous shear thickening (`mesoscopic_suspensions_dpd`).''',
             r'''Stage 3: compute the start-up of flow in the slit and the flow through the constriction (`constants_benchmarks`, `viscoelastic_fvm_2d`).''',
-            r'''Stage 4: map the pressure drop $\Delta P(\varepsilon, \mathrm{Wi})$ and the largest Pakdel–McKinley number $\mathcal{M}_{\max}(\varepsilon, \mathrm{Wi})$, and select the conditions within the assumed limits.''',
+            r'''Stage 4: map the pressure drop $\Delta P(\varepsilon, \mathrm{Wi})$ and the largest Pakdel–McKinley number $\mathcal{M} _ {\max}(\varepsilon, \mathrm{Wi})$, and select the conditions within the assumed limits.''',
         ],
         "sec1_md": r'''## 1. Stage 1: the model polymer
 
@@ -2146,7 +2150,7 @@ The first stage describes the model polymer with four of the methods of the book
 | Probe microrheology (Lecture 16) | `microrheology_rheoml` | $G'(\omega)$, $G''(\omega)$ and the longest relaxation time $\lambda$ |
 | Brownian dynamics of FENE dumbbells with a control variate (Lectures 3 and 4) | `brownian_chains` | the mean-square extension $\langle Q^2\rangle < b$ and the stress |
 | FENE-P and Rolie-Poly models in the log-conformation form (Lectures 2, 6 and 7) | `entangled_tubes`, `tensors_kinematics` | $\det\mathbf{C} > 0$ and the free energy $\psi(\mathbf{C}) \geq 0$ |
-| Tensor-basis stress model (Lecture 16) | `microrheology_rheoml` | a frame-indifferent function $\boldsymbol{\tau}_p(\mathbf{C})$ with weights $w_k \geq 0$ |
+| Tensor-basis stress model (Lecture 16) | `microrheology_rheoml` | a frame-indifferent function $\boldsymbol{\tau} _ p(\mathbf{C})$ with weights $w_k \geq 0$ |
 
 The demonstration below applies these methods to the model polymer ($b = 36$).''',
         "demo1_code": r'''heading("Stage 1: the model polymer")
@@ -2200,9 +2204,9 @@ plt.show()''',
 
 If the fluid has a yield stress (parameter set `CARBOPOL_EVP`) or contains a high volume fraction of particles (`SILICA_DST`), three things can go wrong before it reaches the slit. The parameter values of both sets are assumed.
 
-1. The feed duct (`viscoplastic_admm`). In a square duct $[-H, H]^2$ under the pressure gradient $G_p = -\partial p/\partial z$ the flow stops when the Bingham number $\mathrm{Bn} = \tau_y/(G_p H)$ exceeds $\mathrm{Bn}_{\mathrm{crit}} = 2/(2 + \sqrt{\pi}) \approx 0.5302$ (Mosolov and Miasnikov, 1965). Below this value the fluid in the four corners is at rest.
+1. The feed duct (`viscoplastic_admm`). In a square duct $[-H, H]^2$ under the pressure gradient $G_p = -\partial p/\partial z$ the flow stops when the Bingham number $\mathrm{Bn} = \tau_y/(G_p H)$ exceeds $\mathrm{Bn} _ {\mathrm{crit}} = 2/(2 + \sqrt{\pi}) \approx 0.5302$ (Mosolov and Miasnikov, 1965). Below this value the fluid in the four corners is at rest.
 2. Shear banding (`shear_banding_instabilities`). The flow curve of the Johnson–Segalman model with $\xi > 0$ is non-monotonic if $\beta_s < 1/8$.
-3. Shear thickening (`mesoscopic_suspensions_dpd`). The wall stress $\tau_w$ has to stay below the stress $\tau^*$, or the volume fraction below $\phi_{\mathrm{DST}}$, to avoid discontinuous shear thickening.''',
+3. Shear thickening (`mesoscopic_suspensions_dpd`). The wall stress $\tau_w$ has to stay below the stress $\tau^{\ast}$, or the volume fraction below $\phi _ {\mathrm{DST}}$, to avoid discontinuous shear thickening.''',
         "demo2_code": r'''heading("Stage 2: the feed duct, shear banding and shear thickening")
 
 # 1. Sweep Bingham number Bn in 2-D square feed duct via spectral Glowinski-Dean ADMM:
@@ -2297,7 +2301,7 @@ label_panels(fig)
 plt.show()''',
         "post3_sec4_md": r'''## 4. Stage 4: operating conditions within the assumed limits
 
-The last stage evaluates a grid of amplitudes $\varepsilon$ of the constriction and of Weissenberg numbers. For each point it computes the largest Pakdel–McKinley number, which must not exceed the assumed limit $\mathcal{M}_{\mathrm{allow}} = 0.42$, and an estimate of the dimensionless pressure drop, $\Delta\hat{P} = \mathrm{Wi}\,\Lambda(\varepsilon) + 0.35\,\varepsilon\,N_{1,\max}$. The first term is the lubrication result, with $\Lambda(\varepsilon) = (2 + \varepsilon^2)/[2(1 - \varepsilon^2)^{5/2}]$; the second is an assumed allowance for the normal stress, and its coefficient 0.35 is not derived.
+The last stage evaluates a grid of amplitudes $\varepsilon$ of the constriction and of Weissenberg numbers. For each point it computes the largest Pakdel–McKinley number, which must not exceed the assumed limit $\mathcal{M} _ {\mathrm{allow}} = 0.42$, and an estimate of the dimensionless pressure drop, $\Delta\hat{P} = \mathrm{Wi}\,\Lambda(\varepsilon) + 0.35\,\varepsilon\,N _ {1,\max}$. The first term is the lubrication result, with $\Lambda(\varepsilon) = (2 + \varepsilon^2)/[2(1 - \varepsilon^2)^{5/2}]$; the second is an assumed allowance for the normal stress, and its coefficient 0.35 is not derived.
 
 Among the points within the limit, the demonstration selects the one with the largest Weissenberg number, and among those with the same Weissenberg number the one with the smallest pressure drop.''',
         "demo4_code": r'''heading("Stage 4: operating conditions within the assumed limits")
@@ -2389,7 +2393,7 @@ div_exact = float(np.max(np.abs(du_dx_exact + dv_dy_exact)))
 # 2. Verify all 24 laws in constants_benchmarks.RHEO_ATLAS_DB resolve cleanly across Parts I..VI:
 atlas = constants_benchmarks.RHEO_ATLAS_DB
 resolved = [
-    callable(getattr(getattr(engcomprheo, e["module_fn"].split(".")[0]), e["module_fn"].split(".")[1]))
+    callable(getattr(getattr(computational_rheology_applied, e["module_fn"].split(".")[0]), e["module_fn"].split(".")[1]))
     for e in atlas
 ]
 print(f"Analytical wavy-contraction solenoidal residual |du/dx + dv/dy| : {div_exact:.3e}")
@@ -2403,7 +2407,7 @@ assert q_duct[-1] < 1e-5 and (not js_safe["is_non_monotonic"])
 assert best_design[3] <= M_allow and best_design[1] >= 1.5
 assert len(atlas) == 24 and all(resolved)
 print("All checks passed.")''',
-        "ex1_problem": r'''Check the lubrication result for the pressure drop in a slit whose gap varies as $1 - \varepsilon\cos x$, relative to a straight slit, $\Lambda(\varepsilon) = \frac{1}{2\pi}\int_0^{2\pi}(1-\varepsilon\cos x)^{-3}dx = \frac{2 + \varepsilon^2}{2(1 - \varepsilon^2)^{5/2}}$, for $\varepsilon \in [0.0, 0.65]$ with the trapezoidal rule. Then compute the smallest pressure gradient at which the assumed gel `CARBOPOL_EVP` ($\tau_y = 45\text{ Pa}$) flows in a square duct of side $2H = 10\text{ mm}$, $G_{p,\min} = \tau_y / (H\,\mathrm{Bn}_{\mathrm{crit}})$.''',
+        "ex1_problem": r'''Check the lubrication result for the pressure drop in a slit whose gap varies as $1 - \varepsilon\cos x$, relative to a straight slit, $\Lambda(\varepsilon) = \frac{1}{2\pi}\int_0^{2\pi}(1-\varepsilon\cos x)^{-3}dx = \frac{2 + \varepsilon^2}{2(1 - \varepsilon^2)^{5/2}}$, for $\varepsilon \in [0.0, 0.65]$ with the trapezoidal rule. Then compute the smallest pressure gradient at which the assumed gel `CARBOPOL_EVP` ($\tau_y = 45\text{ Pa}$) flows in a square duct of side $2H = 10\text{ mm}$, $G _ {p,\min} = \tau_y / (H\,\mathrm{Bn} _ {\mathrm{crit}})$.''',
         "ex1_code": r'''heading("Exercise 1: pressure drop of a wavy slit and the minimum pressure gradient of the feed duct")
 
 eps_vec = np.linspace(0.0, 0.65, 28)
@@ -2438,7 +2442,7 @@ ax2.set_ylabel("Smallest pressure gradient with flow [kPa/m]")
 ax2.set_title(r"Pressure gradient needed to start the flow")
 label_panels(fig)
 plt.show()''',
-        "ex1_explain": r'''**Explanation.** The trapezoidal rule, which converges very quickly for a periodic integrand, reproduces the formula to $9\times10^{-16}$. At $\varepsilon = 0.50$ the pressure drop is 2.31 times that of a straight slit of the same mean gap, because the local pressure gradient is proportional to the inverse cube of the gap. The square duct needs 17.0 kPa/m to flow, against 9.0 kPa/m from the plane-channel formula $\tau_y/H$; the ratio is $1/\mathrm{Bn}_{\mathrm{crit}} = 1.886$.''',
+        "ex1_explain": r'''**Explanation.** The trapezoidal rule, which converges very quickly for a periodic integrand, reproduces the formula to $9\times10^{-16}$. At $\varepsilon = 0.50$ the pressure drop is 2.31 times that of a straight slit of the same mean gap, because the local pressure gradient is proportional to the inverse cube of the gap. The square duct needs 17.0 kPa/m to flow, against 9.0 kPa/m from the plane-channel formula $\tau_y/H$; the ratio is $1/\mathrm{Bn} _ {\mathrm{crit}} = 1.886$.''',
         "ex2_problem": r'''A design calculation that treats the fluid as Newtonian ($\mathrm{Wi}=0, \tau_y=0$) is applied to a wavy slit with $\varepsilon = 0.42$ that is operated at $\mathrm{Wi} = 2.0$ and fed by a square duct at $\mathrm{Bn} = 0.56$. Compare its predictions with `solve_2d_wavy_contraction_channel` and with `solve_2d_duct_bingham_admm`.''',
         "ex2_code": r'''heading("Exercise 2: a Newtonian calculation for a viscoelastic fluid with a yield stress")
 
@@ -2469,8 +2473,8 @@ ax2.set_ylabel("Flow rate of the square duct Q")
 ax2.set_title(r"Flow rate in the feed duct")
 label_panels(fig)
 plt.show()''',
-        "ex2_explain": r'''**Explanation.** The Newtonian calculation is wrong in two opposite ways. It predicts no normal stress and a Pakdel–McKinley number of zero in the slit, where the viscoelastic calculation gives $N_1 = 6.5$ and $\mathcal{M}_{\max} = 0.60$. It also predicts a flow rate of 0.562 in the feed duct, where a Bingham fluid at $\mathrm{Bn} = 0.56$, above the critical value 0.530, does not flow.''',
-        "ex3_problem": r'''Write `find_max_safe_throughput(eps_list, bn_feed, m_allow)` in NumPy. The function first checks with `solve_2d_duct_bingham_admm` that the feed duct flows, and then finds by bisection on $\mathrm{Wi} \in [0.15, 3.20]$, with `solve_2d_wavy_contraction_channel`, the largest Weissenberg number $\mathrm{Wi}^*(\varepsilon)$ for which $\mathcal{M}_{\max}(\varepsilon, \mathrm{Wi}^*) \leq \mathcal{M}_{\mathrm{allow}} = 0.28$ (an assumed limit), for $\varepsilon \in \{0.20, 0.30, 0.40\}$.''',
+        "ex2_explain": r'''**Explanation.** The Newtonian calculation is wrong in two opposite ways. It predicts no normal stress and a Pakdel–McKinley number of zero in the slit, where the viscoelastic calculation gives $N_1 = 6.5$ and $\mathcal{M} _ {\max} = 0.60$. It also predicts a flow rate of 0.562 in the feed duct, where a Bingham fluid at $\mathrm{Bn} = 0.56$, above the critical value 0.530, does not flow.''',
+        "ex3_problem": r'''Write `find_max_safe_throughput(eps_list, bn_feed, m_allow)` in NumPy. The function first checks with `solve_2d_duct_bingham_admm` that the feed duct flows, and then finds by bisection on $\mathrm{Wi} \in [0.15, 3.20]$, with `solve_2d_wavy_contraction_channel`, the largest Weissenberg number $\mathrm{Wi}^{\ast}(\varepsilon)$ for which $\mathcal{M} _ {\max}(\varepsilon, \mathrm{Wi}^{\ast}) \leq \mathcal{M} _ {\mathrm{allow}} = 0.28$ (an assumed limit), for $\varepsilon \in \lbrace 0.20, 0.30, 0.40 \rbrace$.''',
         "ex3_code": r'''heading("Exercise 3: the largest Weissenberg number within an assumed limit, by bisection")
 
 def find_max_safe_throughput(eps_list: list[float], bn_feed: float = 0.28, m_allow: float = 0.28) -> dict:
@@ -2522,6 +2526,6 @@ ax2.set_title(r"Pressure drop at that rate")
 ax2.legend(fontsize=8.1)
 label_panels(fig)
 plt.show()''',
-        "ex3_takeaway": r'''**Explanation.** The feed duct at $\mathrm{Bn} = 0.28$ flows, with a flow rate of 0.185 and 22 % of its cross-section unyielded. The largest admissible Weissenberg number falls quickly with the amplitude of the constriction: it is 0.63 for $\varepsilon = 0.30$ and 0.29 for $\varepsilon = 0.40$. For $\varepsilon = 0.20$ the limit is not reached within the range searched ($\mathcal{M}_{\max} = 0.256$ at $\mathrm{Wi} = 3.18$). The calculation uses methods from all six parts of the book. The limit of 0.28 and the material parameters are assumed, so the numbers illustrate the procedure and are not a design.''',
+        "ex3_takeaway": r'''**Explanation.** The feed duct at $\mathrm{Bn} = 0.28$ flows, with a flow rate of 0.185 and 22 % of its cross-section unyielded. The largest admissible Weissenberg number falls quickly with the amplitude of the constriction: it is 0.63 for $\varepsilon = 0.30$ and 0.29 for $\varepsilon = 0.40$. For $\varepsilon = 0.20$ the limit is not reached within the range searched ($\mathcal{M} _ {\max} = 0.256$ at $\mathrm{Wi} = 3.18$). The calculation uses methods from all six parts of the book. The limit of 0.28 and the material parameters are assumed, so the numbers illustrate the procedure and are not a design.''',
     },
 ]

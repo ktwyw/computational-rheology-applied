@@ -1,6 +1,6 @@
 <div align="center">
 
-# Computational rheology in Python
+# Applied Computational Rheology in Python
 
 ## Constitutive models, Brownian dynamics, log-conformation solvers, yield-stress flow and suspensions, from scratch
 
@@ -8,8 +8,8 @@
 suspensions is computed: each model and method is written out in NumPy and checked against an
 exact solution or an independent calculation.**
 
-[![tests](https://github.com/ktwyw/engcomprheo/actions/workflows/tests.yml/badge.svg)](https://github.com/ktwyw/engcomprheo/actions/workflows/tests.yml)
-[![book](https://github.com/ktwyw/engcomprheo/actions/workflows/book.yml/badge.svg)](https://ktwyw.github.io/engcomprheo/)
+[![tests](https://github.com/ktwyw/computational-rheology-applied/actions/workflows/tests.yml/badge.svg)](https://github.com/ktwyw/computational-rheology-applied/actions/workflows/tests.yml)
+[![book](https://github.com/ktwyw/computational-rheology-applied/actions/workflows/book.yml/badge.svg)](https://ktwyw.github.io/computational-rheology-applied/)
 [![Python](https://img.shields.io/badge/python-3.10%2B-blue.svg)](pyproject.toml)
 [![Notebooks](https://img.shields.io/badge/notebooks-36%20executed-brightgreen.svg)](#whats-inside)
 [![Code: MIT](https://img.shields.io/badge/code-MIT-green.svg)](LICENSE)
@@ -27,15 +27,15 @@ flow stretches and orients, or on a yield stress. This book works through the mo
 such fluids and the numerical methods that make them computable, from the kinematics of a rotating
 frame to a two-dimensional viscoelastic flow solver. The book has **18 lectures in six parts**,
 each an executed notebook with **captioned figures and three exercises**, **worked solutions** in
-[`solutions/`](solutions), a small tested Python package (**`engcomprheo`**) whose core needs NumPy
-alone, a [list of the 24 models and methods](docs/atlas.md) with the function that implements each
-one, and a list of **[suggested references](docs/references.md)**.
+[`solutions/`](solutions), a small tested Python package (**`computational_rheology_applied`**)
+whose core needs NumPy alone, a [list of the 24 models and methods](docs/atlas.md) with the
+function that implements each one, and a list of **[suggested references](docs/references.md)**.
 
 > **Start in 60 seconds:** open [Lecture 0](notebooks/part1_kinematics_conformation/00_frame_indifference_convected_derivatives.ipynb) here on GitHub (the notebooks are stored with
 > their outputs): a stressed sample at rest on a turntable, and the shear stress that a constitutive
 > equation written with a partial time derivative wrongly predicts for it.
 
-> **Status:** version 1.0.0. All 18 lectures are written, each with executed worked solutions.
+> **Status:** version 1.1.0. All 18 lectures are written, each with executed worked solutions.
 
 ## Why this book?
 
@@ -43,8 +43,8 @@ one, and a list of **[suggested references](docs/references.md)**.
   FENE step, the Rotne–Prager–Yamakawa mobility, the Rolie-Poly and Pom-Pom models, the augmented
   Lagrangian method for Bingham flow, Brownian configuration fields, a projection solver with
   DEVSS-G, and dissipative particle dynamics with Lees–Edwards boundaries are each written out in
-  NumPy in the `engcomprheo` package, and each lecture repeats by hand the calculation of a function
-  it uses.
+  NumPy in the `computational_rheology_applied` package, and each lecture repeats by hand the
+  calculation of a function it uses.
 - **Every method is checked.** Each result is compared with something independent: an exact
   solution such as that of Waters and King for the start-up of channel flow, an identity such as
   $N_2/N_1 = -\xi/2$, a limit such as the critical Bingham number of a square duct, or a second
@@ -59,18 +59,24 @@ one, and a list of **[suggested references](docs/references.md)**.
 - **Honest about what the numbers are.** The material parameters are assumed values of the order of
   those reported for fluids of each kind, not fits to data, and are labelled so; data that stand
   for measurements are synthetic.
+- **Part of the computational rheology series.** This volume focuses on applied constitutive
+  physics, mesoscopic simulations, and finite-volume / augmented-Lagrangian solvers across polymer
+  solutions, melts, yield-stress gels, and suspensions, bridging foundational viscometry
+  ([`engrheo`](https://github.com/ktwyw/engrheo)) and high-order PDE / mixed finite-element /
+  spectral-element numerical analysis
+  ([`computational-rheology-advanced`](https://github.com/ktwyw/computational-rheology-advanced)).
 
 ## What the checks show
 
 <p align="center">
-<img src="docs/images/checks_12.png" width="820" alt="Centreline velocity and polymer stresses of the finite-volume solver for start-up of channel flow against the exact solution of Waters and King">
+<a href="docs/images/checks_12.png"><img src="docs/images/checks_12.png" width="820" alt="Centreline velocity and polymer stresses of the finite-volume solver for start-up of channel flow against the exact solution of Waters and King"></a>
 </p>
 
 Start-up of plane Poiseuille flow of an Oldroyd-B fluid: the finite-volume solver
-`engcomprheo.viscoelastic_fvm_2d.solve_1d_channel_viscoelastic_startup` against the exact solution
-of Waters and King (1970); the relative error of the centreline velocity is 0.08 %
-([Lecture 12](notebooks/part5_viscoelastic_flow/12_channel_startup_configuration_fields.ipynb)). The table collects checks of this kind from the lectures and their
-solutions.
+`computational_rheology_applied.viscoelastic_fvm_2d.solve_1d_channel_viscoelastic_startup` against
+the exact solution of Waters and King (1970); the relative error of the centreline velocity is
+0.08 % ([Lecture 12](notebooks/part5_viscoelastic_flow/12_channel_startup_configuration_fields.ipynb)).
+The table collects checks of this kind from the lectures and their solutions.
 
 | Check | Computed | Reference | Agreement |
 |---|---|---|---|
@@ -79,7 +85,7 @@ solutions.
 | Oldroyd-B Trouton ratio for $\mathrm{Wi} \le 0.40$ (Lecture 1) | | $3/[(1-2\mathrm{Wi})(1+\mathrm{Wi})]$ | $2\times10^{-6}$ relative |
 | Order of the log-conformation RK2 scheme (Lecture 2) | 1.94 | 2 | |
 | Root of the cubic of the semi-implicit FENE step (Lecture 3) | | `np.roots` | $2.7\times10^{-15}$ |
-| $\langle Q^2\rangle_{\mathrm{eq}}$ of the FENE dumbbell, $b = 6$ to 200 (solutions to Lecture 3) | | $3b/(b+5)$ | $2\times10^{-14}$ |
+| $\langle Q^2\rangle _ {\mathrm{eq}}$ of the FENE dumbbell, $b = 6$ to 200 (solutions to Lecture 3) | | $3b/(b+5)$ | $2\times10^{-14}$ |
 | Exponent of the longest Zimm relaxation time, $N = 16$ to 36 (Lecture 5) | 1.503 | 3/2 | 0.2 % |
 | Divergence of the Rotne–Prager–Yamakawa mobility (Lecture 5) | $7\times10^{-12}$ | 0 | |
 | Turning point of the coil–stretch curve (solutions to Lecture 6) | 0.29752 | $2\kappa/(1+\kappa)^2$ | 5 digits |
@@ -95,30 +101,30 @@ solutions.
 The package is also compared with 180 exact solutions, identities and independent calculations in
 [docs/validation.md](docs/validation.md), which `scripts/validate.py` generates and the tests repeat.
 Differences at the level of rounding error vary with the versions of Python and NumPy; the stored
-outputs are from Python 3.13 and NumPy 2.5, and the tests and all notebooks were also run with
-Python 3.10, NumPy 1.24 and Matplotlib 3.7.
+outputs are from Python 3.12+ and NumPy 2.x, and the tests and all notebooks run cleanly on Python
+3.10+.
 
 ## Gallery
 
-One figure from each lecture.
+One figure from each lecture (click any panel to view at full resolution).
 
 | | |
 |---|---|
-| <img src="docs/images/gallery_00.png" width="400" alt="The Lodge integral and the upper-convected Maxwell equation give the same stresses in start-up of shear"><br>The Lodge integral and the upper-convected Maxwell equation give the same stresses in start-up of shear ([Lecture 0](notebooks/part1_kinematics_conformation/00_frame_indifference_convected_derivatives.ipynb)) | <img src="docs/images/gallery_01.png" width="400" alt="The Oldroyd-B Trouton ratio diverges at Wi = 1/2; FENE-P and Giesekus stay finite"><br>The Oldroyd-B Trouton ratio diverges at Wi = 1/2; FENE-P and Giesekus stay finite ([Lecture 1](notebooks/part1_kinematics_conformation/01_conformation_tensor_free_energy.ipynb)) |
-| <img src="docs/images/gallery_02.png" width="400" alt="With a coarse step the direct update loses positive definiteness; the log-conformation update keeps it"><br>With a coarse step the direct update loses positive definiteness; the log-conformation update keeps it ([Lecture 2](notebooks/part1_kinematics_conformation/02_log_conformation.ipynb)) | <img src="docs/images/gallery_03.png" width="400" alt="Explicit Euler stretches FENE dumbbells beyond their maximum length; the semi-implicit step does not"><br>Explicit Euler stretches FENE dumbbells beyond their maximum length; the semi-implicit step does not ([Lecture 3](notebooks/part2_brownian_dynamics/03_fene_dumbbells_brownian_dynamics.ipynb)) |
-| <img src="docs/images/gallery_04.png" width="400" alt="A Hookean control variate removes most of the noise of the stress at a low shear rate"><br>A Hookean control variate removes most of the noise of the stress at a low shear rate ([Lecture 4](notebooks/part2_brownian_dynamics/04_kramers_stress_control_variates.ipynb)) | <img src="docs/images/gallery_05.png" width="400" alt="The Oseen mobility of two beads loses positive definiteness below r = 1.5a; Rotne–Prager–Yamakawa does not"><br>The Oseen mobility of two beads loses positive definiteness below r = 1.5a; Rotne–Prager–Yamakawa does not ([Lecture 5](notebooks/part2_brownian_dynamics/05_rouse_zimm_chains_hydrodynamic_interaction.ipynb)) |
-| <img src="docs/images/gallery_06.png" width="400" alt="Coil–stretch hysteresis of the FENE-P model with drag that grows with extension"><br>Coil–stretch hysteresis of the FENE-P model with drag that grows with extension ([Lecture 6](notebooks/part3_closures_tubes_banding/06_closures_fenep_fenecr.ipynb)) | <img src="docs/images/gallery_07.png" width="400" alt="The Pom-Pom model hardens in extension and thins in shear"><br>The Pom-Pom model hardens in extension and thins in shear ([Lecture 7](notebooks/part3_closures_tubes_banding/07_tube_models_rolie_poly_pom_pom.ipynb)) |
-| <img src="docs/images/gallery_08.png" width="400" alt="Two shear bands at one stress in the diffusive Johnson–Segalman model"><br>Two shear bands at one stress in the diffusive Johnson–Segalman model ([Lecture 8](notebooks/part3_closures_tubes_banding/08_shear_banding_wormlike_micelles.ipynb)) | <img src="docs/images/gallery_09.png" width="400" alt="The Papanastasiou model shears inside the plug of the exact Bingham solution"><br>The Papanastasiou model shears inside the plug of the exact Bingham solution ([Lecture 9](notebooks/part4_yield_stress/09_yield_stress_regularization.ipynb)) |
-| <img src="docs/images/gallery_10.png" width="400" alt="Bingham flow in a square duct: velocity, central plug and dead corners"><br>Bingham flow in a square duct: velocity, central plug and dead corners ([Lecture 10](notebooks/part4_yield_stress/10_augmented_lagrangian_bingham_duct.ipynb)) | <img src="docs/images/gallery_11.png" width="400" alt="Stress against strain of the Saramito model in oscillation, below and above the yield strain"><br>Stress against strain of the Saramito model in oscillation, below and above the yield strain ([Lecture 11](notebooks/part4_yield_stress/11_saramito_elastoviscoplasticity.ipynb)) |
-| <img src="docs/images/gallery_12.png" width="400" alt="Start-up of channel flow overshoots the steady velocity when the elasticity number is large"><br>Start-up of channel flow overshoots the steady velocity when the elasticity number is large ([Lecture 12](notebooks/part5_viscoelastic_flow/12_channel_startup_configuration_fields.ipynb)) | <img src="docs/images/gallery_13.png" width="400" alt="Cavity flow at Wi = 0.9: stream function, stretch, pressure and convergence"><br>Cavity flow at Wi = 0.9: stream function, stretch, pressure and convergence ([Lecture 13](notebooks/part5_viscoelastic_flow/13_devss_g_two_dimensional_solver.ipynb)) |
-| <img src="docs/images/gallery_14.png" width="400" alt="Normal stress and Pakdel–McKinley number in a channel with wavy walls"><br>Normal stress and Pakdel–McKinley number in a channel with wavy walls ([Lecture 14](notebooks/part5_viscoelastic_flow/14_cavity_flow_pakdel_mckinley.ipynb)) | <img src="docs/images/gallery_15.png" width="400" alt="Wyart–Cates flow curves: continuous thickening, an S-shaped curve and jamming"><br>Wyart–Cates flow curves: continuous thickening, an S-shaped curve and jamming ([Lecture 15](notebooks/part6_suspensions_microrheology/15_lees_edwards_dpd_shear_thickening.ipynb)) |
-| <img src="docs/images/gallery_16.png" width="400" alt="A component-wise network is not equivariant under rotation; a tensor-basis model is"><br>A component-wise network is not equivariant under rotation; a tensor-basis model is ([Lecture 16](notebooks/part6_suspensions_microrheology/16_microrheology_stress_models.ipynb)) | <img src="docs/images/gallery_17.png" width="400" alt="Feed duct and flow curves of the screening calculation"><br>Feed duct and flow curves of the screening calculation ([Lecture 17](notebooks/part6_suspensions_microrheology/17_project_contraction_slit_screening.ipynb)) |
+| [<img src="docs/images/gallery_00.png" width="400" alt="The Lodge integral and the upper-convected Maxwell equation give the same stresses in start-up of shear">](docs/images/gallery_00.png)<br>The Lodge integral and the upper-convected Maxwell equation give the same stresses in start-up of shear ([Lecture 0](notebooks/part1_kinematics_conformation/00_frame_indifference_convected_derivatives.ipynb)) | [<img src="docs/images/gallery_01.png" width="400" alt="The Oldroyd-B Trouton ratio diverges at Wi = 1/2; FENE-P and Giesekus stay finite">](docs/images/gallery_01.png)<br>The Oldroyd-B Trouton ratio diverges at Wi = 1/2; FENE-P and Giesekus stay finite ([Lecture 1](notebooks/part1_kinematics_conformation/01_conformation_tensor_free_energy.ipynb)) |
+| [<img src="docs/images/gallery_02.png" width="400" alt="With a coarse step the direct update loses positive definiteness; the log-conformation update keeps it">](docs/images/gallery_02.png)<br>With a coarse step the direct update loses positive definiteness; the log-conformation update keeps it ([Lecture 2](notebooks/part1_kinematics_conformation/02_log_conformation.ipynb)) | [<img src="docs/images/gallery_03.png" width="400" alt="Explicit Euler stretches FENE dumbbells beyond their maximum length; the semi-implicit step does not">](docs/images/gallery_03.png)<br>Explicit Euler stretches FENE dumbbells beyond their maximum length; the semi-implicit step does not ([Lecture 3](notebooks/part2_brownian_dynamics/03_fene_dumbbells_brownian_dynamics.ipynb)) |
+| [<img src="docs/images/gallery_04.png" width="400" alt="A Hookean control variate removes most of the noise of the stress at a low shear rate">](docs/images/gallery_04.png)<br>A Hookean control variate removes most of the noise of the stress at a low shear rate ([Lecture 4](notebooks/part2_brownian_dynamics/04_kramers_stress_control_variates.ipynb)) | [<img src="docs/images/gallery_05.png" width="400" alt="The Oseen mobility of two beads loses positive definiteness below r = 1.5a; Rotne–Prager–Yamakawa does not">](docs/images/gallery_05.png)<br>The Oseen mobility of two beads loses positive definiteness below r = 1.5a; Rotne–Prager–Yamakawa does not ([Lecture 5](notebooks/part2_brownian_dynamics/05_rouse_zimm_chains_hydrodynamic_interaction.ipynb)) |
+| [<img src="docs/images/gallery_06.png" width="400" alt="Coil–stretch hysteresis of the FENE-P model with drag that grows with extension">](docs/images/gallery_06.png)<br>Coil–stretch hysteresis of the FENE-P model with drag that grows with extension ([Lecture 6](notebooks/part3_closures_tubes_banding/06_closures_fenep_fenecr.ipynb)) | [<img src="docs/images/gallery_07.png" width="400" alt="The Pom-Pom model hardens in extension and thins in shear">](docs/images/gallery_07.png)<br>The Pom-Pom model hardens in extension and thins in shear ([Lecture 7](notebooks/part3_closures_tubes_banding/07_tube_models_rolie_poly_pom_pom.ipynb)) |
+| [<img src="docs/images/gallery_08.png" width="400" alt="Two shear bands at one stress in the diffusive Johnson–Segalman model">](docs/images/gallery_08.png)<br>Two shear bands at one stress in the diffusive Johnson–Segalman model ([Lecture 8](notebooks/part3_closures_tubes_banding/08_shear_banding_wormlike_micelles.ipynb)) | [<img src="docs/images/gallery_09.png" width="400" alt="The Papanastasiou model shears inside the plug of the exact Bingham solution">](docs/images/gallery_09.png)<br>The Papanastasiou model shears inside the plug of the exact Bingham solution ([Lecture 9](notebooks/part4_yield_stress/09_yield_stress_regularization.ipynb)) |
+| [<img src="docs/images/gallery_10.png" width="400" alt="Bingham flow in a square duct: velocity, central plug and dead corners">](docs/images/gallery_10.png)<br>Bingham flow in a square duct: velocity, central plug and dead corners ([Lecture 10](notebooks/part4_yield_stress/10_augmented_lagrangian_bingham_duct.ipynb)) | [<img src="docs/images/gallery_11.png" width="400" alt="Stress against strain of the Saramito model in oscillation, below and above the yield strain">](docs/images/gallery_11.png)<br>Stress against strain of the Saramito model in oscillation, below and above the yield strain ([Lecture 11](notebooks/part4_yield_stress/11_saramito_elastoviscoplasticity.ipynb)) |
+| [<img src="docs/images/gallery_12.png" width="400" alt="Start-up of channel flow overshoots the steady velocity when the elasticity number is large">](docs/images/gallery_12.png)<br>Start-up of channel flow overshoots the steady velocity when the elasticity number is large ([Lecture 12](notebooks/part5_viscoelastic_flow/12_channel_startup_configuration_fields.ipynb)) | [<img src="docs/images/gallery_13.png" width="400" alt="Cavity flow at Wi = 0.9: stream function, stretch, pressure and convergence">](docs/images/gallery_13.png)<br>Cavity flow at Wi = 0.9: stream function, stretch, pressure and convergence ([Lecture 13](notebooks/part5_viscoelastic_flow/13_devss_g_two_dimensional_solver.ipynb)) |
+| [<img src="docs/images/gallery_14.png" width="400" alt="Normal stress and Pakdel–McKinley number in a channel with wavy walls">](docs/images/gallery_14.png)<br>Normal stress and Pakdel–McKinley number in a channel with wavy walls ([Lecture 14](notebooks/part5_viscoelastic_flow/14_cavity_flow_pakdel_mckinley.ipynb)) | [<img src="docs/images/gallery_15.png" width="400" alt="Wyart–Cates flow curves: continuous thickening, an S-shaped curve and jamming">](docs/images/gallery_15.png)<br>Wyart–Cates flow curves: continuous thickening, an S-shaped curve and jamming ([Lecture 15](notebooks/part6_suspensions_microrheology/15_lees_edwards_dpd_shear_thickening.ipynb)) |
+| [<img src="docs/images/gallery_16.png" width="400" alt="A component-wise network is not equivariant under rotation; a tensor-basis model is">](docs/images/gallery_16.png)<br>A component-wise network is not equivariant under rotation; a tensor-basis model is ([Lecture 16](notebooks/part6_suspensions_microrheology/16_microrheology_stress_models.ipynb)) | [<img src="docs/images/gallery_17.png" width="400" alt="Feed duct and flow curves of the screening calculation">](docs/images/gallery_17.png)<br>Feed duct and flow curves of the screening calculation ([Lecture 17](notebooks/part6_suspensions_microrheology/17_project_contraction_slit_screening.ipynb)) |
 
 ## Installation
 
 ```bash
-git clone https://github.com/ktwyw/engcomprheo.git
-cd engcomprheo
+git clone https://github.com/ktwyw/computational-rheology-applied.git
+cd computational-rheology-applied
 pip install -e ".[book]"
 jupyter lab
 ```
@@ -131,8 +137,13 @@ needs NumPy alone; Matplotlib is used for the figures.
 
 ```python
 import numpy as np
-from engcomprheo import (brownian_chains, constants_benchmarks, shear_banding_instabilities,
-                         tensors_kinematics, viscoplastic_admm)
+from computational_rheology_applied import (
+    brownian_chains,
+    constants_benchmarks,
+    shear_banding_instabilities,
+    tensors_kinematics,
+    viscoplastic_admm,
+)
 
 # the logarithm of a conformation tensor and back (Lecture 2)
 C = np.array([[3.2, 0.9], [0.9, 0.7]])
@@ -153,7 +164,7 @@ for h_star, hi in ((0.0, False), (0.25, True)):
 # a non-monotonic flow curve and the rates at its maximum and minimum (Lecture 8)
 curve = shear_banding_instabilities.steady_johnson_segalman_curve(np.linspace(0.1, 10, 50), G0=1.0,
                                                                   lam=1.0, eta_s=0.05, xi_slip=0.2)
-curve["is_non_monotonic"], curve["spinodal_rates"]                               # True, [1.866, 6.820]
+curve["is_non_monotonic"], curve["spinodal_rates"]                               # True, (1.866, 6.820)
 
 # Bingham flow in a square duct below and above the critical Bingham number 0.530 (Lecture 10)
 for tau_y in (0.32, 0.58):
@@ -179,7 +190,7 @@ w["u_centerline"].max() / w["u_steady"][0]                                      
 
 | Lecture | Topics | Checked against |
 |---|---|---|
-| [3. Stochastic differential equations and FENE dumbbells](notebooks/part2_brownian_dynamics/03_fene_dumbbells_brownian_dynamics.ipynb) | stochastic differential equations of dumbbells; Hookean, FENE and wormlike-chain springs; the semi-implicit FENE step | `np.roots`; $\langle Q^2\rangle_{\mathrm{eq}} = 3b/(b+5)$ |
+| [3. Stochastic differential equations and FENE dumbbells](notebooks/part2_brownian_dynamics/03_fene_dumbbells_brownian_dynamics.ipynb) | stochastic differential equations of dumbbells; Hookean, FENE and wormlike-chain springs; the semi-implicit FENE step | `np.roots`; $\langle Q^2\rangle _ {\mathrm{eq}} = 3b/(b+5)$ |
 | [4. The Kramers stress and variance reduction with control variates](notebooks/part2_brownian_dynamics/04_kramers_stress_control_variates.ipynb) | the Kramers expression for the stress; statistical error; a Hookean control variate driven by the same random numbers | the exact Hookean start-up; $1/(1 - \rho^2)$ |
 | [5. Rouse and Zimm chains with Rotne–Prager–Yamakawa hydrodynamic interactions](notebooks/part2_brownian_dynamics/05_rouse_zimm_chains_hydrodynamic_interaction.ipynb) | Rouse and Zimm relaxation times; the Rotne–Prager–Yamakawa mobility; Brownian dynamics of chains with hydrodynamic interaction | eigenvalues of the Rouse matrix; Gaussian chain statistics; zero divergence of the mobility |
 
@@ -188,7 +199,7 @@ w["u_centerline"].max() / w["u_steady"][0]                                      
 | Lecture | Topics | Checked against |
 |---|---|---|
 | [6. Closure approximations: FENE-P, FENE-CR and coil–stretch hysteresis](notebooks/part3_closures_tubes_banding/06_closures_fenep_fenecr.ipynb) | the Peterlin closure; FENE-P and FENE-CR; the closure against Brownian dynamics; coil–stretch hysteresis | the cubic of steady shear; the closed-form steady states |
-| [7. Tube models: Rolie-Poly and Pom-Pom](notebooks/part3_closures_tubes_banding/07_tube_models_rolie_poly_pom_pom.ipynb) | the Rolie-Poly model with constraint release; the Pom-Pom model of branched melts | the linear viscoelastic envelope; $\min(q, (1 - \mathrm{Wi}_s)^{-1})$ |
+| [7. Tube models: Rolie-Poly and Pom-Pom](notebooks/part3_closures_tubes_banding/07_tube_models_rolie_poly_pom_pom.ipynb) | the Rolie-Poly model with constraint release; the Pom-Pom model of branched melts | the linear viscoelastic envelope; $\min(q, (1 - \mathrm{Wi} _ s)^{-1})$ |
 | [8. Non-monotonic flow curves and shear banding in wormlike micelles](notebooks/part3_closures_tubes_banding/08_shear_banding_wormlike_micelles.ipynb) | non-monotonic flow curves of the Johnson–Segalman model; stress diffusion and the selected stress; a two-species model of wormlike micelles | the limit $\beta_s = 1/8$; uniform total stress; conservation of $n_A + n_B/2$ |
 
 **Part IV. Yield-stress fluids and elastoviscoplasticity**
@@ -211,7 +222,7 @@ w["u_centerline"].max() / w["u_steady"][0]                                      
 
 | Lecture | Topics | Checked against |
 |---|---|---|
-| [15. Lees–Edwards shear, dissipative particle dynamics and discontinuous shear thickening](notebooks/part6_suspensions_microrheology/15_lees_edwards_dpd_shear_thickening.ipynb) | Lees–Edwards boundaries; dissipative particle dynamics; the Wyart–Cates model; a frictional particle simulation | conservation of momentum; the onset $\phi_{\mathrm{DST}}$ by differentiation |
+| [15. Lees–Edwards shear, dissipative particle dynamics and discontinuous shear thickening](notebooks/part6_suspensions_microrheology/15_lees_edwards_dpd_shear_thickening.ipynb) | Lees–Edwards boundaries; dissipative particle dynamics; the Wyart–Cates model; a frictional particle simulation | conservation of momentum; the onset $\phi _ {\mathrm{DST}}$ by differentiation |
 | [16. Passive microrheology and a frame-invariant, thermodynamically consistent stress model](notebooks/part6_suspensions_microrheology/16_microrheology_stress_models.ipynb) | a probe in a viscoelastic medium; Mason's form of the generalized Stokes–Einstein relation; a tensor-basis stress model with non-negative weights | the exact mean-square displacement; a power-law medium; rotations |
 | [17. Project: screening a contraction and slit-die design across scales](notebooks/part6_suspensions_microrheology/17_project_contraction_slit_screening.ipynb) | a screening calculation for a feed duct and a wavy slit that uses the methods of all six parts (assumed parameters and limits) | the lubrication integral; the critical Bingham number |
 
@@ -220,12 +231,12 @@ The 24 models and methods are listed in [docs/atlas.md](docs/atlas.md), a plan f
 [docs/syllabus.md](docs/syllabus.md), and the symbols are collected in [docs/notation.md](docs/notation.md).
 
 <p align="center">
-<img src="docs/images/models_and_methods.png" width="860" alt="The 24 models and methods as tiles coloured by the part of the course, each with its number, its name, the lecture that introduces it and the function of the package that implements it">
+<a href="docs/images/models_and_methods.png"><img src="docs/images/models_and_methods.png" width="860" alt="The 24 models and methods as tiles coloured by the part of the course, each with its number, its name, the lecture that introduces it and the function of the package that implements it"></a>
 <br>
 <sub>The 24 models and methods, with the lecture that introduces each one and the function of the package that implements it; the colour is the part of the course. (<code>scripts/make_readme_map.py</code>)</sub>
 </p>
 
-## The `engcomprheo` package
+## The `computational_rheology_applied` package
 
 | Module | Purpose |
 |---|---|
@@ -238,7 +249,7 @@ The 24 models and methods are listed in [docs/atlas.md](docs/atlas.md), a plan f
 | `viscoelastic_fvm_2d` | start-up of channel flow with an Oldroyd-B equation, configuration fields or independent ensembles; cavity flow with the log-conformation formulation and DEVSS-G; a channel with wavy walls |
 | `mesoscopic_suspensions_dpd` | Lees–Edwards boundaries, dissipative particle dynamics in shear, the Wyart–Cates model, and a two-dimensional frictional particle simulation |
 | `microrheology_rheoml` | a probe in a viscoelastic medium, Mason's relation for the moduli, a tensor-basis stress model with non-negative weights, and a component-wise network for comparison |
-| `plotting` | the plotting style and the colour palette of the figures (Matplotlib) |
+| `plotting` | the plotting style and the colour palette of the figures (lazy-loaded Matplotlib helpers) |
 
 Run the tests with `pytest -q`. They include unit tests of the nine modules, the 180 checks of
 `scripts/validate.py`, and checks that all 36 notebooks are stored executed, free of errors and with
@@ -247,7 +258,7 @@ every figure captioned.
 ## Repository layout
 
 ```
-engcomprheo/                                 the Python package
+computational_rheology_applied/              the Python package (pure NumPy core)
 notebooks/part1_kinematics_conformation/     Lectures 0-2, executed
 notebooks/part2_brownian_dynamics/           Lectures 3-5
 notebooks/part3_closures_tubes_banding/      Lectures 6-8
@@ -277,11 +288,13 @@ and Kupferman, *J. Non-Newtonian Fluid Mech.* **123**, 281 (2004).
 
 ## Companion books
 
+- [computational-rheology-advanced](https://github.com/ktwyw/computational-rheology-advanced): advanced computational rheology — viscoelastic PDE spectra, LBB inf-sup mixed finite elements, high-order spectral elements, and benchmark singularities.
+- [engrheo](https://github.com/ktwyw/engrheo): engineering rheology — viscometric kinematics, linear viscoelasticity, and generalized Newtonian flows.
 - [engcfd](https://github.com/ktwyw/engcfd): computational fluid dynamics and finite-volume transport for Newtonian fluids.
-- [engsim](https://github.com/ktwyw/engsim): molecular dynamics and Monte Carlo simulation from scratch.
+- [molecular-simulations-1-foundations](https://github.com/ktwyw/molecular-simulations-1-foundations): molecular dynamics and Monte Carlo simulation from scratch.
 - [onsager-variational-methods](https://github.com/ktwyw/onsager-variational-methods): variational methods in soft matter.
 - [engtransport](https://github.com/ktwyw/engtransport): heat and mass transfer through worked problems.
-- [engmaterials](https://github.com/ktwyw/engmaterials): computational materials science.
+- [computational-materials-science](https://github.com/ktwyw/computational-materials-science): computational materials science across electronic, atomistic, phase-field, and continuum scales.
 - [engthink](https://github.com/ktwyw/engthink): computational thinking for engineers.
 - [engml-1-foundations](https://github.com/ktwyw/engml-1-foundations), [engml-2-applied](https://github.com/ktwyw/engml-2-applied) and [engml-3-frontier](https://github.com/ktwyw/engml-3-frontier): machine learning and physics-informed modelling, in three volumes.
 - [error-analysis](https://github.com/ktwyw/error-analysis): evaluating, propagating and reporting uncertainty.
@@ -319,31 +332,32 @@ and Kupferman, *J. Non-Newtonian Fluid Mech.* **123**, 281 (2004).
 - Worked examples calibrated against published experimental datasets.
 
 Corrections and suggestions are welcome through the
-[issue tracker](https://github.com/ktwyw/engcomprheo/issues).
+[issue tracker](https://github.com/ktwyw/computational-rheology-applied/issues).
 
 ## Author
 
-**Yanwei Wang**, Department of Chemical and Materials Engineering, School of Engineering, Nazarbayev
-University, Astana, Kazakhstan · yanwei.wang@nu.edu.kz ·
+**Yanwei Wang**, School of Engineering, Nazarbayev University, Astana, Kazakhstan ·
+`wangyanwei@gmail.com` ·
+[NU Researcher Profile](https://research.nu.edu.kz/en/persons/yanwei-wang/) ·
 [GitHub @ktwyw](https://github.com/ktwyw) ·
 [ORCID 0000-0002-8488-9833](https://orcid.org/0000-0002-8488-9833)
 
 ## Citing
 
-To cite this book or the `engcomprheo` package, use the **Cite this repository** button on this page
-(from [`CITATION.cff`](CITATION.cff)), or:
+To cite this book or the `computational_rheology_applied` package, use the **Cite this repository**
+button on this page (from [`CITATION.cff`](CITATION.cff)), or:
 
 ```bibtex
-@software{Wang2026engcomprheo,
+@software{Wang2026comprheoapplied,
   author  = {Wang, Yanwei},
-  title   = {engcomprheo: computational rheology in {Python}. {Constitutive} models, {Brownian} dynamics, log-conformation solvers, yield-stress flow and suspensions},
-  version = {1.0.0},
+  title   = {Applied Computational Rheology in {Python}: {Constitutive} Models, {Brownian} Dynamics, Log-Conformation Solvers, Yield-Stress Flow, and Suspensions},
+  version = {1.1.0},
   year    = {2026},
-  url     = {https://github.com/ktwyw/engcomprheo}
+  url     = {https://github.com/ktwyw/computational-rheology-applied}
 }
 ```
 
 ## License
 
-- Code (`engcomprheo/`, `tests/`, `scripts/` and the code cells of the notebooks): [MIT](LICENSE).
+- Code (`computational_rheology_applied/`, `tests/`, `scripts/` and the code cells of the notebooks): [MIT](LICENSE).
 - Text, figures and notebook outputs: [CC BY 4.0](DATA_LICENSE.md).

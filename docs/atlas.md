@@ -1,6 +1,6 @@
 # The 24 models and methods
 
-Each entry is a constitutive model or a numerical method of the book, with the lecture that introduces it, the function of the package that implements it, and the property that the lecture checks. The list is stored in `engcomprheo.constants_benchmarks.RHEO_ATLAS_DB`.
+Each entry is a constitutive model or a numerical method of the book, with the lecture that introduces it, the function of the package that implements it, and the property that the lecture checks. The list is stored in `computational_rheology_applied.constants_benchmarks.RHEO_ATLAS_DB`.
 
 ![The 24 models and methods as tiles coloured by the part of the course](images/models_and_methods.png)
 

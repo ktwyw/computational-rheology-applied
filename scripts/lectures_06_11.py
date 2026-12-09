@@ -5,7 +5,7 @@ LECTURES_06_11 = [
         "num": r'''06''',
         "slug": r'''06_closures_fenep_fenecr''',
         "title": r'''6. Closure approximations: FENE-P, FENE-CR and coil–stretch hysteresis''',
-        "hook": r'''The simulations of Part II resolve the distribution of molecular extensions, but they are too expensive to run in every cell of a flow calculation, where one would prefer to transport a single tensor $\mathbf{C}$. For the FENE spring no closed equation for $\mathbf{C}$ exists: the nonlinear force couples the second moment of the extension to all higher moments. A closure approximation replaces the average of the force by the force at the average extension, $\langle Q_i Q_j / (1 - Q^2/Q_0^2)\rangle \approx f(\operatorname{tr}\mathbf{C})\,C_{ij}$. This gives the FENE-P model (the approximation of Peterlin) and its variant FENE-CR (Chilcott and Rallison), which has a constant shear viscosity.
+        "hook": r'''The simulations of Part II resolve the distribution of molecular extensions, but they are too expensive to run in every cell of a flow calculation, where one would prefer to transport a single tensor $\mathbf{C}$. For the FENE spring no closed equation for $\mathbf{C}$ exists: the nonlinear force couples the second moment of the extension to all higher moments. A closure approximation replaces the average of the force by the force at the average extension, $\langle Q_i Q_j / (1 - Q^2/Q_0^2)\rangle \approx f(\operatorname{tr}\mathbf{C})\,C _ {ij}$. This gives the FENE-P model (the approximation of Peterlin) and its variant FENE-CR (Chilcott and Rallison), which has a constant shear viscosity.
 
 This lecture derives both models and compares FENE-P with the Brownian dynamics simulation that it approximates; in start-up of shear the closure overestimates the peak of the stress (Keunings, 1997). It then adds a drag that depends on the conformation, which leads to the coil–stretch hysteresis predicted by de Gennes (1974).''',
         "objectives": [
@@ -16,7 +16,7 @@ This lecture derives both models and compares FENE-P with the Brownian dynamics 
         ],
         "sec1_md": r'''## 1. Closure approximations: FENE-P and FENE-CR
 
-The equation for the second moment of the connector of a FENE dumbbell contains the average $\langle (1 - Q^2/b)^{-1}\mathbf{Q}\mathbf{Q}^\top\rangle$, which is not a function of the second moment. This lecture uses the normalization in which the conformation tensor at equilibrium is $\mathbf{C}_{\mathrm{eq}} = \mathbf{I}$, so that $\operatorname{tr}\mathbf{C}_{\mathrm{eq}} = 3 < b$. The approximation of Peterlin replaces $Q^2$ in the denominator of the spring force by its average, which is proportional to $\operatorname{tr}\mathbf{C}$, with a factor chosen so that $f(\mathbf{I}) = 1$:
+The equation for the second moment of the connector of a FENE dumbbell contains the average $\langle (1 - Q^2/b)^{-1}\mathbf{Q}\mathbf{Q}^\top\rangle$, which is not a function of the second moment. This lecture uses the normalization in which the conformation tensor at equilibrium is $\mathbf{C} _ {\mathrm{eq}} = \mathbf{I}$, so that $\operatorname{tr}\mathbf{C} _ {\mathrm{eq}} = 3 < b$. The approximation of Peterlin replaces $Q^2$ in the denominator of the spring force by its average, which is proportional to $\operatorname{tr}\mathbf{C}$, with a factor chosen so that $f(\mathbf{I}) = 1$:
 
 $$
 f(\mathbf{C}) = \frac{b - 3}{b - \operatorname{tr}\mathbf{C}}, \qquad \operatorname{tr}\mathbf{C} < b
@@ -24,12 +24,12 @@ $$
 
 Two models follow, depending on whether the term $\mathbf{I}$ of the relaxation is also multiplied by $f(\mathbf{C})$:
 
-| Model | Evolution equation | Polymer stress $\boldsymbol{\tau}_p$ | Shear viscosity $\eta_p(\mathrm{Wi})$ |
+| Model | Evolution equation | Polymer stress $\boldsymbol{\tau} _ p$ | Shear viscosity $\eta_p(\mathrm{Wi})$ |
 | :--- | :--- | :--- | :--- |
-| FENE-P (Peterlin, 1966; Bird et al., 1980) | $\stackrel{\nabla}{\mathbf{C}} = -\frac{1}{\lambda}\bigl(f(\mathbf{C})\mathbf{C} - \mathbf{I}\bigr)$ | $G_0\bigl(f(\mathbf{C})\mathbf{C} - \mathbf{I}\bigr)$ | decreases: $\eta_{p,0}/f \propto \mathrm{Wi}^{-2/3}$ at high $\mathrm{Wi}$ |
-| FENE-CR (Chilcott and Rallison, 1988) | $\stackrel{\nabla}{\mathbf{C}} = -\frac{f(\mathbf{C})}{\lambda}(\mathbf{C} - \mathbf{I})$ | $G_0\,f(\mathbf{C})(\mathbf{C} - \mathbf{I})$ | constant: $\eta_p = \eta_{p,0}$ |
+| FENE-P (Peterlin, 1966; Bird et al., 1980) | $\stackrel{\nabla}{\mathbf{C}} = -\frac{1}{\lambda}\bigl(f(\mathbf{C})\mathbf{C} - \mathbf{I}\bigr)$ | $G_0\bigl(f(\mathbf{C})\mathbf{C} - \mathbf{I}\bigr)$ | decreases: $\eta _ {p,0}/f \propto \mathrm{Wi}^{-2/3}$ at high $\mathrm{Wi}$ |
+| FENE-CR (Chilcott and Rallison, 1988) | $\stackrel{\nabla}{\mathbf{C}} = -\frac{f(\mathbf{C})}{\lambda}(\mathbf{C} - \mathbf{I})$ | $G_0\,f(\mathbf{C})(\mathbf{C} - \mathbf{I})$ | constant: $\eta_p = \eta _ {p,0}$ |
 
-In steady simple shear ($L_{xy} = \dot{\gamma}$, $\mathrm{Wi} = \lambda\dot{\gamma}$) the components of $\mathbf{C}$ can be eliminated from the FENE-P equations, which leaves a cubic equation for the steady value of $f$:
+In steady simple shear ($L _ {xy} = \dot{\gamma}$, $\mathrm{Wi} = \lambda\dot{\gamma}$) the components of $\mathbf{C}$ can be eliminated from the FENE-P equations, which leaves a cubic equation for the steady value of $f$:
 
 $$
 f^3 - f^2 - \frac{2\,\mathrm{Wi}^2}{b} = 0, \qquad \eta_p^{\mathrm{FENE\text{-}P}}(\mathrm{Wi}) = \frac{\eta_{p,0}}{f(\mathrm{Wi})}, \qquad N_1^{\mathrm{FENE\text{-}P}}(\mathrm{Wi}) = \frac{2\,G_0\,\mathrm{Wi}^2}{f(\mathrm{Wi})^2}
@@ -88,7 +88,7 @@ axes[1].set_title(r"First normal stress difference")
 axes[1].legend(fontsize=8)
 label_panels(fig)
 plt.show()''',
-        "post1_sec2_md": r'''**What Demonstration 1 shows.** The FENE-CR model multiplies both relaxation terms by $f(\mathbf{C})$, so that $C_{yy} = C_{zz} = 1$ in simple shear and the shear viscosity is constant, $\eta_p(\mathrm{Wi}) = \eta_{p,0}$, as in a Boger fluid. The FENE-P model follows the cubic equation $f^3 - f^2 = 2\,\mathrm{Wi}^2/b$ to within 0.2 %.
+        "post1_sec2_md": r'''**What Demonstration 1 shows.** The FENE-CR model multiplies both relaxation terms by $f(\mathbf{C})$, so that $C _ {yy} = C _ {zz} = 1$ in simple shear and the shear viscosity is constant, $\eta_p(\mathrm{Wi}) = \eta _ {p,0}$, as in a Boger fluid. The FENE-P model follows the cubic equation $f^3 - f^2 = 2\,\mathrm{Wi}^2/b$ to within 0.2 %.
 
 ---
 
@@ -151,13 +151,13 @@ axes[1].set_title(r"Mean-square extension")
 axes[1].legend(fontsize=8)
 label_panels(fig)
 plt.show()''',
-        "post2_sec3_md": r'''**What Demonstration 2 shows.** With the zero-shear viscosity matched, $\eta_{p,0} = b/(b+5)$, the FENE-P model overestimates the peak of the shear stress in start-up by about 10 %, and its steady value is within 2 % of that of the simulation.
+        "post2_sec3_md": r'''**What Demonstration 2 shows.** With the zero-shear viscosity matched, $\eta _ {p,0} = b/(b+5)$, the FENE-P model overestimates the peak of the shear stress in start-up by about 10 %, and its steady value is within 2 % of that of the simulation.
 
 ---
 
 ## 3. Coil–stretch hysteresis with a conformation-dependent drag
 
-In planar extension, $\mathbf{L} = \operatorname{diag}(\dot{\varepsilon}, -\dot{\varepsilon}, 0)$, the FENE-P model with a constant friction coefficient passes smoothly and reversibly from the coiled to the stretched state near $\mathrm{Wi}_{\mathrm{ext}} = \lambda\dot{\varepsilon} = 1/2$. Experiments on single DNA molecules (Schroeder, Babcock, Shaqfeh and Chu, 2003) showed hysteresis instead: over a range of $\mathrm{Wi}_{\mathrm{ext}}$ a molecule can be either coiled or stretched, depending on its history.
+In planar extension, $\mathbf{L} = \operatorname{diag}(\dot{\varepsilon}, -\dot{\varepsilon}, 0)$, the FENE-P model with a constant friction coefficient passes smoothly and reversibly from the coiled to the stretched state near $\mathrm{Wi} _ {\mathrm{ext}} = \lambda\dot{\varepsilon} = 1/2$. Experiments on single DNA molecules (Schroeder, Babcock, Shaqfeh and Chu, 2003) showed hysteresis instead: over a range of $\mathrm{Wi} _ {\mathrm{ext}}$ a molecule can be either coiled or stretched, depending on its history.
 
 De Gennes (1974) had predicted this. In a coil the outer segments shield the inner ones from the flow, and the drag $\zeta_0$ is small. A stretched molecule exposes its whole length, and the drag is larger, $\zeta(x)/\zeta_0 \approx 1 + \kappa x^2$ for the fractional extension $x = Q/Q_0$. The balance between the stretching by the flow and the spring force divided by this drag is
 
@@ -165,7 +165,7 @@ $$
 \frac{dx}{dt} = 2\,\mathrm{Wi}_{\mathrm{ext}}\,x - \frac{x}{(1 - x^2)(1 + \kappa x^2)}
 $$
 
-The steady states are $\mathrm{Wi}_{\mathrm{ext}}(x) = \frac{1}{2(1 - x^2)(1 + \kappa x^2)}$. For $\kappa > 1$ this function is not monotonic, so that two stable states exist over a range of $\mathrm{Wi}_{\mathrm{ext}}$ and a cycle of increasing and decreasing rate encloses a loop.''',
+The steady states are $\mathrm{Wi} _ {\mathrm{ext}}(x) = \frac{1}{2(1 - x^2)(1 + \kappa x^2)}$. For $\kappa > 1$ this function is not monotonic, so that two stable states exist over a range of $\mathrm{Wi} _ {\mathrm{ext}}$ and a cycle of increasing and decreasing rate encloses a loop.''',
         "demo3_code": r'''heading("Demonstration 3: coil-stretch hysteresis with a conformation-dependent drag")
 wi_ext_grid = np.linspace(0.14, 0.72, 32)
 b_d3 = 120.0
@@ -207,13 +207,13 @@ axes[1].set_title(r"Constant drag")
 axes[1].legend(fontsize=8)
 label_panels(fig)
 plt.show()''',
-        "post3_sec4_md": r'''**What Demonstration 3 shows.** With the conformation-dependent drag, a stretched molecule stays on the upper branch down to $\mathrm{Wi}_{\mathrm{ext}} \approx 0.30$, well below the value $\mathrm{Wi}_c = 0.5$ at which a coil stretches, because the drag on the stretched molecule is larger by the factor $1 + \kappa x^2$.
+        "post3_sec4_md": r'''**What Demonstration 3 shows.** With the conformation-dependent drag, a stretched molecule stays on the upper branch down to $\mathrm{Wi} _ {\mathrm{ext}} \approx 0.30$, well below the value $\mathrm{Wi} _ c = 0.5$ at which a coil stretches, because the drag on the stretched molecule is larger by the factor $1 + \kappa x^2$.
 
 ---
 
 ## 4. Uniaxial extension: the effect of the extensibility $b$
 
-In Lecture 1 the stress of the Oldroyd-B model diverged in uniaxial extension ($\mathbf{L} = \operatorname{diag}(\dot{\varepsilon}, -\dot{\varepsilon}/2, -\dot{\varepsilon}/2)$) for every $\mathrm{Wi}_{\mathrm{ext}} = \lambda\dot{\varepsilon} \geq 1/2$. The demonstration computes start-up at $\mathrm{Wi}_{\mathrm{ext}} = 2.0$ for $b = 20$, 50 and 120, and shows that $b$ sets the plateau of the Trouton ratio, $\mathrm{Tr}_{\infty} = \eta_E / \eta_{p,0} \approx 2\,b$:
+In Lecture 1 the stress of the Oldroyd-B model diverged in uniaxial extension ($\mathbf{L} = \operatorname{diag}(\dot{\varepsilon}, -\dot{\varepsilon}/2, -\dot{\varepsilon}/2)$) for every $\mathrm{Wi} _ {\mathrm{ext}} = \lambda\dot{\varepsilon} \geq 1/2$. The demonstration computes start-up at $\mathrm{Wi} _ {\mathrm{ext}} = 2.0$ for $b = 20$, 50 and 120, and shows that $b$ sets the plateau of the Trouton ratio, $\mathrm{Tr} _ {\infty} = \eta_E / \eta _ {p,0} \approx 2\,b$:
 
 $$
 \eta_E^+(\dot{\varepsilon}, t) = \frac{\tau_{xx}(t) - \tau_{yy}(t)}{\dot{\varepsilon}}, \qquad \lim_{\mathrm{Wi}_{\mathrm{ext}} \gg 1} \frac{\eta_E}{\eta_{p,0}} = 2\,b
@@ -262,7 +262,7 @@ label_panels(fig)
 plt.show()''',
         "post4_inside_md": r'''## Inside the algorithm
 
-The function `entangled_tubes.solve_fenep_fenecr` keeps $\mathbf{C}$ positive definite and $\operatorname{tr}\mathbf{C} < b$ at high $\mathrm{Wi}$ because it evolves $\boldsymbol{\Psi} = \log\mathbf{C}$ with the decomposition of Lecture 2 (`tensors_kinematics.log_conformation_decompose`). Both relaxation terms, $\mathbf{R}_{\mathrm{FENE\text{-}P}}(\mathbf{C}) = -(f\mathbf{C} - \mathbf{I})/\lambda$ and $\mathbf{R}_{\mathrm{FENE\text{-}CR}}(\mathbf{C}) = -f(\mathbf{C} - \mathbf{I})/\lambda$, are isotropic functions of $\mathbf{C}$ and commute with it. Their contribution to the equation for $\boldsymbol{\Psi}$ is therefore $\mathbf{C}^{-1}\mathbf{R}(\mathbf{C})$, which in the principal axes $\mathbf{C} = \mathbf{R}\boldsymbol{\Lambda}\mathbf{R}^\top$ is a division of each diagonal entry by the eigenvalue.
+The function `entangled_tubes.solve_fenep_fenecr` keeps $\mathbf{C}$ positive definite and $\operatorname{tr}\mathbf{C} < b$ at high $\mathrm{Wi}$ because it evolves $\boldsymbol{\Psi} = \log\mathbf{C}$ with the decomposition of Lecture 2 (`tensors_kinematics.log_conformation_decompose`). Both relaxation terms, $\mathbf{R} _ {\mathrm{FENE\text{-}P}}(\mathbf{C}) = -(f\mathbf{C} - \mathbf{I})/\lambda$ and $\mathbf{R} _ {\mathrm{FENE\text{-}CR}}(\mathbf{C}) = -f(\mathbf{C} - \mathbf{I})/\lambda$, are isotropic functions of $\mathbf{C}$ and commute with it. Their contribution to the equation for $\boldsymbol{\Psi}$ is therefore $\mathbf{C}^{-1}\mathbf{R}(\mathbf{C})$, which in the principal axes $\mathbf{C} = \mathbf{R}\boldsymbol{\Lambda}\mathbf{R}^\top$ is a division of each diagonal entry by the eigenvalue.
 
 ### Check against the package
 
@@ -317,7 +317,7 @@ assert peak_fp > 1.07 * peak_bd
 assert hys_drag["hysteresis_area"] > 15.0 and hys_const["hysteresis_area"] < 0.5
 assert np.allclose(tau_hand, tau_lib, rtol=1e-13, atol=1e-13)
 print("All checks passed.")''',
-        "ex1_problem": r'''Derive the cubic equation $f^3 - f^2 = 2\,\mathrm{Wi}^2/b$ for $f = (b - 3)/(b - \operatorname{tr}\mathbf{C})$ in steady shear of the FENE-P model, compare `solve_fenep_fenecr` with its root for $b = 60$, and check the power laws at high Weissenberg number, $\eta_p \approx \eta_{p,0}(b/2)^{1/3}\mathrm{Wi}^{-2/3}$ and $N_1 \approx 2\,G_0(b/2)^{1/3}\mathrm{Wi}^{2/3}$.''',
+        "ex1_problem": r'''Derive the cubic equation $f^3 - f^2 = 2\,\mathrm{Wi}^2/b$ for $f = (b - 3)/(b - \operatorname{tr}\mathbf{C})$ in steady shear of the FENE-P model, compare `solve_fenep_fenecr` with its root for $b = 60$, and check the power laws at high Weissenberg number, $\eta_p \approx \eta _ {p,0}(b/2)^{1/3}\mathrm{Wi}^{-2/3}$ and $N_1 \approx 2\,G_0(b/2)^{1/3}\mathrm{Wi}^{2/3}$.''',
         "ex1_code": r'''heading("Exercise 1: the cubic equation of steady shear and the power laws at high Wi")
 b_ex1 = 60.0
 wi_dense = np.geomspace(0.2, 5.0e4, 80)
@@ -374,8 +374,8 @@ axes[1].set_title(r"First normal stress difference")
 axes[1].legend(fontsize=8)
 label_panels(fig)
 plt.show()''',
-        "ex1_explain": r'''**Explanation.** In steady shear the FENE-P model gives $C_{yy} = C_{zz} = 1/f$, $C_{xy} = \mathrm{Wi}/f^2$ and $C_{xx} = (1 + 2\,\mathrm{Wi}^2/f^2)/f$, so that $\operatorname{tr}\mathbf{C} = \frac{3}{f} + \frac{2\,\mathrm{Wi}^2}{f^3}$. The definition of $f$ gives $\operatorname{tr}\mathbf{C} = b - \frac{b-3}{f}$. Equating the two and multiplying by $f^3/b$ leaves $f^3 - f^2 = \frac{2\,\mathrm{Wi}^2}{b}$. At high Weissenberg number $f \approx (2\,\mathrm{Wi}^2/b)^{1/3}$; the fitted slopes are $-0.666$ for the viscosity and $+0.669$ for $N_1$, against $-2/3$ and $+2/3$.''',
-        "ex2_problem": r'''Reproduce two errors of implementation of the FENE-P model and correct them. (1) The function $f(\mathbf{C}) = (1 - \operatorname{tr}\mathbf{C}/b)^{-1}$ is used with the stress $\boldsymbol{\tau}_p = G_0(f\mathbf{C} - \mathbf{I})$ and the initial state $\mathbf{C} = \mathbf{I}$, without flow ($b = 30$, $G_0 = 100\text{ Pa}$): compute the stress at rest, which should be zero, and follow $\operatorname{tr}\mathbf{C}(t)$. (2) The dependence of the drag on the conformation is left out of `fenep_planar_extension_hysteresis`: compare the area of the hysteresis loop with and without it.''',
+        "ex1_explain": r'''**Explanation.** In steady shear the FENE-P model gives $C _ {yy} = C _ {zz} = 1/f$, $C _ {xy} = \mathrm{Wi}/f^2$ and $C _ {xx} = (1 + 2\,\mathrm{Wi}^2/f^2)/f$, so that $\operatorname{tr}\mathbf{C} = \frac{3}{f} + \frac{2\,\mathrm{Wi}^2}{f^3}$. The definition of $f$ gives $\operatorname{tr}\mathbf{C} = b - \frac{b-3}{f}$. Equating the two and multiplying by $f^3/b$ leaves $f^3 - f^2 = \frac{2\,\mathrm{Wi}^2}{b}$. At high Weissenberg number $f \approx (2\,\mathrm{Wi}^2/b)^{1/3}$; the fitted slopes are $-0.666$ for the viscosity and $+0.669$ for $N_1$, against $-2/3$ and $+2/3$.''',
+        "ex2_problem": r'''Reproduce two errors of implementation of the FENE-P model and correct them. (1) The function $f(\mathbf{C}) = (1 - \operatorname{tr}\mathbf{C}/b)^{-1}$ is used with the stress $\boldsymbol{\tau} _ p = G_0(f\mathbf{C} - \mathbf{I})$ and the initial state $\mathbf{C} = \mathbf{I}$, without flow ($b = 30$, $G_0 = 100\text{ Pa}$): compute the stress at rest, which should be zero, and follow $\operatorname{tr}\mathbf{C}(t)$. (2) The dependence of the drag on the conformation is left out of `fenep_planar_extension_hysteresis`: compare the area of the hysteresis loop with and without it.''',
         "ex2_code": r'''heading("Exercise 2: stress at rest with the wrong FENE-P function, and hysteresis without variable drag")
 b_bug, G0_bug, lam_bug = 30.0, 100.0, 1.0
 t_rest = np.linspace(0.0, 4.0, 161)
@@ -428,8 +428,8 @@ axes[1].set_ylabel("Coil–stretch loop area")
 axes[1].set_title(r"Area of the hysteresis loop")
 label_panels(fig)
 plt.show()''',
-        "ex2_explain": r'''**Explanation.** The function $(1 - \operatorname{tr}\mathbf{C}/b)^{-1}$ belongs to the convention in which the equilibrium conformation is $\frac{b}{b+3}\mathbf{I}$. Used with $\mathbf{C}_{\mathrm{eq}} = \mathbf{I}$ it gives an isotropic stress of $\frac{3G_0}{b-3} = 11.1$ Pa at rest, and the trace relaxes from 3 to 2.73, the value $3b/(b+3)$ of the other convention. With $f = (b-3)/(b - \operatorname{tr}\mathbf{C})$ the stress at rest is zero. A constitutive function should be tested for zero stress at equilibrium before it is used in a flow. In the second case the hysteresis loop has an area of 16.7 with the conformation-dependent drag and 0.0004 without it: with a constant drag the stretch is a single-valued function of the extension rate.''',
-        "ex3_problem": r'''Write `solve_scurve_all_branches(b_ext=120.0, kappa_drag=4.5)` in NumPy to compute all steady states of the model with conformation-dependent drag as the curve $\bigl(\mathrm{Wi}_{\mathrm{ext}}(x),\, b\,x^2\bigr)$, with the fractional extension $x$ between 0 and 1. Find the turning points, where $d\mathrm{Wi}_{\mathrm{ext}}/dx = 0$, determine which states are stable, and plot the unstable branch together with the result of `fenep_planar_extension_hysteresis`.''',
+        "ex2_explain": r'''**Explanation.** The function $(1 - \operatorname{tr}\mathbf{C}/b)^{-1}$ belongs to the convention in which the equilibrium conformation is $\frac{b}{b+3}\mathbf{I}$. Used with $\mathbf{C} _ {\mathrm{eq}} = \mathbf{I}$ it gives an isotropic stress of $\frac{3G_0}{b-3} = 11.1$ Pa at rest, and the trace relaxes from 3 to 2.73, the value $3b/(b+3)$ of the other convention. With $f = (b-3)/(b - \operatorname{tr}\mathbf{C})$ the stress at rest is zero. A constitutive function should be tested for zero stress at equilibrium before it is used in a flow. In the second case the hysteresis loop has an area of 16.7 with the conformation-dependent drag and 0.0004 without it: with a constant drag the stretch is a single-valued function of the extension rate.''',
+        "ex3_problem": r'''Write `solve_scurve_all_branches(b_ext=120.0, kappa_drag=4.5)` in NumPy to compute all steady states of the model with conformation-dependent drag as the curve $\bigl(\mathrm{Wi} _ {\mathrm{ext}}(x),\, b\,x^2\bigr)$, with the fractional extension $x$ between 0 and 1. Find the turning points, where $d\mathrm{Wi} _ {\mathrm{ext}}/dx = 0$, determine which states are stable, and plot the unstable branch together with the result of `fenep_planar_extension_hysteresis`.''',
         "ex3_code": r'''heading("Exercise 3: all steady states of the coil-stretch curve")
 
 
@@ -484,7 +484,7 @@ ax.set_ylabel(r"Conformation trace $\operatorname{tr}\mathbf{C}$")
 ax.set_title(r"Steady states in planar extension")
 ax.legend(fontsize=8)
 plt.show()''',
-        "ex3_takeaway": r'''**Explanation.** With the fractional extension as the parameter, the steady states are given by one explicit function, $\mathrm{Wi}_{\mathrm{ext}}(x) = \bigl[2(1 - x^2)(1 + \kappa x^2)\bigr]^{-1}$, and no root finding is needed. The coiled branch ends at $\mathrm{Wi}_{\mathrm{ext}} = 1/2$, and the stretched branch ends at the minimum of this function, $\mathrm{Wi}_{\min} = \frac{2\kappa}{(1 + \kappa)^2} = 0.2975$ for $\kappa = 4.5$. The states between the two turning points, where $\mathrm{Wi}_{\mathrm{ext}}$ decreases with $x$, are unstable. Between 0.2975 and 0.5 a coiled state and a stretched state are both stable, and the one that is reached depends on the history of the flow.''',
+        "ex3_takeaway": r'''**Explanation.** With the fractional extension as the parameter, the steady states are given by one explicit function, $\mathrm{Wi} _ {\mathrm{ext}}(x) = \bigl[2(1 - x^2)(1 + \kappa x^2)\bigr]^{-1}$, and no root finding is needed. The coiled branch ends at $\mathrm{Wi} _ {\mathrm{ext}} = 1/2$, and the stretched branch ends at the minimum of this function, $\mathrm{Wi} _ {\min} = \frac{2\kappa}{(1 + \kappa)^2} = 0.2975$ for $\kappa = 4.5$. The states between the two turning points, where $\mathrm{Wi} _ {\mathrm{ext}}$ decreases with $x$, are unstable. Between 0.2975 and 0.5 a coiled state and a stretched state are both stable, and the one that is reached depends on the history of the flow.''',
     },
     {
         "num": r'''07''',
@@ -494,8 +494,8 @@ plt.show()''',
 
 In tube models each molecule is confined by its neighbours to a tube. The original theory of Doi and Edwards predicts a shear stress that decreases with shear rate between the inverse reptation time and the inverse Rouse time, a decrease that experiments on linear melts do not generally show. The Rolie-Poly model of Likhtman and Graham (2003) adds chain stretch and convective constraint release, which removes the decrease. The Pom-Pom model of McLeish and Larson (1998) describes a molecule with $q$ arms at each end of a backbone, whose stretch cannot exceed $q$. This lecture integrates both models in the log-conformation form. The parameter sets `PS_MELT_RP` and `LDPE_IUPAC_A` are assumed values and are not fitted to measurements.''',
         "objectives": [
-            r'''Distinguish the Weissenberg number of reptation, $\mathrm{Wi}_d = \dot{\gamma}\tau_d$, from that of chain stretch, $\mathrm{Wi}_R = \dot{\gamma}\tau_R$ ($\tau_d / \tau_R \approx 3Z$), with `entangled_tubes.solve_rolie_poly`.''',
-            r'''Show how convective constraint release ($\beta_{\mathrm{CCR}} > 0$) removes the decrease of the steady shear stress between $\tau_d^{-1}$ and $\tau_R^{-1}$.''',
+            r'''Distinguish the Weissenberg number of reptation, $\mathrm{Wi} _ d = \dot{\gamma}\tau_d$, from that of chain stretch, $\mathrm{Wi} _ R = \dot{\gamma}\tau_R$ ($\tau_d / \tau_R \approx 3Z$), with `entangled_tubes.solve_rolie_poly`.''',
+            r'''Show how convective constraint release ($\beta _ {\mathrm{CCR}} > 0$) removes the decrease of the steady shear stress between $\tau_d^{-1}$ and $\tau_R^{-1}$.''',
             r'''Compute strain hardening in uniaxial extension and thinning in shear with the Pom-Pom model (`entangled_tubes.solve_pom_pom_melt`), in which the stretch is limited by $\bar{\lambda} \leq q$.''',
             r'''Find the effect of the number of arms $q$ on the extensional and the shear viscosity.''',
         ],
@@ -507,10 +507,10 @@ $$
 \stackrel{\nabla}{\mathbf{C}} = -\frac{1}{\tau_d}(\mathbf{C} - \mathbf{I}) - \frac{2(1 - \lambda^{-1})}{\tau_R}\left[\mathbf{C} + \beta_{\mathrm{CCR}}\,\lambda^{2\delta}(\mathbf{C} - \mathbf{I})\right], \qquad \lambda = \sqrt{\frac{\operatorname{tr}\mathbf{C}}{3}}, \qquad \boldsymbol{\tau}_p = G_0(\mathbf{C} - \mathbf{I})
 $$
 
-The two times define three regimes of shear rate, in terms of $\mathrm{Wi}_d = \dot{\gamma}\tau_d$ and $\mathrm{Wi}_R = \dot{\gamma}\tau_R$:
-1. $\mathrm{Wi}_d < 1$: the orientation is weak, $\lambda \approx 1$, and the viscosity is $\eta_0 = G_0\tau_d$.
-2. $\mathrm{Wi}_d > 1$ and $\mathrm{Wi}_R < 1$: the tubes orient in the flow while the chains remain almost unstretched.
-3. $\mathrm{Wi}_R > 1$: the flow stretches the chains faster than they retract, $\lambda > 1$, and the shear and normal stresses overshoot strongly in start-up.''',
+The two times define three regimes of shear rate, in terms of $\mathrm{Wi} _ d = \dot{\gamma}\tau_d$ and $\mathrm{Wi} _ R = \dot{\gamma}\tau_R$:
+1. $\mathrm{Wi} _ d < 1$: the orientation is weak, $\lambda \approx 1$, and the viscosity is $\eta_0 = G_0\tau_d$.
+2. $\mathrm{Wi} _ d > 1$ and $\mathrm{Wi} _ R < 1$: the tubes orient in the flow while the chains remain almost unstretched.
+3. $\mathrm{Wi} _ R > 1$: the flow stretches the chains faster than they retract, $\lambda > 1$, and the shear and normal stresses overshoot strongly in start-up.''',
         "demo1_code": r'''heading("Demonstration 1: start-up of shear of the Rolie-Poly model (PS_MELT_RP)")
 ps_db = constants_benchmarks.BENCHMARK_FLUIDS_DB["PS_MELT_RP"]
 G0_ps = ps_db["G0_Pa"]
@@ -560,13 +560,13 @@ plt.show()
 
 assert peak_stretches[0] < 1.02
 assert peak_stretches[2] > 1.35 * peak_stretches[1]''',
-        "post1_sec2_md": r'''**What Demonstration 1 shows.** The three start-up curves follow the linear viscoelastic curve $\eta_{\mathrm{LVE}}^+(t) = G_0\tau_d(1 - e^{-t/\tau_d})$ at short times and fall below it once the strain exceeds $\gamma \approx 2$. A chain stretch $\lambda > 1.1$ appears only when $\mathrm{Wi}_R = \dot{\gamma}\tau_R \gtrsim 1$.
+        "post1_sec2_md": r'''**What Demonstration 1 shows.** The three start-up curves follow the linear viscoelastic curve $\eta _ {\mathrm{LVE}}^+(t) = G_0\tau_d(1 - e^{-t/\tau_d})$ at short times and fall below it once the strain exceeds $\gamma \approx 2$. A chain stretch $\lambda > 1.1$ appears only when $\mathrm{Wi} _ R = \dot{\gamma}\tau_R \gtrsim 1$.
 
 ---
 
 ## 2. Convective constraint release and the steady flow curve
 
-Without convective constraint release ($\beta_{\mathrm{CCR}} = 0$) the tubes orient so strongly at rates between $\tau_d^{-1}$ and $\tau_R^{-1}$ that $C_{xy}$ decreases with shear rate faster than $\dot{\gamma}^{-1}$, and the steady shear stress decreases, $d\tau_{xy}/d\dot{\gamma} < 0$. Marrucci (1996) pointed out that when the neighbouring chains retract, at the rate $2(1 - \lambda^{-1})/\tau_R$, they remove some of the constraints that form the tube, which relaxes its orientation. In the Rolie-Poly equation this contribution is proportional to $\beta_{\mathrm{CCR}}$, and it makes the flow curve monotonic.''',
+Without convective constraint release ($\beta _ {\mathrm{CCR}} = 0$) the tubes orient so strongly at rates between $\tau_d^{-1}$ and $\tau_R^{-1}$ that $C _ {xy}$ decreases with shear rate faster than $\dot{\gamma}^{-1}$, and the steady shear stress decreases, $d\tau _ {xy}/d\dot{\gamma} < 0$. Marrucci (1996) pointed out that when the neighbouring chains retract, at the rate $2(1 - \lambda^{-1})/\tau_R$, they remove some of the constraints that form the tube, which relaxes its orientation. In the Rolie-Poly equation this contribution is proportional to $\beta _ {\mathrm{CCR}}$, and it makes the flow curve monotonic.''',
         "demo2_code": r'''heading("Demonstration 2: steady flow curve with and without convective constraint release")
 rates_rp = np.geomspace(0.03, 7.0, 6)
 curves_rp = {}
@@ -599,7 +599,7 @@ ax.set_title(r"Steady shear stress")
 ax.legend(fontsize=8)
 log_ticks(ax, "y", [60, 100, 200])
 plt.show()''',
-        "post2_sec3_md": r'''**What Demonstration 2 shows.** For $1 < \mathrm{Wi}_d < \tau_d/\tau_R \approx 34.3$ and $\beta_{\mathrm{CCR}} = 0$ the steady shear stress decreases with shear rate, by more than 10 kPa. With the value $\beta_{\mathrm{CCR}} = 0.5$ of `PS_MELT_RP` the flow curve increases at all rates.
+        "post2_sec3_md": r'''**What Demonstration 2 shows.** For $1 < \mathrm{Wi} _ d < \tau_d/\tau_R \approx 34.3$ and $\beta _ {\mathrm{CCR}} = 0$ the steady shear stress decreases with shear rate, by more than 10 kPa. With the value $\beta _ {\mathrm{CCR}} = 0.5$ of `PS_MELT_RP` the flow curve increases at all rates.
 
 ---
 
@@ -654,13 +654,13 @@ axes[1].set_title(r"Backbone stretch")
 axes[1].legend(fontsize=8)
 label_panels(fig)
 plt.show()''',
-        "post3_sec4_md": r'''**What Demonstration 3 shows.** At the same rate $2.0\text{ s}^{-1}$ the Pom-Pom model hardens by a factor of more than 2.5 in extension and thins to less than 0.40 of the zero-shear viscosity in shear. In uniaxial extension the orientation aligns with the direction of stretching, $\mathbf{L}:\mathbf{S} = \dot{\varepsilon}(S_{xx} - S_{yy}) \to \dot{\varepsilon}$, and the stretch reaches its limit $q = 5$, so that $\bar{\lambda}^2 = 25$. In simple shear the rotation of the flow turns $\mathbf{S}$ away from the axis of extension at $45^\circ$; the stretching term $\mathbf{L}:\mathbf{S} = \dot{\gamma} S_{xy}$ stays small, and $S_{xy}$ decreases as $\mathrm{Wi}_b^{-1}$.
+        "post3_sec4_md": r'''**What Demonstration 3 shows.** At the same rate $2.0\text{ s}^{-1}$ the Pom-Pom model hardens by a factor of more than 2.5 in extension and thins to less than 0.40 of the zero-shear viscosity in shear. In uniaxial extension the orientation aligns with the direction of stretching, $\mathbf{L}:\mathbf{S} = \dot{\varepsilon}(S _ {xx} - S _ {yy}) \to \dot{\varepsilon}$, and the stretch reaches its limit $q = 5$, so that $\bar{\lambda}^2 = 25$. In simple shear the rotation of the flow turns $\mathbf{S}$ away from the axis of extension at $45^\circ$; the stretching term $\mathbf{L}:\mathbf{S} = \dot{\gamma} S _ {xy}$ stays small, and $S _ {xy}$ decreases as $\mathrm{Wi} _ b^{-1}$.
 
 ---
 
 ## 4. The effect of the number of arms $q$
 
-The demonstration varies the number of arms, $q = 1$, 3, 5 and 8, and compares the hardening in extension, $\eta_{E,\infty}/(3\eta_0)$, with the shear viscosity $\eta(\dot{\gamma})/\eta_0$ over a range of rates.''',
+The demonstration varies the number of arms, $q = 1$, 3, 5 and 8, and compares the hardening in extension, $\eta _ {E,\infty}/(3\eta_0)$, with the shear viscosity $\eta(\dot{\gamma})/\eta_0$ over a range of rates.''',
         "demo4_code": r'''heading("Demonstration 4: the effect of the number of arms q")
 q_list = [1, 3, 5, 8]
 edot_sweep = np.geomspace(0.20, 4.5, 4)
@@ -706,7 +706,7 @@ plt.show()''',
         "post4_inside_md": r'''## Inside the algorithm
 
 The function `entangled_tubes.solve_pom_pom_melt` keeps the orientation tensor positive definite ($\mathbf{S} = \mathbf{A}/\operatorname{tr}\mathbf{A}$, $\operatorname{tr}\mathbf{S} = 1$) and the stretch within its limits ($1 \leq \bar{\lambda} \leq q$) as follows:
-1. The auxiliary tensor $\mathbf{A}$ obeys an equation of the Oldroyd-B form, which is integrated for $\boldsymbol{\Psi}_A = \log\mathbf{A}$. The trace of $\mathbf{A}$ and the eigenvalues of $\mathbf{S}$ are then positive at any $\mathrm{Wi}_b$.
+1. The auxiliary tensor $\mathbf{A}$ obeys an equation of the Oldroyd-B form, which is integrated for $\boldsymbol{\Psi} _ A = \log\mathbf{A}$. The trace of $\mathbf{A}$ and the eigenvalues of $\mathbf{S}$ are then positive at any $\mathrm{Wi} _ b$.
 2. The stretch is advanced with a midpoint scheme, with $\mathbf{L}:\mathbf{S}$ evaluated at the midpoint, and is limited to the interval $[1, q]$ after the predictor and after the corrector.
 
 ### Check against the package
@@ -768,7 +768,7 @@ assert np.isclose(sol_uni["lambda_stretch"][-1], float(q_pp), rtol=1e-3)
 assert hardening_factor > 2.5 and thinning_ratio < 0.40
 assert np.allclose(chk_pp["tau_p"], ref_pp["tau_p"], rtol=1e-13, atol=1e-9)
 print("All checks passed.")''',
-        "ex1_problem": r'''Check that `solve_pom_pom_melt` at $\mathrm{Wi}_b = 0.01$ follows the linear viscoelastic start-up $\eta^+(t) = G_0\tau_b(1 - e^{-t/\tau_b})$. Then check, in uniaxial extension with an orientation time much longer than the stretch time ($\tau_b = 40\text{ s}$, $\tau_s = 0.5\text{ s}$, $q = 5$), that the steady stretch is $(1 - \mathrm{Wi}_s)^{-1}$ for $\mathrm{Wi}_s < 1 - 1/q = 0.8$ and equals $q = 5$ above this value.''',
+        "ex1_problem": r'''Check that `solve_pom_pom_melt` at $\mathrm{Wi} _ b = 0.01$ follows the linear viscoelastic start-up $\eta^+(t) = G_0\tau_b(1 - e^{-t/\tau_b})$. Then check, in uniaxial extension with an orientation time much longer than the stretch time ($\tau_b = 40\text{ s}$, $\tau_s = 0.5\text{ s}$, $q = 5$), that the steady stretch is $(1 - \mathrm{Wi} _ s)^{-1}$ for $\mathrm{Wi} _ s < 1 - 1/q = 0.8$ and equals $q = 5$ above this value.''',
         "ex1_code": r'''heading("Exercise 1: linear viscoelastic limit and steady stretch of the Pom-Pom model")
 # 1. LVE limit check at Wi_b = 0.01:
 G0_e1, tb_e1, ts_e1, q_e1 = 1.0e4, 3.0, 0.5, 5
@@ -822,8 +822,8 @@ axes[1].set_title(r"Steady stretch in extension")
 axes[1].legend(fontsize=8)
 label_panels(fig)
 plt.show()''',
-        "ex1_explain": r'''**Explanation.** When the backbone is aligned with the direction of extension ($S_{xx} \to 1$), the stretch equation becomes $\dot{\bar{\lambda}} = (\dot{\varepsilon} - \tau_s^{-1})\bar{\lambda} + \tau_s^{-1}$, with the steady state $\bar{\lambda}_\infty = (1 - \mathrm{Wi}_s)^{-1}$. This reaches the maximum stretch $q$ at $\mathrm{Wi}_s = 1 - 1/q$. The computed stretches are 1.2500, 1.8178 and 2.8471, against 1.2500, 1.8182 and 2.8571 from the formula, below this value, and 5.0000 above it. Computed values slightly below the formula are expected when $S_{xx}$ is slightly smaller than 1.''',
-        "ex2_problem": r'''Show two ways in which a tube model fails when one of its terms is left out. (1) Run `solve_pom_pom_melt` with the parameters `LDPE_IUPAC_A` in uniaxial extension at $\dot{\varepsilon} = 2.2\text{ s}^{-1}$ for 6 s with `enforce_arm_cap=False` and with `True`, and compare the stretch and the tensile stress. (2) Run `solve_rolie_poly` with the parameters `PS_MELT_RP` with $\beta_{\mathrm{CCR}} = 0$ and with 0.5, and find whether the steady shear stress decreases with shear rate.''',
+        "ex1_explain": r'''**Explanation.** When the backbone is aligned with the direction of extension ($S _ {xx} \to 1$), the stretch equation becomes $\dot{\bar{\lambda}} = (\dot{\varepsilon} - \tau_s^{-1})\bar{\lambda} + \tau_s^{-1}$, with the steady state $\bar{\lambda} _ \infty = (1 - \mathrm{Wi} _ s)^{-1}$. This reaches the maximum stretch $q$ at $\mathrm{Wi} _ s = 1 - 1/q$. The computed stretches are 1.2500, 1.8178 and 2.8471, against 1.2500, 1.8182 and 2.8571 from the formula, below this value, and 5.0000 above it. Computed values slightly below the formula are expected when $S _ {xx}$ is slightly smaller than 1.''',
+        "ex2_problem": r'''Show two ways in which a tube model fails when one of its terms is left out. (1) Run `solve_pom_pom_melt` with the parameters `LDPE_IUPAC_A` in uniaxial extension at $\dot{\varepsilon} = 2.2\text{ s}^{-1}$ for 6 s with `enforce_arm_cap=False` and with `True`, and compare the stretch and the tensile stress. (2) Run `solve_rolie_poly` with the parameters `PS_MELT_RP` with $\beta _ {\mathrm{CCR}} = 0$ and with 0.5, and find whether the steady shear stress decreases with shear rate.''',
         "ex2_code": r'''heading("Exercise 2: the Pom-Pom model without the stretch limit, and Rolie-Poly without constraint release")
 ldpe_e2 = constants_benchmarks.BENCHMARK_FLUIDS_DB["LDPE_IUPAC_A"]
 t_e2 = np.linspace(0.0, 6.0, 75)
@@ -883,8 +883,8 @@ axes[1].set_title(r"Rolie-Poly steady shear stress")
 axes[1].legend(fontsize=8)
 label_panels(fig)
 plt.show()''',
-        "ex2_explain": r'''**Explanation.** Without the limit $\bar{\lambda} \leq q$ the stretch grows exponentially whenever $\dot{\varepsilon}\tau_s > 1$, as in the Oldroyd-B model. After 6 s it is 83 instead of 5, and the tensile stress, which is proportional to $\bar{\lambda}^2$, is 312 MPa instead of 1.1 MPa, a factor of 277. In the Rolie-Poly model without convective constraint release the steady shear stress decreases with shear rate over a range of rates (the most negative increment between neighbouring rates is $-14.8$ kPa); with $\beta_{\mathrm{CCR}} = 0.5$ it increases everywhere (the smallest increment is $+4.7$ kPa). A flow curve that decreases leads to shear banding, the subject of Lecture 8.''',
-        "ex3_problem": r'''Write `solve_multimode_pom_pom(L_fn, t_grid, modes)` for three modes that stand for the levels of a branched molecule: outer arms ($q_1=2$), an intermediate level ($q_2=5$) and the innermost segments ($q_3=9$). Check that start-up of shear at a very low rate follows $\sum_m G_m\tau_{b,m}(1 - e^{-t/\tau_{b,m}})$, and find how the stretch of each mode depends on the extension rate $\dot{\varepsilon}$ relative to $\tau_{s,m}^{-1}$.''',
+        "ex2_explain": r'''**Explanation.** Without the limit $\bar{\lambda} \leq q$ the stretch grows exponentially whenever $\dot{\varepsilon}\tau_s > 1$, as in the Oldroyd-B model. After 6 s it is 83 instead of 5, and the tensile stress, which is proportional to $\bar{\lambda}^2$, is 312 MPa instead of 1.1 MPa, a factor of 277. In the Rolie-Poly model without convective constraint release the steady shear stress decreases with shear rate over a range of rates (the most negative increment between neighbouring rates is $-14.8$ kPa); with $\beta _ {\mathrm{CCR}} = 0.5$ it increases everywhere (the smallest increment is $+4.7$ kPa). A flow curve that decreases leads to shear banding, the subject of Lecture 8.''',
+        "ex3_problem": r'''Write `solve_multimode_pom_pom(L_fn, t_grid, modes)` for three modes that stand for the levels of a branched molecule: outer arms ($q_1=2$), an intermediate level ($q_2=5$) and the innermost segments ($q_3=9$). Check that start-up of shear at a very low rate follows $\sum_m G_m\tau _ {b,m}(1 - e^{-t/\tau _ {b,m}})$, and find how the stretch of each mode depends on the extension rate $\dot{\varepsilon}$ relative to $\tau _ {s,m}^{-1}$.''',
         "ex3_code": r'''heading("Exercise 3: a Pom-Pom model with three modes")
 
 
@@ -1005,19 +1005,19 @@ ax.set_ylabel(r"Dimensionless total shear stress $\Sigma / G_0$")
 ax.set_title(r"Flow curves of the Johnson–Segalman model ($\xi = 0.2$)")
 ax.legend(fontsize=8)
 plt.show()''',
-        "post1_sec2_md": r'''**What Demonstration 1 shows.** Homogeneous flow at a shear rate between $\dot{\gamma}_{\mathrm{lo}}$ and $\dot{\gamma}_{\mathrm{hi}}$, where $d\Sigma/d\dot{\gamma} < 0$, is linearly unstable (Yerushalmi, Katz and Shinnar, 1970).
+        "post1_sec2_md": r'''**What Demonstration 1 shows.** Homogeneous flow at a shear rate between $\dot{\gamma} _ {\mathrm{lo}}$ and $\dot{\gamma} _ {\mathrm{hi}}$, where $d\Sigma/d\dot{\gamma} < 0$, is linearly unstable (Yerushalmi, Katz and Shinnar, 1970).
 
 ---
 
 ## 2. Shear bands in the diffusive Johnson–Segalman model
 
-In plane Couette flow without inertia across the gap $0 \le y \le H$, the momentum balance $\partial_y \Sigma = 0$ requires a total shear stress that is uniform in space, $\Sigma(t) = \beta_s\dot{\gamma}(y, t) + \tau_{xy}(y, t)$, and the moving wall fixes the average shear rate, $\int_0^1 \dot{\gamma}(y, t)\,dy = \mathrm{Wi}$. Olmsted, Radulescu and Lu (2000) added a stress-diffusion term with a small length $\ell_d$:
+In plane Couette flow without inertia across the gap $0 \le y \le H$, the momentum balance $\partial_y \Sigma = 0$ requires a total shear stress that is uniform in space, $\Sigma(t) = \beta_s\dot{\gamma}(y, t) + \tau _ {xy}(y, t)$, and the moving wall fixes the average shear rate, $\int_0^1 \dot{\gamma}(y, t)\,dy = \mathrm{Wi}$. Olmsted, Radulescu and Lu (2000) added a stress-diffusion term with a small length $\ell_d$:
 
 $$
 \stackrel{\square}{\boldsymbol{\tau}}_p + \frac{1}{\lambda}\boldsymbol{\tau}_p = \frac{2\,G_0}{\lambda}\mathbf{D} + \frac{\ell_d^2}{\lambda}\frac{\partial^2 \boldsymbol{\tau}_p}{\partial y^2}, \qquad \left.\frac{\partial\boldsymbol{\tau}_p}{\partial y}\right|_{y=0, H} = \mathbf{0}
 $$
 
-The term gives the interface between the bands a width of order $\ell_d$ and selects one stress $\Sigma_{\mathrm{plat}}$ at which the bands coexist.''',
+The term gives the interface between the bands a width of order $\ell_d$ and selects one stress $\Sigma _ {\mathrm{plat}}$ at which the bands coexist.''',
         "demo2_code": r'''heading("Demonstration 2: shear bands in Couette flow at Wi = 3.0")
 djs_sol = shear_banding_instabilities.solve_1d_diffusive_johnson_segalman(
     wi_applied=3.0, beta_s=0.05, xi_slip=0.2, l_diff=0.025, ny=36, t_end=40.0, dt=0.04
@@ -1074,13 +1074,13 @@ axes[3].set_title(r"The two bands on the flow curve")
 axes[3].legend(fontsize=7.5, loc="lower right")
 label_panels(fig)
 plt.show()''',
-        "post2_sec3_md": r'''**What Demonstration 2 shows.** Across the interface the polymer shear stress $\tau_{xy}(y)$ falls and the solvent stress $\beta_s\dot{\gamma}(y)$ rises by the same amount, so that the total stress $\Sigma(y)$ is uniform to $10^{-14}$.
+        "post2_sec3_md": r'''**What Demonstration 2 shows.** Across the interface the polymer shear stress $\tau _ {xy}(y)$ falls and the solvent stress $\beta_s\dot{\gamma}(y)$ rises by the same amount, so that the total stress $\Sigma(y)$ is uniform to $10^{-14}$.
 
 ---
 
 ## 3. The selected stress and the lever rule
 
-The two bands coexist in the way a liquid and its vapour do. When the applied average rate $\mathrm{Wi}$ is varied between the rates $\mathrm{Wi}_{\mathrm{low}}$ and $\mathrm{Wi}_{\mathrm{high}}$ of the two bands, the rates of the bands and the stress $\Sigma_{\mathrm{plat}}$ stay the same, and only the fraction $f_{\mathrm{high}}$ of the gap occupied by the high-rate band changes, linearly (the lever rule):
+The two bands coexist in the way a liquid and its vapour do. When the applied average rate $\mathrm{Wi}$ is varied between the rates $\mathrm{Wi} _ {\mathrm{low}}$ and $\mathrm{Wi} _ {\mathrm{high}}$ of the two bands, the rates of the bands and the stress $\Sigma _ {\mathrm{plat}}$ stay the same, and only the fraction $f _ {\mathrm{high}}$ of the gap occupied by the high-rate band changes, linearly (the lever rule):
 
 $$
 \mathrm{Wi} = (1 - f_{\mathrm{high}})\,\mathrm{Wi}_{\mathrm{low}} + f_{\mathrm{high}}\,\mathrm{Wi}_{\mathrm{high}} \quad \Longrightarrow \quad f_{\mathrm{high}}(\mathrm{Wi}) = \frac{\mathrm{Wi} - \mathrm{Wi}_{\mathrm{low}}}{\mathrm{Wi}_{\mathrm{high}} - \mathrm{Wi}_{\mathrm{low}}}
@@ -1126,13 +1126,13 @@ axes[1].set_title(r"Fraction of the gap at the high rate")
 axes[1].legend(fontsize=8)
 label_panels(fig)
 plt.show()''',
-        "post3_sec4_md": r'''**What Demonstration 3 shows.** As in the coexistence of two phases, increasing the applied shear rate from $\mathrm{Wi} = 2.1$ to $4.2$ leaves $\Sigma_{\mathrm{plat}} \approx 0.80$ unchanged to within 1 % on this grid of 32 cells, while the high-shear band widens in proportion to the applied rate.
+        "post3_sec4_md": r'''**What Demonstration 3 shows.** As in the coexistence of two phases, increasing the applied shear rate from $\mathrm{Wi} = 2.1$ to $4.2$ leaves $\Sigma _ {\mathrm{plat}} \approx 0.80$ unchanged to within 1 % on this grid of 32 cells, while the high-shear band widens in proportion to the applied rate.
 
 ---
 
 ## 4. A two-species model of wormlike micelles
 
-In a solution of wormlike micelles, shear banding is caused by the reversible breaking and recombination of the micelles, $A \rightleftharpoons 2B$, as well as by slip (Vasquez, McKinley and Cook, 2007). The flow increases the breaking rate of the long, entangled micelles (number density $n_A$), $c_A(y) = c_{A,\mathrm{eq}} + \xi_{\mathrm{sciss}}\dot{\gamma} A_{xy}/n_A$, and produces short ones ($n_B$), which contribute little to the viscosity. The total amount of surfactant in the gap is conserved:
+In a solution of wormlike micelles, shear banding is caused by the reversible breaking and recombination of the micelles, $A \rightleftharpoons 2B$, as well as by slip (Vasquez, McKinley and Cook, 2007). The flow increases the breaking rate of the long, entangled micelles (number density $n_A$), $c_A(y) = c _ {A,\mathrm{eq}} + \xi _ {\mathrm{sciss}}\dot{\gamma} A _ {xy}/n_A$, and produces short ones ($n_B$), which contribute little to the viscosity. The total amount of surfactant in the gap is conserved:
 
 $$
 \frac{\partial n_A}{\partial t} = \frac{1}{2}c_{B,\mathrm{eq}} n_B^2 - c_A(y) n_A + D_m\frac{\partial^2 n_A}{\partial y^2}, \qquad \frac{\partial n_B}{\partial t} = -c_{B,\mathrm{eq}} n_B^2 + 2\,c_A(y) n_A + D_m\frac{\partial^2 n_B}{\partial y^2} \implies \frac{d}{dt}\int_0^1 \left(n_A + \frac{1}{2}n_B\right)dy \equiv 0
@@ -1180,7 +1180,7 @@ The functions `solve_1d_diffusive_johnson_segalman` and `solve_1d_vcm_wormlike_m
 
 ### Check against the package
 
-The cell below prints the source of `_solve_neumann_diffusion_1d`, constructs the dense matrix $\mathbf{M} = \mathbf{I} - \alpha\mathbf{D}_{2,\mathrm{Neu}}$ in NumPy, and checks the tridiagonal solution and the conservation to $10^{-14}$.''',
+The cell below prints the source of `_solve_neumann_diffusion_1d`, constructs the dense matrix $\mathbf{M} = \mathbf{I} - \alpha\mathbf{D} _ {2,\mathrm{Neu}}$ in NumPy, and checks the tridiagonal solution and the conservation to $10^{-14}$.''',
         "inside_code": r'''heading("Inside the algorithm: the implicit diffusion step with zero-flux boundaries")
 print(show_source(shear_banding_instabilities._solve_neumann_diffusion_1d))
 
@@ -1210,7 +1210,7 @@ assert plat_rel_std < 0.015 and corr_lever > 0.985
 assert monomer_drift < 1e-9 and gdot_ratio_vcm > 2.5
 assert solve_err < 1e-14 and mass_err < 1e-13
 print("All checks passed.")''',
-        "ex1_problem": r'''Show that the flow curve of the Johnson–Segalman model is non-monotonic below $\beta_{\mathrm{crit}} = 1/8$ for every slip parameter $\xi$ between 0 and 2, and that at $\beta_s = 1/8$ the inflection is at the shear rate $\dot{\gamma}_*(\xi) = \sqrt{3}/\bigl[\lambda\sqrt{\xi(2-\xi)}\bigr]$. Check both results with `steady_johnson_segalman_curve` for $\xi \in \{0.1, 0.3, 0.6, 1.0\}$.''',
+        "ex1_problem": r'''Show that the flow curve of the Johnson–Segalman model is non-monotonic below $\beta _ {\mathrm{crit}} = 1/8$ for every slip parameter $\xi$ between 0 and 2, and that at $\beta_s = 1/8$ the inflection is at the shear rate $\dot{\gamma} _ {\ast}(\xi) = \sqrt{3}/\bigl[\lambda\sqrt{\xi(2-\xi)}\bigr]$. Check both results with `steady_johnson_segalman_curve` for $\xi \in \lbrace 0.1, 0.3, 0.6, 1.0 \rbrace$.''',
         "ex1_code": r'''heading("Exercise 1: the limit beta_s = 1/8 and the inflection rate")
 xi_vals = [0.1, 0.3, 0.6, 1.0]
 g_grid = np.linspace(0.0, 10.0, 4001)
@@ -1295,8 +1295,8 @@ axes[1].set_title(r"With stress diffusion ($\ell_d = 0.025$)")
 axes[1].legend(fontsize=8)
 label_panels(fig)
 plt.show()''',
-        "ex2_explain": r'''**Explanation.** Without the term $\ell_d^2 \partial_y^2\boldsymbol{\tau}_p$ the layers of fluid are coupled through the total stress $\Sigma(t)$ alone, and any stress within the range of coexistence gives a steady state. The stress then depends on the initial perturbation (0.808 for an amplitude of 0.01 and 0.776 for 0.18, a spread of 0.033) and also on the grid. With $\ell_d = 0.025$ all runs give 0.80872453, with a spread of $1.5\times10^{-13}$. A calculation of shear banding without stress diffusion does not predict the stress.''',
-        "ex3_problem": r'''Write `measure_djs_interface_width(l_diff, ny=96)` in NumPy: a solver of the diffusive Johnson–Segalman model in one dimension that returns the width of the interface between the bands, $\delta_{\mathrm{int}} = (\dot{\gamma}_{\max} - \dot{\gamma}_{\min}) / \max\lvert\partial_y\dot{\gamma}\rvert$. Evaluate it for $\ell_d \in \{0.025, 0.040, 0.065\}$, and check that the width is proportional to $\ell_d$ and that the total stress does not depend on it.''',
+        "ex2_explain": r'''**Explanation.** Without the term $\ell_d^2 \partial_y^2\boldsymbol{\tau} _ p$ the layers of fluid are coupled through the total stress $\Sigma(t)$ alone, and any stress within the range of coexistence gives a steady state. The stress then depends on the initial perturbation (0.808 for an amplitude of 0.01 and 0.776 for 0.18, a spread of 0.033) and also on the grid. With $\ell_d = 0.025$ all runs give 0.80872453, with a spread of $1.5\times10^{-13}$. A calculation of shear banding without stress diffusion does not predict the stress.''',
+        "ex3_problem": r'''Write `measure_djs_interface_width(l_diff, ny=96)` in NumPy: a solver of the diffusive Johnson–Segalman model in one dimension that returns the width of the interface between the bands, $\delta _ {\mathrm{int}} = (\dot{\gamma} _ {\max} - \dot{\gamma} _ {\min}) / \max\lvert\partial_y\dot{\gamma}\rvert$. Evaluate it for $\ell_d \in \lbrace 0.025, 0.040, 0.065 \rbrace$, and check that the width is proportional to $\ell_d$ and that the total stress does not depend on it.''',
         "ex3_code": r'''heading("Exercise 3: width of the interface between shear bands")
 
 
@@ -1393,7 +1393,7 @@ $$
 
 Under a pressure gradient $G = -dp/dz > 0$ the momentum balance gives a shear stress that is linear in the transverse coordinate: $\lvert\tau(y)\rvert = G\lvert y\rvert$ in a plane channel $-H \le y \le H$, and $\tau(r) = \frac{1}{2}G r$ in a pipe of radius $R$. Let $\xi = \tau_y / \tau_w$ be the ratio of the yield stress to the wall stress. For $\xi \geq 1$ there is no flow. For $0 \leq \xi < 1$ the material near the centre, $\lvert y\rvert \leq y_p = \xi H$ or $r \leq r_p = \xi R$, moves as a rigid plug:
 
-| Geometry | Wall stress $\tau_w$ | Half-width or radius of the plug | Flow rate $Q(\xi) / Q_{\mathrm{Newtonian}}$ |
+| Geometry | Wall stress $\tau_w$ | Half-width or radius of the plug | Flow rate $Q(\xi) / Q _ {\mathrm{Newtonian}}$ |
 | :--- | :--- | :--- | :--- |
 | Plane channel $[-H, H]$ | $G H$ | $y_p = \min(H, \tau_y/G)$ | $1 - \frac{3}{2}\xi + \frac{1}{2}\xi^3$ |
 | Pipe $[0, R]$ | $\frac{1}{2} G R$ | $r_p = \min(R, 2\tau_y/G)$ | $1 - \frac{4}{3}\xi + \frac{1}{3}\xi^4$ (Buckingham–Reiner) |''',
@@ -1456,7 +1456,7 @@ $$
 \tau_{\mathrm{Pap}}(\dot{\gamma}) = \eta_p\dot{\gamma} + \tau_y\bigl(1 - e^{-m\dot{\gamma}}\bigr) \quad (\dot{\gamma} \geq 0), \qquad \lim_{\dot{\gamma} \to 0^+} \frac{\tau_{\mathrm{Pap}}(\dot{\gamma})}{\dot{\gamma}} = \eta_p + m\tau_y < \infty
 $$
 
-The regularized stress $\tau_{\mathrm{Pap}}(\dot{\gamma})$ increases monotonically from zero, with the finite initial slope $\eta_p + m\tau_y$. The shear rate in a channel is then zero at the centreline alone, and the rigid plug is replaced by a region in which the velocity profile is curved.''',
+The regularized stress $\tau _ {\mathrm{Pap}}(\dot{\gamma})$ increases monotonically from zero, with the finite initial slope $\eta_p + m\tau_y$. The shear rate in a channel is then zero at the centreline alone, and the rigid plug is replaced by a region in which the velocity profile is curved.''',
         "demo2_code": r'''heading("Demonstration 2: regularized profiles against the exact plug for several values of m")
 y_d2 = np.linspace(-1.0, 1.0, 161)
 exact_d2 = viscoplastic_admm.buckingham_reiner_exact_1d(y_d2, dpdz_neg=2.0, H_or_R=1.0, tau_y=0.8, eta_p=1.0, geometry="planar")
@@ -1501,7 +1501,7 @@ plt.show()''',
 
 ## 3. Creep of the regularized model below the yield stress
 
-The most serious error of the regularization appears when the wall stress is below the yield stress. Consider a channel loaded to $\tau_w = 0.8\,\tau_y$: the Bingham material does not move, $u(y) = 0$. In the regularized model the material creeps at a rate of order $m^{-1}$: near the centreline ($m\dot{\gamma} \ll 1$) the linear tangent $1 - e^{-m\dot{\gamma}} \approx m\dot{\gamma}$ gives a Newtonian viscosity $\eta_p + m\tau_y$, while at the wall ($G H = 0.8\tau_y$) the full balance $\eta_p\dot{\gamma}_w + \tau_y(1 - e^{-m\dot{\gamma}_w}) = 0.8\tau_y$ yields the large-$m$ root $\dot{\gamma}_w \approx -\ln(1 - 0.8)/m = \ln(5)/m$, nearly twice the zero-rate linear tangent:
+The most serious error of the regularization appears when the wall stress is below the yield stress. Consider a channel loaded to $\tau_w = 0.8\,\tau_y$: the Bingham material does not move, $u(y) = 0$. In the regularized model the material creeps at a rate of order $m^{-1}$: near the centreline ($m\dot{\gamma} \ll 1$) the linear tangent $1 - e^{-m\dot{\gamma}} \approx m\dot{\gamma}$ gives a Newtonian viscosity $\eta_p + m\tau_y$, while at the wall ($G H = 0.8\tau_y$) the full balance $\eta_p\dot{\gamma} _ w + \tau_y(1 - e^{-m\dot{\gamma} _ w}) = 0.8\tau_y$ yields the large-$m$ root $\dot{\gamma} _ w \approx -\ln(1 - 0.8)/m = \ln(5)/m$, nearly twice the zero-rate linear tangent:
 
 $$
 \dot{\gamma}_{\mathrm{Pap}}(H) \approx \frac{\ln 5}{m} = \mathcal{O}(m^{-1}), \qquad \dot{\gamma}_{\mathrm{tan}}(y) = \frac{G\lvert y\rvert}{\eta_p + m\tau_y} \quad (\text{for } G H = 0.8\tau_y < \tau_y)
@@ -1549,13 +1549,13 @@ ax.set_ylabel("Motion below the yield stress")
 ax.set_title(r"Motion below the yield stress ($\tau_w = 0.8\,\tau_y$)")
 ax.legend(fontsize=8)
 plt.show()''',
-        "post3_sec4_md": r'''**What Demonstration 3 shows.** The creep is of order $1/m$, so it could be made negligible with a very large $m$. Section 4 shows the cost: in a flow solver, the ratio of the largest to the smallest viscosity is $\eta_{\max}/\eta_{\min} = 1 + m\tau_y/\eta_p$.
+        "post3_sec4_md": r'''**What Demonstration 3 shows.** The creep is of order $1/m$, so it could be made negligible with a very large $m$. Section 4 shows the cost: in a flow solver, the ratio of the largest to the smallest viscosity is $\eta _ {\max}/\eta _ {\min} = 1 + m\tau_y/\eta_p$.
 
 ---
 
 ## 4. Error of the flow rate against stiffness
 
-Where the material should be unyielded ($\dot{\gamma} \approx 0$), the slope of the regularized stress, which enters the Jacobian of a Newton iteration, is $d\tau_{\mathrm{Pap}}/d\dot{\gamma}\big|_0 = \eta_p + m\tau_y$. In the yielded layers near the walls the slope is about $\eta_p$. The ratio of the two grows linearly with $m$:
+Where the material should be unyielded ($\dot{\gamma} \approx 0$), the slope of the regularized stress, which enters the Jacobian of a Newton iteration, is $d\tau _ {\mathrm{Pap}}/d\dot{\gamma}\big| _ 0 = \eta_p + m\tau_y$. In the yielded layers near the walls the slope is about $\eta_p$. The ratio of the two grows linearly with $m$:
 
 $$
 \kappa_{\mathrm{constit}}(m) = \frac{(d\tau_{\mathrm{Pap}}/d\dot{\gamma})_{\dot{\gamma}=0}}{(d\tau_{\mathrm{Pap}}/d\dot{\gamma})_{\dot{\gamma}\to\infty}} = 1 + \frac{m\,\tau_y}{\eta_p}
@@ -1630,7 +1630,7 @@ assert vel_errors[0] > vel_errors[1] > vel_errors[2] > vel_errors[3]
 assert abs(slope_m - (-1.0)) < 0.015
 assert eq_residual < 1e-14 and diff_lib < 1e-13
 print("All checks passed.")''',
-        "ex1_problem": r'''Check the Buckingham–Reiner flow rate in a pipe, $Q_{\mathrm{pipe}} = \frac{\pi G R^4}{8\eta_p}(1 - \frac{4}{3}\xi + \frac{1}{3}\xi^4)$ with $\xi$ the ratio of the yield stress to the wall stress, by numerical integration of $2\pi\int_0^R r\,u(r)\,dr$ for $\xi \in \{0.0, 0.25, 0.5, 0.8, 1.05\}$. Compare the fraction of the cross-section occupied by the plug in a pipe and in a plane channel at the same $\xi$.''',
+        "ex1_problem": r'''Check the Buckingham–Reiner flow rate in a pipe, $Q _ {\mathrm{pipe}} = \frac{\pi G R^4}{8\eta_p}(1 - \frac{4}{3}\xi + \frac{1}{3}\xi^4)$ with $\xi$ the ratio of the yield stress to the wall stress, by numerical integration of $2\pi\int_0^R r\,u(r)\,dr$ for $\xi \in \lbrace 0.0, 0.25, 0.5, 0.8, 1.05 \rbrace$. Compare the fraction of the cross-section occupied by the plug in a pipe and in a plane channel at the same $\xi$.''',
         "ex1_code": r'''heading("Exercise 1: the Buckingham-Reiner flow rate by quadrature")
 r_dense = np.linspace(0.0, 1.0, 4001)
 G_p, R_p, eta_p_e1 = 4.0, 1.0, 1.0  # tau_w = 0.5 * G * R = 2.0
@@ -1666,8 +1666,8 @@ axes[1].set_title(r"Unyielded fraction of the cross-section")
 axes[1].legend(fontsize=8)
 label_panels(fig)
 plt.show()''',
-        "ex1_explain": r'''**Explanation.** Integration by parts gives $2\pi\int_0^R r\,u(r)\,dr = \pi\int_{\xi R}^R r^2\bigl(-\frac{du}{dr}\bigr)dr = \frac{\pi}{\eta_p}\int_{\xi R}^R r^2\bigl(\frac{1}{2}G r - \tau_y\bigr)dr$. Evaluating $\frac{1}{8}G r^4 - \frac{1}{3}\tau_y r^3$ at the two limits with $\tau_y = \frac{1}{2}G\xi R$ gives $\frac{G R^4}{8}(1 - \frac{4}{3}\xi + \frac{1}{3}\xi^4)$. The quadrature reproduces the formula to the five digits printed, and the flow rate is zero for $\xi \ge 1$. The plug occupies the fraction $\xi^2$ of the cross-section of a pipe (0.25 at $\xi = 0.5$) and the fraction $\xi$ of a plane channel.''',
-        "ex2_problem": r'''A layer of gel between vertical walls ($H = 0.01\text{ m}$, $\tau_y = 45\text{ Pa}$, $\eta_p = 12\text{ Pa}\cdot\text{s}$) is loaded by its own weight, $\rho g = 3600\text{ N/m}^3$, so that the wall stress is $\tau_w = 36\text{ Pa} = 0.8\,\tau_y$. A Bingham fluid does not move under this load. Compute the displacement of the centreline after $2\text{ h} = 7200\text{ s}$ that the Papanastasiou regularization predicts for $m \in \{10, 50, 250\}\text{ s}$.''',
+        "ex1_explain": r'''**Explanation.** Integration by parts gives $2\pi\int_0^R r\,u(r)\,dr = \pi\int _ {\xi R}^R r^2\bigl(-\frac{du}{dr}\bigr)dr = \frac{\pi}{\eta_p}\int _ {\xi R}^R r^2\bigl(\frac{1}{2}G r - \tau_y\bigr)dr$. Evaluating $\frac{1}{8}G r^4 - \frac{1}{3}\tau_y r^3$ at the two limits with $\tau_y = \frac{1}{2}G\xi R$ gives $\frac{G R^4}{8}(1 - \frac{4}{3}\xi + \frac{1}{3}\xi^4)$. The quadrature reproduces the formula to the five digits printed, and the flow rate is zero for $\xi \ge 1$. The plug occupies the fraction $\xi^2$ of the cross-section of a pipe (0.25 at $\xi = 0.5$) and the fraction $\xi$ of a plane channel.''',
+        "ex2_problem": r'''A layer of gel between vertical walls ($H = 0.01\text{ m}$, $\tau_y = 45\text{ Pa}$, $\eta_p = 12\text{ Pa}\cdot\text{s}$) is loaded by its own weight, $\rho g = 3600\text{ N/m}^3$, so that the wall stress is $\tau_w = 36\text{ Pa} = 0.8\,\tau_y$. A Bingham fluid does not move under this load. Compute the displacement of the centreline after $2\text{ h} = 7200\text{ s}$ that the Papanastasiou regularization predicts for $m \in \lbrace 10, 50, 250 \rbrace\text{ s}$.''',
         "ex2_code": r'''heading("Exercise 2: creep of the regularized model below the yield stress")
 H_col = 0.01       # [m]
 tau_y_col = 45.0   # [Pa] (CARBOPOL_EVP)
@@ -1774,14 +1774,14 @@ plt.show()''',
         "num": r'''10''',
         "slug": r'''10_augmented_lagrangian_bingham_duct''',
         "title": r'''10. The augmented Lagrangian method for Bingham flow in a square duct''',
-        "hook": r'''In a plane channel the momentum balance gives the position of the yield surface directly, $y_p = \tau_y / G$. In a duct of square cross-section it does not: the yielded and unyielded regions are part of the solution. A plug moves in the centre, and the fluid in the four corners is at rest. A plane channel flows at any Bingham number $\mathrm{Bn} = \tau_y/(G H)$ below 1, while a square duct stops at $\mathrm{Bn}_{\mathrm{crit}} = \frac{2}{2 + \sqrt{\pi}} \approx 0.5302$, a result of Mosolov and Miasnikov (1965).
+        "hook": r'''In a plane channel the momentum balance gives the position of the yield surface directly, $y_p = \tau_y / G$. In a duct of square cross-section it does not: the yielded and unyielded regions are part of the solution. A plug moves in the centre, and the fluid in the four corners is at rest. A plane channel flows at any Bingham number $\mathrm{Bn} = \tau_y/(G H)$ below 1, while a square duct stops at $\mathrm{Bn} _ {\mathrm{crit}} = \frac{2}{2 + \sqrt{\pi}} \approx 0.5302$, a result of Mosolov and Miasnikov (1965).
 
 The flow minimizes a functional that is not differentiable where the rate of strain is zero. The augmented Lagrangian method (reviewed by Dean, Glowinski and Guidoboni, 2007; the same algorithm is known in optimization as the alternating direction method of multipliers, ADMM) splits the minimization into a linear Poisson problem and a local step with a solution in closed form, and needs no regularization. This lecture derives the method and applies it to the square duct.''',
         "objectives": [
             r'''Write Bingham flow in a duct as a minimization problem and derive the three steps of the augmented Lagrangian method: a Poisson problem solved with the discrete sine transform, a shrinkage step, and an update of the multiplier (`viscoplastic_admm.solve_2d_duct_bingham_admm`).''',
             r'''Check the Newtonian limit ($\mathrm{Bn} = 0$) against the series solution for a square duct, $Q \approx 0.562308$.''',
             r'''Compute the central plug and the stagnant corners at $\mathrm{Bn} = 0.32$.''',
-            r'''Check that the flow stops at $\mathrm{Bn}_{\mathrm{crit}} = 2/(2 + \sqrt{\pi})$ (`MOSOLOV_SQUARE_DUCT_BN_CRIT`).''',
+            r'''Check that the flow stops at $\mathrm{Bn} _ {\mathrm{crit}} = 2/(2 + \sqrt{\pi})$ (`MOSOLOV_SQUARE_DUCT_BN_CRIT`).''',
         ],
         "sec1_md": r'''## 1. The augmented Lagrangian method and its three steps
 
@@ -1799,7 +1799,7 @@ $$
 \mathbf{s} = \boldsymbol{\lambda}^k + r\,\nabla_h u^{k+1}, \qquad \mathbf{d}^{k+1} = \frac{1}{r}\max\!\left(0,\; 1 - \frac{\tau_y}{\lVert\mathbf{s}\rVert_2}\right)\mathbf{s}
 $$
 
-3. Multiplier. $\boldsymbol{\lambda}^{k+1} = \boldsymbol{\lambda}^k + r(\nabla_h u_{\mathrm{rel}}^{k+1} - \mathbf{d}^{k+1})$.
+3. Multiplier. $\boldsymbol{\lambda}^{k+1} = \boldsymbol{\lambda}^k + r(\nabla_h u _ {\mathrm{rel}}^{k+1} - \mathbf{d}^{k+1})$.
 
 Wherever $\lVert\mathbf{s}\rVert_2 \leq \tau_y$, the second step sets $\mathbf{d}^{k+1}$ to exactly zero: this is how the method represents unyielded material.
 
@@ -1900,7 +1900,7 @@ plt.show()''',
 
 ## 3. The critical Bingham number of Mosolov and Miasnikov
 
-As the Bingham number increases, the central plug and the four stagnant regions grow. When they meet at the middle of the walls, the flow stops everywhere. Mosolov and Miasnikov (1965) showed by a variational argument that the yield surface at this point consists of four quarter circles of radius $R_* = \frac{2H}{2 + \sqrt{\pi}}$ joined by straight segments along the walls, which gives the critical Bingham number
+As the Bingham number increases, the central plug and the four stagnant regions grow. When they meet at the middle of the walls, the flow stops everywhere. Mosolov and Miasnikov (1965) showed by a variational argument that the yield surface at this point consists of four quarter circles of radius $R _ {\ast} = \frac{2H}{2 + \sqrt{\pi}}$ joined by straight segments along the walls, which gives the critical Bingham number
 
 $$
 \mathrm{Bn}_{\mathrm{crit}}^{\mathrm{square}} = \frac{2}{2 + \sqrt{\pi}} \approx 0.53015890 \qquad \bigl(\text{plane channel: } \mathrm{Bn}_{\mathrm{crit}}^{\mathrm{planar}} = 1.0\bigr)
@@ -1942,13 +1942,13 @@ axes[1].set_title(r"Unyielded area fraction")
 axes[1].legend(fontsize=8)
 label_panels(fig)
 plt.show()''',
-        "post3_sec4_md": r'''**What Demonstration 3 shows.** Above $\mathrm{Bn}_{\mathrm{crit}} \approx 0.5302$, `solve_2d_duct_bingham_admm` returns `flow_rate == 0.0` and `unyielded_area_fraction == 1.0`; there is no creep below the yield stress.
+        "post3_sec4_md": r'''**What Demonstration 3 shows.** Above $\mathrm{Bn} _ {\mathrm{crit}} \approx 0.5302$, `solve_2d_duct_bingham_admm` returns `flow_rate == 0.0` and `unyielded_area_fraction == 1.0`; there is no creep below the yield stress.
 
 ---
 
 ## 4. The penalty parameter and convergence
 
-The parameter $m$ of the Papanastasiou model changes the equations that are solved. The penalty parameter $r_{\mathrm{aug}}$ of the augmented Lagrangian method does not: the iteration converges to the same solution for every $r_{\mathrm{aug}} > 0$, and the parameter affects only the number of iterations. Convergence is fastest when the primal residual, $\lVert\nabla_h u - \mathbf{d}\rVert_2$, and the dual residual, $r_{\mathrm{aug}}\lVert\mathbf{d}^{k+1} - \mathbf{d}^k\rVert_2$, decrease at similar rates.''',
+The parameter $m$ of the Papanastasiou model changes the equations that are solved. The penalty parameter $r _ {\mathrm{aug}}$ of the augmented Lagrangian method does not: the iteration converges to the same solution for every $r _ {\mathrm{aug}} > 0$, and the parameter affects only the number of iterations. Convergence is fastest when the primal residual, $\lVert\nabla_h u - \mathbf{d}\rVert_2$, and the dual residual, $r _ {\mathrm{aug}}\lVert\mathbf{d}^{k+1} - \mathbf{d}^k\rVert_2$, decrease at similar rates.''',
         "demo4_code": r'''heading("Demonstration 4: convergence for several values of the penalty parameter")
 r_candidates = [0.08, 0.22, 0.70, 2.00]
 q_by_r, iters_by_r = [], []
@@ -1986,7 +1986,7 @@ plt.show()''',
 
 The function `solve_2d_duct_bingham_admm` inverts its linear problem exactly with one sine transform because of the way its two discrete operators are defined in `viscoplastic_admm.py`:
 1. `_grad_cell(u)` takes the velocities at the $n_x \times n_y$ interior nodes and returns the gradients at the $(n_x + 1) \times (n_y + 1)$ cell centres, from a bilinear interpolation in each cell.
-2. `_neg_div_adj(px, py)` is the exact transpose $\nabla_h^\top$ of this operator, $\langle \nabla_h u, \mathbf{p}\rangle_{\mathrm{cell}} = \langle u, -\nabla_h^\top \mathbf{p}\rangle_{\mathrm{node}}$. The product $-\nabla_h^\top \nabla_h$ is a symmetric nine-point stencil whose eigenvectors are those of the discrete sine transform.
+2. `_neg_div_adj(px, py)` is the exact transpose $\nabla_h^\top$ of this operator, $\langle \nabla_h u, \mathbf{p}\rangle _ {\mathrm{cell}} = \langle u, -\nabla_h^\top \mathbf{p}\rangle _ {\mathrm{node}}$. The product $-\nabla_h^\top \nabla_h$ is a symmetric nine-point stencil whose eigenvectors are those of the discrete sine transform.
 
 ### Check against the package
 
@@ -2035,7 +2035,7 @@ assert np.all(q_sweep[bn_sweep > bn_crit + 0.015] == 0.0)
 assert q_spread < 1e-4
 assert adj_err < 1e-13 and spec_err < 1e-13
 print("All checks passed.")''',
-        "ex1_problem": r'''A region with rounded corners of radius $R$ inside a square duct of half-width $H$ has the area $A = 4H^2 - (4 - \pi)R^2$ and the perimeter $P = 8H - 2(4 - \pi)R$. Maximize $\Phi(R) = \frac{A}{H P} = \frac{4H^2 - (4 - \pi)R^2}{H\,[8H - 2(4 - \pi)R]}$ over $0 \le R \le H$ to obtain $R_* = \frac{2H}{2 + \sqrt{\pi}}$ and $\mathrm{Bn}_{\mathrm{crit}} = \frac{2}{2 + \sqrt{\pi}} \approx 0.530159$, and explain why the square ($R=0$) and the inscribed circle ($R=H$) both give $\Phi = 0.50$.''',
+        "ex1_problem": r'''A region with rounded corners of radius $R$ inside a square duct of half-width $H$ has the area $A = 4H^2 - (4 - \pi)R^2$ and the perimeter $P = 8H - 2(4 - \pi)R$. Maximize $\Phi(R) = \frac{A}{H P} = \frac{4H^2 - (4 - \pi)R^2}{H\,[8H - 2(4 - \pi)R]}$ over $0 \le R \le H$ to obtain $R _ {\ast} = \frac{2H}{2 + \sqrt{\pi}}$ and $\mathrm{Bn} _ {\mathrm{crit}} = \frac{2}{2 + \sqrt{\pi}} \approx 0.530159$, and explain why the square ($R=0$) and the inscribed circle ($R=H$) both give $\Phi = 0.50$.''',
         "ex1_code": r'''heading("Exercise 1: the critical Bingham number of a square duct")
 H_v = 1.0
 R_grid = np.linspace(0.0, H_v, 2001)
@@ -2087,8 +2087,8 @@ axes[1].set_title(r"The critical plug")
 axes[1].legend(fontsize=8, loc="center")
 label_panels(fig)
 plt.show()''',
-        "ex1_explain": r'''**Explanation.** A region of area $A$ and perimeter $P$ can move only if the pressure force $G\,A$ exceeds the yield force $\tau_y P$, that is if $\mathrm{Bn} = \frac{\tau_y}{G H} < \frac{A}{H P}$. The flow stops when no region can move, so the critical Bingham number is the largest value of $A/(HP)$. For the square and for the inscribed circle the ratio is 0.5. A square with rounded corners has a larger ratio, with the maximum $\frac{2}{2 + \sqrt{\pi}} = 0.5302$ at $R_* = 0.530H$, 6 % above 0.5. The search over a grid of radii gives 0.53015890, in agreement with the formula to eight digits.''',
-        "ex2_problem": r'''For $H = 1.0$, $\tau_y = 0.58$, $\eta_p = 1.0$ and $G = 1.0$ ($\mathrm{Bn} = 0.58$), compare the flow rate estimated from the plane-channel formula, $2 H Q_{\mathrm{1D}}$, with the result of the two-dimensional solver for the square duct (`r_aug=2.0`). Compute the smallest pressure gradient at which the duct flows, $G_{\min} = \tau_y / (H\,\mathrm{Bn}_{\mathrm{crit}})$, and check that there is flow at $G = 1.35$.''',
+        "ex1_explain": r'''**Explanation.** A region of area $A$ and perimeter $P$ can move only if the pressure force $G\,A$ exceeds the yield force $\tau_y P$, that is if $\mathrm{Bn} = \frac{\tau_y}{G H} < \frac{A}{H P}$. The flow stops when no region can move, so the critical Bingham number is the largest value of $A/(HP)$. For the square and for the inscribed circle the ratio is 0.5. A square with rounded corners has a larger ratio, with the maximum $\frac{2}{2 + \sqrt{\pi}} = 0.5302$ at $R _ {\ast} = 0.530H$, 6 % above 0.5. The search over a grid of radii gives 0.53015890, in agreement with the formula to eight digits.''',
+        "ex2_problem": r'''For $H = 1.0$, $\tau_y = 0.58$, $\eta_p = 1.0$ and $G = 1.0$ ($\mathrm{Bn} = 0.58$), compare the flow rate estimated from the plane-channel formula, $2 H Q _ {\mathrm{1D}}$, with the result of the two-dimensional solver for the square duct (`r_aug=2.0`). Compute the smallest pressure gradient at which the duct flows, $G _ {\min} = \tau_y / (H\,\mathrm{Bn} _ {\mathrm{crit}})$, and check that there is flow at $G = 1.35$.''',
         "ex2_code": r'''heading("Exercise 2: the plane-channel estimate for a blocked square duct")
 H_d, ty_d, etap_d = 1.0, 0.58, 1.0
 G_design = 1.0  # Gives Bn = 0.58: below the plane-channel limit 1.0 but above the square-duct limit 0.5302
@@ -2131,7 +2131,7 @@ axes[1].set_aspect("equal")
 axes[1].set_title(r"Velocity after raising the pressure gradient")
 label_panels(fig)
 plt.show()''',
-        "ex2_explain": r'''**Explanation.** A plane channel flows at any Bingham number below 1, and its formula predicts a flow rate of 0.303 here. In the square duct the side walls carry part of the load, the critical Bingham number is 0.530, and at $\mathrm{Bn} = 0.58$ the solver gives no flow: the whole cross-section is unyielded. Flow starts at $G_{\min} = 1.094$, and at $G = 1.35$ the flow rate is 0.051. An estimate from the plane-channel formula predicts flow here in a duct that is blocked.''',
+        "ex2_explain": r'''**Explanation.** A plane channel flows at any Bingham number below 1, and its formula predicts a flow rate of 0.303 here. In the square duct the side walls carry part of the load, the critical Bingham number is 0.530, and at $\mathrm{Bn} = 0.58$ the solver gives no flow: the whole cross-section is unyielded. Flow starts at $G _ {\min} = 1.094$, and at $G = 1.35$ the flow rate is 0.051. An estimate from the plane-channel formula predicts flow here in a duct that is blocked.''',
         "ex3_problem": r'''Write `solve_1d_channel_bingham_admm(nx, H_half, dpdz_neg, tau_y, eta_p, r_aug)`, the augmented Lagrangian method for a plane channel without regularization: a Poisson problem solved with the discrete sine transform, followed by the shrinkage step for the strain rate. Compare the velocity and the flow rate with `buckingham_reiner_exact_1d` for $\tau_w = 2.0$ and $\tau_y = 0.7$, and check that the velocity is zero for $\tau_w = 0.8\,\tau_y$.''',
         "ex3_code": r'''heading("Exercise 3: the augmented Lagrangian method in a plane channel")
 
@@ -2212,22 +2212,22 @@ plt.show()''',
 
 The model of Saramito (2007) combines the two: an elastic solid below the yield stress and a viscoelastic fluid above it, with a von Mises yield criterion. This lecture integrates the model in creep, in start-up of shear, in oscillatory shear and in recovery. The parameter set `CARBOPOL_EVP` used throughout ($G_0 = 380\text{ Pa}$, $\tau_y = 45\text{ Pa}$) is assumed and is not fitted to measurements.''',
         "objectives": [
-            r'''Write the Saramito model and show the change from an elastic solid ($\lVert\boldsymbol{\tau}_d\rVert \leq \tau_y$) to a viscoelastic fluid above the yield stress (`viscoplastic_admm.solve_saramito_evp_1d`).''',
+            r'''Write the Saramito model and show the change from an elastic solid ($\lVert\boldsymbol{\tau} _ d\rVert \leq \tau_y$) to a viscoelastic fluid above the yield stress (`viscoplastic_admm.solve_saramito_evp_1d`).''',
             r'''Compute start-up of shear at a fixed rate: the elastic rise of the stress, yielding and the overshoot.''',
             r'''Compute the stress–strain loops of large-amplitude oscillatory shear below and above the yield strain $\gamma_y = \tau_y / G_0$.''',
             r'''Compute the recoil after the stress is removed, for several values of the modulus $G_0$.''',
         ],
         "sec1_md": r'''## 1. The Saramito model
 
-Saramito (2007) multiplied the relaxation term of the Oldroyd-B model by a factor $Y(\boldsymbol{\tau})$ that is zero below the yield stress. The yield criterion is of the von Mises type, on the three-dimensional deviatoric stress norm $\lVert\boldsymbol{\tau}_d\rVert = \sqrt{\frac{1}{2}\operatorname{tr}(\boldsymbol{\tau}_d^2)} = \sqrt{\frac{1}{3}\tau_{xx}^2 + \tau_{xy}^2}$ (since $\boldsymbol{\tau}_d = \boldsymbol{\tau} - \frac{1}{3}(\operatorname{tr}\boldsymbol{\tau})\mathbf{I}$ has diagonal entries $\frac{2}{3}\tau_{xx}, -\frac{1}{3}\tau_{xx}, -\frac{1}{3}\tau_{xx}$ in simple shear). In shear, with the total shear stress $\sigma = \tau_{xy} + \eta_s\dot{\gamma}$ and the relaxation time $\lambda = \eta_p / G_0$:
+Saramito (2007) multiplied the relaxation term of the Oldroyd-B model by a factor $Y(\boldsymbol{\tau})$ that is zero below the yield stress. The yield criterion is of the von Mises type, on the three-dimensional deviatoric stress norm $\lVert\boldsymbol{\tau} _ d\rVert = \sqrt{\frac{1}{2}\operatorname{tr}(\boldsymbol{\tau} _ d^2)} = \sqrt{\frac{1}{3}\tau _ {xx}^2 + \tau _ {xy}^2}$ (since $\boldsymbol{\tau} _ d = \boldsymbol{\tau} - \frac{1}{3}(\operatorname{tr}\boldsymbol{\tau})\mathbf{I}$ has diagonal entries $\frac{2}{3}\tau _ {xx}, -\frac{1}{3}\tau _ {xx}, -\frac{1}{3}\tau _ {xx}$ in simple shear). In shear, with the total shear stress $\sigma = \tau _ {xy} + \eta_s\dot{\gamma}$ and the relaxation time $\lambda = \eta_p / G_0$:
 
 $$
 \stackrel{\nabla}{\boldsymbol{\tau}} + \frac{Y(\boldsymbol{\tau})}{\lambda}\boldsymbol{\tau} = 2\,G_0\,\mathbf{D}, \qquad Y(\boldsymbol{\tau}) \equiv \max\!\left(0,\; \frac{\lVert\boldsymbol{\tau}_d\rVert - \tau_y}{\lVert\boldsymbol{\tau}_d\rVert}\right)
 $$
 
 The function $Y(\boldsymbol{\tau})$ switches between a solid and a fluid, without the creep of a regularized model:
-- Below the yield stress, $\lVert\boldsymbol{\tau}_d\rVert \leq \tau_y$, $Y = 0$ and there is no relaxation. In shear $\dot{\tau}_{xy} = G_0\dot{\gamma}$, so that $\tau_{xy} = G_0\gamma$: under a constant stress $\sigma_0$ the strain tends to $\gamma_\infty = \sigma_0 / G_0$ and the shear rate to zero.
-- Above the yield stress, $\lVert\boldsymbol{\tau}_d\rVert > \tau_y$, $Y > 0$ and the material relaxes as a viscoelastic fluid, with positive dissipation.''',
+- Below the yield stress, $\lVert\boldsymbol{\tau} _ d\rVert \leq \tau_y$, $Y = 0$ and there is no relaxation. In shear $\dot{\tau} _ {xy} = G_0\dot{\gamma}$, so that $\tau _ {xy} = G_0\gamma$: under a constant stress $\sigma_0$ the strain tends to $\gamma_\infty = \sigma_0 / G_0$ and the shear rate to zero.
+- Above the yield stress, $\lVert\boldsymbol{\tau} _ d\rVert > \tau_y$, $Y > 0$ and the material relaxes as a viscoelastic fluid, with positive dissipation.''',
         "demo1_code": r'''heading("Demonstration 1: creep below and above the yield stress (CARBOPOL_EVP)")
 carb = constants_benchmarks.BENCHMARK_FLUIDS_DB["CARBOPOL_EVP"]
 G0_c, ty_c, etas_c = carb["G0_Pa"], carb["tau_y_Pa"], carb["eta_s_Pas"]
@@ -2275,7 +2275,7 @@ plt.show()''',
 
 ## 2. Start-up of shear at a fixed rate
 
-At an imposed shear rate $\dot{\gamma}_0$ (`mode="rate_controlled"`) the stress first grows elastically, $\tau_{xy} = G_0\gamma$ and $\tau_{xx} = G_0\gamma^2$, until the norm $\sqrt{\frac{1}{3}\tau_{xx}^2 + \tau_{xy}^2}$ reaches $\tau_y$, near the yield strain $\gamma_y = \tau_y / G_0$. Beyond the yield strain the normal stress continues to grow, $\dot{\tau}_{xx} = 2\dot{\gamma}_0\tau_{xy} - \dots$, which increases $Y(\boldsymbol{\tau})$ and the rate of relaxation. The shear stress therefore passes through a maximum before it settles on its steady value.''',
+At an imposed shear rate $\dot{\gamma} _ 0$ (`mode="rate_controlled"`) the stress first grows elastically, $\tau _ {xy} = G_0\gamma$ and $\tau _ {xx} = G_0\gamma^2$, until the norm $\sqrt{\frac{1}{3}\tau _ {xx}^2 + \tau _ {xy}^2}$ reaches $\tau_y$, near the yield strain $\gamma_y = \tau_y / G_0$. Beyond the yield strain the normal stress continues to grow, $\dot{\tau} _ {xx} = 2\dot{\gamma} _ 0\tau _ {xy} - \dots$, which increases $Y(\boldsymbol{\tau})$ and the rate of relaxation. The shear stress therefore passes through a maximum before it settles on its steady value.''',
         "demo2_code": r'''heading("Demonstration 2: start-up of shear: elastic rise, yielding and overshoot")
 G0_ov, ty_ov, etap_ov = 150.0, 90.0, 6.0  # Soft-gel paste mode (gamma_y = 0.60) highlighting normal-stress yield overshoot
 rates_d2 = [0.5, 1.5, 4.0]
@@ -2320,7 +2320,7 @@ plt.show()
 
 assert min(overshoot_ratios) > 1.06
 assert peak_stresses[0] < peak_stresses[1] < peak_stresses[2]''',
-        "post2_sec3_md": r'''**What Demonstration 2 shows.** At all three shear rates (0.5 to $4.0\text{ s}^{-1}$), the shear stress passes through a maximum above its steady value. The maximum comes from the normal stress $\tau_{xx}$, which enters the von Mises norm.
+        "post2_sec3_md": r'''**What Demonstration 2 shows.** At all three shear rates (0.5 to $4.0\text{ s}^{-1}$), the shear stress passes through a maximum above its steady value. The maximum comes from the normal stress $\tau _ {xx}$, which enters the von Mises norm.
 
 ---
 
@@ -2376,13 +2376,13 @@ axes[1].set_title(r"Dissipation per cycle")
 axes[1].legend(fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=1)
 label_panels(fig)
 plt.show()''',
-        "post3_sec4_md": r'''**What Demonstration 3 shows.** At $\gamma_0 = 0.05 < \gamma_y$, the dissipation in one cycle equals that of the solvent alone ($W_{\mathrm{plastic}} = 0$), whereas at $\gamma_0 = 0.70 \approx 6\gamma_y$ the dissipation per cycle is about 54 times that of the solvent alone.
+        "post3_sec4_md": r'''**What Demonstration 3 shows.** At $\gamma_0 = 0.05 < \gamma_y$, the dissipation in one cycle equals that of the solvent alone ($W _ {\mathrm{plastic}} = 0$), whereas at $\gamma_0 = 0.70 \approx 6\gamma_y$ the dissipation per cycle is about 54 times that of the solvent alone.
 
 ---
 
 ## 4. Creep and recovery
 
-Consider a stress that drops from $\sigma_{\mathrm{load}} = 80\text{ Pa} > \tau_y$ to $\sigma = 0$, as in a dispensing nozzle when the pressure is removed. While it flows, the gel carries an elastic stress $\tau_{xy} > \tau_y$. After the stress is removed, the balance $0 = \tau_{xy}(t) + \eta_s\dot{\gamma}(t)$ gives a negative shear rate, $\dot{\gamma}(t) = -\tau_{xy}(t)/\eta_s$: the material recoils, and recovers a strain of order $\tau_y / G_0$.''',
+Consider a stress that drops from $\sigma _ {\mathrm{load}} = 80\text{ Pa} > \tau_y$ to $\sigma = 0$, as in a dispensing nozzle when the pressure is removed. While it flows, the gel carries an elastic stress $\tau _ {xy} > \tau_y$. After the stress is removed, the balance $0 = \tau _ {xy}(t) + \eta_s\dot{\gamma}(t)$ gives a negative shear rate, $\dot{\gamma}(t) = -\tau _ {xy}(t)/\eta_s$: the material recoils, and recovers a strain of order $\tau_y / G_0$.''',
         "demo4_code": r'''heading("Demonstration 4: recoil after unloading for several moduli")
 t_off = 0.35
 t_rec = np.linspace(0.0, 0.75, 1876)  # dt = 0.0004 s (stable even for G0 = 760 Pa)
@@ -2429,12 +2429,12 @@ plt.show()''',
         "post4_inside_md": r'''## Inside the algorithm
 
 Two details of `viscoplastic_admm.solve_saramito_evp_1d` deserve attention:
-1. The normal stress. Even in simple shear the upper-convected derivative produces a normal stress, $\dot{\tau}_{xx} = 2\dot{\gamma}\tau_{xy} - \frac{Y}{\lambda}\tau_{xx}$, which enters the yield criterion through the 3-D deviatoric norm $\lVert\boldsymbol{\tau}_d\rVert = \sqrt{\frac{1}{3}\tau_{xx}^2 + \tau_{xy}^2}$.
-2. The time step. With an imposed stress (`stress_controlled`), substituting $\dot{\gamma} = (\sigma - \tau_{xy})/\eta_s$ gives an equation that relaxes at the rate $G_0/\eta_s$, as in a Kelvin–Voigt solid. The explicit midpoint scheme is stable only for $\Delta t < 2\,\eta_s / G_0$.
+1. The normal stress. Even in simple shear the upper-convected derivative produces a normal stress, $\dot{\tau} _ {xx} = 2\dot{\gamma}\tau _ {xy} - \frac{Y}{\lambda}\tau _ {xx}$, which enters the yield criterion through the 3-D deviatoric norm $\lVert\boldsymbol{\tau} _ d\rVert = \sqrt{\frac{1}{3}\tau _ {xx}^2 + \tau _ {xy}^2}$.
+2. The time step. With an imposed stress (`stress_controlled`), substituting $\dot{\gamma} = (\sigma - \tau _ {xy})/\eta_s$ gives an equation that relaxes at the rate $G_0/\eta_s$, as in a Kelvin–Voigt solid. The explicit midpoint scheme is stable only for $\Delta t < 2\,\eta_s / G_0$.
 
 ### Check against the package
 
-The cell below prints the source of `solve_saramito_evp_1d` and repeats the calculation with a solver written in NumPy that also returns $\tau_{xx}(t)$ and $\lVert\boldsymbol{\tau}_d\rVert(t)$. The two agree to rounding error (< 1e-13), and after unloading the stress stays within the yield surface, $\lVert\boldsymbol{\tau}_d\rVert \leq \tau_y$.''',
+The cell below prints the source of `solve_saramito_evp_1d` and repeats the calculation with a solver written in NumPy that also returns $\tau _ {xx}(t)$ and $\lVert\boldsymbol{\tau} _ d\rVert(t)$. The two agree to rounding error (< 1e-13), and after unloading the stress stays within the yield surface, $\lVert\boldsymbol{\tau} _ d\rVert \leq \tau_y$.''',
         "inside_code": r'''heading("Inside the algorithm: a second-order solver of the Saramito model")
 print(show_source(viscoplastic_admm.solve_saramito_evp_1d))
 
@@ -2490,7 +2490,7 @@ assert np.isclose(norm_dissip[0], 1.0, rtol=0.03) and norm_dissip[2] > 6.0 * nor
 assert recoil_strains[0] > recoil_strains[1] > recoil_strains[2]
 assert err_gam < 1e-14 and err_txy < 1e-13
 print("All checks passed.")''',
-        "ex1_problem": r'''Derive the strain $\gamma_{\mathrm{KV}}(t)$ of the Saramito model for a stress of $32\text{ Pa}$, below the yield stress $\tau_y = 45\text{ Pa}$, applied for $0 \le t < 0.25\text{ s}$ and removed for $0.25 \le t \le 0.55\text{ s}$ (assumed parameters `CARBOPOL_EVP`). Below the yield stress the model is a Kelvin–Voigt solid. Compare with the numerical solution, and check that no strain remains after unloading.''',
+        "ex1_problem": r'''Derive the strain $\gamma _ {\mathrm{KV}}(t)$ of the Saramito model for a stress of $32\text{ Pa}$, below the yield stress $\tau_y = 45\text{ Pa}$, applied for $0 \le t < 0.25\text{ s}$ and removed for $0.25 \le t \le 0.55\text{ s}$ (assumed parameters `CARBOPOL_EVP`). Below the yield stress the model is a Kelvin–Voigt solid. Compare with the numerical solution, and check that no strain remains after unloading.''',
         "ex1_code": r'''heading("Exercise 1: creep and recovery below the yield stress")
 carb_e1 = constants_benchmarks.BENCHMARK_FLUIDS_DB["CARBOPOL_EVP"]
 G0_e1, ty_e1, etas_e1 = carb_e1["G0_Pa"], carb_e1["tau_y_Pa"], carb_e1["eta_s_Pas"]

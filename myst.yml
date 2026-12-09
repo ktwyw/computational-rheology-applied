@@ -1,15 +1,17 @@
 # Jupyter Book 2 (mystmd) configuration
 version: 1
 project:
-  title: "Computational rheology in Python: constitutive models, Brownian dynamics, log-conformation solvers, yield-stress flow and suspensions"
+  title: "Applied Computational Rheology in Python"
   description: Frame indifference, the conformation tensor and the log-conformation formulation, Brownian dynamics of dumbbells and chains, FENE-P, Rolie-Poly and Pom-Pom models, shear banding, Bingham flow with the augmented Lagrangian method, the Saramito model, configuration fields, a two-dimensional viscoelastic solver, dissipative particle dynamics, shear thickening and microrheology, in executed notebooks with every method written out in NumPy and checked.
   keywords: [computational rheology, viscoelasticity, log-conformation, Brownian dynamics, yield stress, shear banding, non-Newtonian flow, engineering education]
   authors:
     - name: Yanwei Wang
+      email: wangyanwei@gmail.com
+      url: https://research.nu.edu.kz/en/persons/yanwei-wang/
       orcid: 0000-0002-8488-9833
       affiliations:
-        - School of Engineering, Nazarbayev University
-  github: https://github.com/ktwyw/engcomprheo
+        - School of Engineering, Nazarbayev University, Astana, Kazakhstan
+  github: https://github.com/ktwyw/computational-rheology-applied
   license:
     content: CC-BY-4.0
     code: MIT
@@ -72,11 +74,13 @@ project:
         - file: solutions/part6_suspensions_microrheology/15_solutions.ipynb
         - file: solutions/part6_suspensions_microrheology/16_solutions.ipynb
         - file: solutions/part6_suspensions_microrheology/17_solutions.ipynb
-    - file: docs/syllabus.md
-    - file: docs/notation.md
-    - file: docs/validation.md
-    - file: docs/references.md
+    - title: "Appendices"
+      children:
+        - file: docs/syllabus.md
+        - file: docs/notation.md
+        - file: docs/validation.md
+        - file: docs/references.md
 site:
   template: book-theme
   options:
-    logo_text: "Computational rheology"
+    logo_text: "Applied Computational Rheology"

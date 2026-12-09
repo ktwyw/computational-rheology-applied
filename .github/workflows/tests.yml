@@ -6,15 +6,48 @@ on:
   pull_request:
 
 jobs:
+  minimal-core-wheel:
+    name: Minimal NumPy wheel (no matplotlib)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build wheel and test in isolated NumPy-only venv
+        run: |
+          python -m pip install --upgrade pip build
+          python -m build --wheel --outdir /tmp/dist
+          python -m venv /tmp/min_env
+          /tmp/min_env/bin/pip install /tmp/dist/computational_rheology_applied-*.whl
+          cd /tmp
+          /tmp/min_env/bin/python -c '
+          import importlib.util, numpy as np
+          assert importlib.util.find_spec("matplotlib") is None, "matplotlib must not be installed in minimal core env"
+          import computational_rheology_applied as cra
+          assert cra.__version__ == "1.1.0"
+          C = np.array([[3.2, 0.9], [0.9, 0.7]])
+          L = np.array([[0.0, 2.0], [0.0, 0.0]])
+          d = cra.tensors_kinematics.log_conformation_decompose(C, L)
+          assert np.max(np.abs(cra.tensors_kinematics.exp_conformation(d["Psi"]) - C)) < 1e-13
+          r = cra.brownian_chains.solve_fene_cubic_radial(np.array([10.0, 100.0]), b_ext=36.0, coeff_alpha=0.25)
+          assert np.all(r < 6.0)
+          q = cra.viscoplastic_admm.solve_2d_duct_bingham_admm(nx=16, ny=16, tau_y=0.58)["flow_rate"]
+          assert q < 1e-6
+          print("Minimal core wheel check passed:", cra.__version__)
+          '
+
   test:
+    name: Unit tests, static checks & notebook audit (Python ${{ matrix.python-version }})
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python-version: ["3.10", "3.13"]
+        python-version: ["3.10", "3.12", "3.13"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
       - run: pip install -e ".[test]"
+      - run: pyflakes computational_rheology_applied scripts tests
       - run: pytest -q

@@ -1,6 +1,6 @@
 # Validation
 
-180 of 180 checks pass. Each check compares a function of `engcomprheo` with an exact solution, an identity or an independent calculation.
+180 of 180 checks pass. Each check compares a function of `computational_rheology_applied` with an exact solution, an identity or an independent calculation.
 
 This file is written by `python scripts/validate.py`, which needs only NumPy.
 
@@ -8,7 +8,7 @@ This file is written by `python scripts/validate.py`, which needs only NumPy.
 
 | # | Check | Computed | Expected | Status |
 |---:|---|---|---|---|
-| 1 | Package version is 1.0.0 | `1.0.0` | `1.0.0` | **PASS** |
+| 1 | Package version is 1.1.0 | `1.1.0` | `1.1.0` | **PASS** |
 | 2 | Six parameter sets are defined | `6` | `6 (rtol=1.0e-09)` | **PASS** |
 | 3 | Critical Bingham number of the square duct equals $2/(2+\sqrt{\pi})$ (Mosolov and Miasnikov) | `0.5301589` | `0.5301589 (rtol=1.0e-09)` | **PASS** |
 | 4 | Critical Bingham number of the square duct lies below that of the plane channel, 1 | `0.530159` | `In (0.530, 0.531)` | **PASS** |
@@ -92,8 +92,8 @@ This file is written by `python scripts/validate.py`, which needs only NumPy.
 | 7 | FENE-P extensional viscosity reaches a finite plateau above Wi = 0.5 | `trC=27.82` | `< 40.0` | **PASS** |
 | 8 | Conformation-dependent drag gives a wide coil–stretch hysteresis loop | `area=16.71` | `> 5.0` | **PASS** |
 | 9 | Constant drag gives a much narrower loop | `off=0.000` | `<< drag-coupled` | **PASS** |
-| 10 | Rolie-Poly without stretch and with $\beta_{\mathrm{CCR}} = 0$ has a decreasing shear stress at large $\mathrm{Wi}_d$ | `0.537 < 0.609` | `Decreasing without CCR` | **PASS** |
-| 11 | Rolie-Poly with $\beta_{\mathrm{CCR}} = 1$ has a monotonic flow curve | `[0.317, 0.561, 0.607]` | `Strictly increasing` | **PASS** |
+| 10 | Rolie-Poly without stretch and with $\beta _ {\mathrm{CCR}} = 0$ has a decreasing shear stress at large $\mathrm{Wi} _ d$ | `0.537 < 0.609` | `Decreasing without CCR` | **PASS** |
+| 11 | Rolie-Poly with $\beta _ {\mathrm{CCR}} = 1$ has a monotonic flow curve | `[0.317, 0.561, 0.607]` | `Strictly increasing` | **PASS** |
 | 12 | Rolie-Poly with stretch shows a stress overshoot and stretch above 1 in start-up | `max_lam=1.94` | `Overshoot & stretch > 1` | **PASS** |
 | 13 | Rolie-Poly keeps all eigenvalues of $\mathbf{C}$ positive | `SPD` | `det(C) > 0` | **PASS** |
 | 14 | Pom-Pom extensional viscosity exceeds 1.5 times the Trouton value $3\eta_0$ | `eta_E/3eta0=6.94` | `> 1.5x Trouton` | **PASS** |

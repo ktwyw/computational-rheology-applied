@@ -1,13 +1,14 @@
 # Contributing
 
 Corrections and suggestions are welcome through the
-[issue tracker](https://github.com/ktwyw/engcomprheo/issues).
+[issue tracker](https://github.com/ktwyw/computational-rheology-applied/issues).
 
 1. **Reporting an error.** Give the lecture and section, what is stated, and what you believe is
    correct, with a short calculation if possible.
-2. **The package.** Code in `engcomprheo/` uses NumPy alone (Matplotlib only in `engcomprheo/plotting.py`).
-   A new function needs a docstring that states what it computes, a test in `tests/`, and, where an
-   exact result exists, a check in `scripts/validate.py`.
+2. **The package.** Code in `computational_rheology_applied/` uses NumPy alone (Matplotlib only in
+   `computational_rheology_applied/plotting.py`). A new function needs a docstring that states what
+   it computes, a test in `tests/`, and, where an exact result exists, a check in
+   `scripts/validate.py`.
 3. **The notebooks** are built from plain-text sources and are not edited directly. The text and
    code of the lectures are in `scripts/lectures_00_05.py`, `lectures_06_11.py` and
    `lectures_12_17.py`; the figure cells are in `scripts/lecture_figures.py`. After a change, run
@@ -23,6 +24,7 @@ Corrections and suggestions are welcome through the
 
    ```bash
    pip install -e ".[test,book]"
+   pyflakes computational_rheology_applied scripts tests
    pytest -q
    python scripts/validate.py                 # rewrites docs/validation.md
    python scripts/make_readme_gallery.py      # if a figure has changed

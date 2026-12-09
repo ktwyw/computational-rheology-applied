@@ -9,32 +9,32 @@ LECTURES_00_05 = [
 
 This lecture introduces time derivatives that are frame indifferent: the upper-convected, lower-convected and corotational derivatives, and the Gordon–Schowalter family that contains all three. It then treats finite strain (the deformation gradient and the Finger tensor) and shows that the Lodge integral over the history of strain and the upper-convected Maxwell equation are the same model.''',
         "objectives": [
-            r'''Test whether a time derivative of a tensor is frame indifferent under a superimposed rotation $\mathbf{x}^*(t) = \mathbf{Q}(t)\mathbf{x} + \mathbf{c}(t)$, with `tensors_kinematics.audit_frame_indifference`.''',
+            r'''Test whether a time derivative of a tensor is frame indifferent under a superimposed rotation $\mathbf{x}^{\ast}(t) = \mathbf{Q}(t)\mathbf{x} + \mathbf{c}(t)$, with `tensors_kinematics.audit_frame_indifference`.''',
             r'''Write the upper-convected ($\xi = 0$), corotational ($\xi = 1$) and lower-convected ($\xi = 2$) derivatives as members of the Gordon–Schowalter family, and check $N_2 / N_1 = -\xi / 2$ in steady shear.''',
             r'''Compute the deformation gradient $\mathbf{F}$, the Finger tensor $\mathbf{B} = \mathbf{F}\mathbf{F}^\top$, the right Cauchy–Green tensor $\mathbf{F}^\top\mathbf{F}$ and their invariants in simple shear and in uniaxial extension.''',
             r'''Show that the Lodge integral and the upper-convected Maxwell equation give the same stress.''',
         ],
         "sec1_md": r'''## 1. Frame indifference and superimposed rigid rotations
 
-A constitutive equation relates the stress $\boldsymbol{\tau}_p$ to the history of deformation, and the relation must not depend on the motion of the observer. Consider a change of frame that rotates and translates in time,
+A constitutive equation relates the stress $\boldsymbol{\tau} _ p$ to the history of deformation, and the relation must not depend on the motion of the observer. Consider a change of frame that rotates and translates in time,
 
 $$
 \mathbf{x}^*(t) = \mathbf{Q}(t)\mathbf{x} + \mathbf{c}(t), \qquad \mathbf{Q}(t) \in SO(3), \qquad \dot{\mathbf{Q}}(t) = \boldsymbol{\Omega}_f(t)\mathbf{Q}(t),
 $$
 
-where $\boldsymbol{\Omega}_f$ is the skew-symmetric spin tensor of the rotating observer, $\boldsymbol{\Omega}_f^\top = -\boldsymbol{\Omega}_f$. A symmetric second-order tensor $\mathbf{A}$ is called objective, or frame indifferent, if it transforms as $\mathbf{A}^* = \mathbf{Q}\mathbf{A}\mathbf{Q}^\top$. The stress is objective. Its partial time derivative is not: differentiating $\mathbf{A}^*$ in time, and transforming the velocity gradient $L_{ij} = \partial u_i / \partial x_j$, gives
+where $\boldsymbol{\Omega} _ f$ is the skew-symmetric spin tensor of the rotating observer, $\boldsymbol{\Omega} _ f^\top = -\boldsymbol{\Omega} _ f$. A symmetric second-order tensor $\mathbf{A}$ is called objective, or frame indifferent, if it transforms as $\mathbf{A}^{\ast} = \mathbf{Q}\mathbf{A}\mathbf{Q}^\top$. The stress is objective. Its partial time derivative is not: differentiating $\mathbf{A}^{\ast}$ in time, and transforming the velocity gradient $L _ {ij} = \partial u_i / \partial x_j$, gives
 
 $$
 \mathbf{L}^* = \mathbf{Q}\mathbf{L}\mathbf{Q}^\top + \boldsymbol{\Omega}_f, \qquad \frac{D\mathbf{A}^*}{Dt} = \mathbf{Q}\frac{D\mathbf{A}}{Dt}\mathbf{Q}^\top + \boldsymbol{\Omega}_f\mathbf{A}^* - \mathbf{A}^*\boldsymbol{\Omega}_f.
 $$
 
-The terms with $\boldsymbol{\Omega}_f$ depend on the observer. They can be removed by combining the time derivative with the velocity gradient. The velocity gradient is split as $\mathbf{L} = \mathbf{D} + \mathbf{W}$ into the rate-of-deformation tensor $\mathbf{D} = \frac{1}{2}(\mathbf{L} + \mathbf{L}^\top)$, which is objective ($\mathbf{D}^* = \mathbf{Q}\mathbf{D}\mathbf{Q}^\top$), and the vorticity tensor $\mathbf{W} = \frac{1}{2}(\mathbf{L} - \mathbf{L}^\top)$, which contains the spin of the frame ($\mathbf{W}^* = \mathbf{Q}\mathbf{W}\mathbf{Q}^\top + \boldsymbol{\Omega}_f$). Gordon and Schowalter (1972) introduced the effective velocity gradient $\mathbf{L}_{\mathrm{eff}} = \mathbf{L} - \xi\mathbf{D}$, in which the slip parameter $\xi$ lies between 0 and 2, and the derivative
+The terms with $\boldsymbol{\Omega} _ f$ depend on the observer. They can be removed by combining the time derivative with the velocity gradient. The velocity gradient is split as $\mathbf{L} = \mathbf{D} + \mathbf{W}$ into the rate-of-deformation tensor $\mathbf{D} = \frac{1}{2}(\mathbf{L} + \mathbf{L}^\top)$, which is objective ($\mathbf{D}^{\ast} = \mathbf{Q}\mathbf{D}\mathbf{Q}^\top$), and the vorticity tensor $\mathbf{W} = \frac{1}{2}(\mathbf{L} - \mathbf{L}^\top)$, which contains the spin of the frame ($\mathbf{W}^{\ast} = \mathbf{Q}\mathbf{W}\mathbf{Q}^\top + \boldsymbol{\Omega} _ f$). Gordon and Schowalter (1972) introduced the effective velocity gradient $\mathbf{L} _ {\mathrm{eff}} = \mathbf{L} - \xi\mathbf{D}$, in which the slip parameter $\xi$ lies between 0 and 2, and the derivative
 
 $$
 \stackrel{\square}{\mathbf{A}} \equiv \frac{D\mathbf{A}}{Dt} - (\mathbf{L} - \xi\mathbf{D})\mathbf{A} - \mathbf{A}(\mathbf{L} - \xi\mathbf{D})^\top.
 $$
 
-Two dimensionless groups appear throughout the book. The Weissenberg number $\mathrm{Wi} = \lambda\dot{\gamma}$ is the ratio of the relaxation time $\lambda$ of the polymer to the time scale $\dot{\gamma}^{-1}$ of the flow. The Deborah number $\mathrm{De} = \lambda / t_{\mathrm{proc}}$ is the ratio of $\lambda$ to the time of observation or of the process. The demonstration below tests the convected derivatives and the partial time derivative for increasing rates of rotation $\omega_{\mathrm{spin}}$ of the observer.''',
+Two dimensionless groups appear throughout the book. The Weissenberg number $\mathrm{Wi} = \lambda\dot{\gamma}$ is the ratio of the relaxation time $\lambda$ of the polymer to the time scale $\dot{\gamma}^{-1}$ of the flow. The Deborah number $\mathrm{De} = \lambda / t _ {\mathrm{proc}}$ is the ratio of $\lambda$ to the time of observation or of the process. The demonstration below tests the convected derivatives and the partial time derivative for increasing rates of rotation $\omega _ {\mathrm{spin}}$ of the observer.''',
         "demo1_code": r'''heading("Demonstration 1: frame indifference of time derivatives in a rotating frame")
 
 A_sample = np.array([[2.4, 0.7, -0.2], [0.7, 1.1, 0.3], [-0.2, 0.3, 0.9]])
@@ -110,7 +110,7 @@ The derivative is frame indifferent for every $\xi$ between 0 and 2, to rounding
 | Corotational | $1$ | the strands rotate with the fluid and are not stretched by it | $-1/2$ |
 | Lower-convected | $2$ | | $-1$ |
 
-Consider steady simple shear, $\mathbf{u} = (\dot{\gamma}y, 0, 0)$, of the Johnson–Segalman model with one mode, $\boldsymbol{\tau}_p + \lambda \stackrel{\square}{\boldsymbol{\tau}}_p = 2\eta_p\mathbf{D}$. In steady flow the equation is algebraic, and its solution gives the viscometric functions in terms of $\mathrm{Wi} = \lambda\dot{\gamma}$:
+Consider steady simple shear, $\mathbf{u} = (\dot{\gamma}y, 0, 0)$, of the Johnson–Segalman model with one mode, $\boldsymbol{\tau} _ p + \lambda \stackrel{\square}{\boldsymbol{\tau}} _ p = 2\eta_p\mathbf{D}$. In steady flow the equation is algebraic, and its solution gives the viscometric functions in terms of $\mathrm{Wi} = \lambda\dot{\gamma}$:
 
 $$
 \tau_{xy} = \frac{\eta_p\dot{\gamma}}{1 + \xi(2 - \xi)\mathrm{Wi}^2}, \qquad N_1 = \tau_{xx} - \tau_{yy} = 2\mathrm{Wi}\,\tau_{xy}, \qquad N_2 = \tau_{yy} - \tau_{zz} = -\xi\mathrm{Wi}\,\tau_{xy} \implies \frac{N_2}{N_1} = -\frac{\xi}{2}.
@@ -171,15 +171,15 @@ label_panels(fig)
 plt.show()''',
         "post2_sec3_md": r'''## 3. Finite strain: the deformation gradient, the Finger tensor and the Cauchy–Green tensor
 
-A differential constitutive equation uses the instantaneous rate of deformation. An integral constitutive equation uses the finite deformation between a reference position $\mathbf{X}$ and the current position $\mathbf{x}$, described by the deformation gradient $F_{ij} = \partial x_i / \partial X_j$. The deformation gradient is not objective ($\mathbf{F}^* = \mathbf{Q}\mathbf{F}$), so a stress is built from the Finger tensor $\mathbf{B}$ or its inverse:
+A differential constitutive equation uses the instantaneous rate of deformation. An integral constitutive equation uses the finite deformation between a reference position $\mathbf{X}$ and the current position $\mathbf{x}$, described by the deformation gradient $F _ {ij} = \partial x_i / \partial X_j$. The deformation gradient is not objective ($\mathbf{F}^{\ast} = \mathbf{Q}\mathbf{F}$), so a stress is built from the Finger tensor $\mathbf{B}$ or its inverse:
 
 $$
 \mathbf{B} = \mathbf{F}\mathbf{F}^\top, \qquad \mathbf{C}_{\mathrm{CG}} = \mathbf{F}^\top\mathbf{F}, \qquad I_1 = \operatorname{tr}\mathbf{B}, \qquad I_2 = \frac{1}{2}\left[(\operatorname{tr}\mathbf{B})^2 - \operatorname{tr}(\mathbf{B}^2)\right], \qquad I_3 = \det\mathbf{B} = (\det\mathbf{F})^2.
 $$
 
 In incompressible flow ($\det\mathbf{F} = 1$) the invariants of $\mathbf{B}$ behave differently in simple shear with strain $\gamma$ and in uniaxial extension with Hencky strain $\varepsilon$:
-- Simple shear, $\mathbf{F}_{\mathrm{sh}}(\gamma) = \mathbf{I} + \gamma\,\mathbf{e}_x\mathbf{e}_y^\top$. The two invariants are equal, $I_1 = I_2 = 3 + \gamma^2$, and grow as the square of the strain. The principal axis of stretch rotates from $45^\circ$ towards the flow direction, at the angle $\theta_p = \frac{1}{2}\arctan(2/\gamma)$.
-- Uniaxial extension, $\mathbf{F}_{\mathrm{uni}}(\varepsilon) = \operatorname{diag}(e^\varepsilon, e^{-\varepsilon/2}, e^{-\varepsilon/2})$. The first invariant, $I_1 = e^{2\varepsilon} + 2e^{-\varepsilon}$, grows exponentially and faster than the second, $I_2 = 2e^\varepsilon + e^{-2\varepsilon}$. A material line along the axis of extension stays aligned with it.''',
+- Simple shear, $\mathbf{F} _ {\mathrm{sh}}(\gamma) = \mathbf{I} + \gamma\,\mathbf{e} _ x\mathbf{e} _ y^\top$. The two invariants are equal, $I_1 = I_2 = 3 + \gamma^2$, and grow as the square of the strain. The principal axis of stretch rotates from $45^\circ$ towards the flow direction, at the angle $\theta_p = \frac{1}{2}\arctan(2/\gamma)$.
+- Uniaxial extension, $\mathbf{F} _ {\mathrm{uni}}(\varepsilon) = \operatorname{diag}(e^\varepsilon, e^{-\varepsilon/2}, e^{-\varepsilon/2})$. The first invariant, $I_1 = e^{2\varepsilon} + 2e^{-\varepsilon}$, grows exponentially and faster than the second, $I_2 = 2e^\varepsilon + e^{-2\varepsilon}$. A material line along the axis of extension stays aligned with it.''',
         "demo3_code": r'''heading("Demonstration 3: strain invariants in shear and in extension")
 
 gam_grid = np.linspace(0.0, 3.5, 71)
@@ -233,13 +233,13 @@ label_panels(fig)
 plt.show()''',
         "post3_sec4_md": r'''## 4. The Lodge integral and the upper-convected Maxwell equation
 
-Finite strain and the upper-convected derivative are connected. The relative Finger tensor $\mathbf{B}(t, t') = \mathbf{F}_{t'\to t}\mathbf{F}_{t'\to t}^\top$ measures the deformation between a past time $t'$ and the current time $t$, and at fixed $t'$ its upper-convected derivative vanishes, $\stackrel{\nabla}{\mathbf{B}}(t, t') = \mathbf{0}$. For this reason the Lodge integral
+Finite strain and the upper-convected derivative are connected. The relative Finger tensor $\mathbf{B}(t, t') = \mathbf{F} _ {t'\to t}\mathbf{F} _ {t'\to t}^\top$ measures the deformation between a past time $t'$ and the current time $t$, and at fixed $t'$ its upper-convected derivative vanishes, $\stackrel{\nabla}{\mathbf{B}}(t, t') = \mathbf{0}$. For this reason the Lodge integral
 
 $$
 \boldsymbol{\tau}_p(t) = \int_{-\infty}^{t} \frac{G_0}{\lambda} e^{-(t - t')/\lambda} \left[\mathbf{B}(t, t') - \mathbf{I}\right] dt'
 $$
 
-is the solution of the upper-convected Maxwell equation $\boldsymbol{\tau}_p + \lambda\stackrel{\nabla}{\boldsymbol{\tau}}_p = 2\eta_p\mathbf{D}$ with $\eta_p = G_0\lambda$. One point needs care when the flow starts from rest at $t = 0$. Material that was at rest for all $t' < 0$ has experienced the whole deformation $\mathbf{B}(t, 0)$ since the start. The integral over $t' < 0$ therefore contributes the term $G_0 e^{-t/\lambda}[\mathbf{B}(t, 0) - \mathbf{I}]$, which is added to the integral over $0 \le t' \le t$. The demonstration compares the two forms for the parameter set `BOGER_PIB` of `constants_benchmarks.BENCHMARK_FLUIDS_DB` (assumed values).''',
+is the solution of the upper-convected Maxwell equation $\boldsymbol{\tau} _ p + \lambda\stackrel{\nabla}{\boldsymbol{\tau}} _ p = 2\eta_p\mathbf{D}$ with $\eta_p = G_0\lambda$. One point needs care when the flow starts from rest at $t = 0$. Material that was at rest for all $t' < 0$ has experienced the whole deformation $\mathbf{B}(t, 0)$ since the start. The integral over $t' < 0$ therefore contributes the term $G_0 e^{-t/\lambda}[\mathbf{B}(t, 0) - \mathbf{I}]$, which is added to the integral over $0 \le t' \le t$. The demonstration compares the two forms for the parameter set `BOGER_PIB` of `constants_benchmarks.BENCHMARK_FLUIDS_DB` (assumed values).''',
         "demo4_code": r'''heading("Demonstration 4: the Lodge integral against the upper-convected Maxwell equation")
 
 boger = constants_benchmarks.BENCHMARK_FLUIDS_DB["BOGER_PIB"]
@@ -303,11 +303,11 @@ label_panels(fig)
 plt.show()''',
         "post4_inside_md": r'''## Inside the algorithm
 
-The cell below prints the source of `tensors_kinematics.convected_derivatives` and `tensors_kinematics.audit_frame_indifference`. The function `audit_frame_indifference` constructs a rotation $\mathbf{Q}(\theta)$ and a spin $\boldsymbol{\Omega}_f(\omega_{\mathrm{spin}})$, transforms $\mathbf{A}$, $\mathbf{L}$ and $\dot{\mathbf{A}}$ to the rotating frame, and returns the norm $\lVert\mathcal{D}_t^* - \mathbf{Q}\mathcal{D}_t\mathbf{Q}^\top\rVert_F$, which is zero for a frame-indifferent derivative $\mathcal{D}_t$.
+The cell below prints the source of `tensors_kinematics.convected_derivatives` and `tensors_kinematics.audit_frame_indifference`. The function `audit_frame_indifference` constructs a rotation $\mathbf{Q}(\theta)$ and a spin $\boldsymbol{\Omega} _ f(\omega _ {\mathrm{spin}})$, transforms $\mathbf{A}$, $\mathbf{L}$ and $\dot{\mathbf{A}}$ to the rotating frame, and returns the norm $\lVert\mathcal{D} _ t^{\ast} - \mathbf{Q}\mathcal{D} _ t\mathbf{Q}^\top\rVert_F$, which is zero for a frame-indifferent derivative $\mathcal{D} _ t$.
 
 ### Check against the package
 
-The demonstrations used rotations in the $xy$ plane. The check below repeats the test for a rotation about an arbitrary axis, $\mathbf{Q} = \exp(\hat{\mathbf{n}}_\times \theta)$, built with Rodrigues' formula, and an independent spin vector $\boldsymbol{\omega}_f$, both written in NumPy; the result agrees with the package to rounding error ($< 10^{-13}$).''',
+The demonstrations used rotations in the $xy$ plane. The check below repeats the test for a rotation about an arbitrary axis, $\mathbf{Q} = \exp(\hat{\mathbf{n}} _ \times \theta)$, built with Rodrigues' formula, and an independent spin vector $\boldsymbol{\omega} _ f$, both written in NumPy; the result agrees with the package to rounding error ($< 10^{-13}$).''',
         "inside_code": r'''heading("Inside the algorithm: the Gordon-Schowalter derivative by hand, and a rotation in three dimensions")
 print(show_source(tensors_kinematics.convected_derivatives))
 print(show_source(tensors_kinematics.audit_frame_indifference))
@@ -394,7 +394,7 @@ axes[1].legend(fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=
 label_panels(fig)
 plt.show()''',
         "ex1_explain": r'''**Explanation.** Writing $\mathbf{L} - \xi\mathbf{D} = (1 - \frac{\xi}{2})\mathbf{L} - \frac{\xi}{2}\mathbf{L}^\top$ shows that the Gordon–Schowalter derivative interpolates linearly between the upper-convected derivative ($\xi = 0$) and the lower-convected derivative ($\xi = 2$); the computed difference between the two sides is $3\times10^{-15}$. The viscosity depends on $\xi$ through the product $\xi(2 - \xi)$ alone: it is constant for $\xi = 0$ and for $\xi = 2$, and decreases with shear rate for every value in between. When the solvent viscosity is small, the total shear stress then has a maximum, which is the subject of Lecture 8.''',
-        "ex2_problem": r'''A sample with the initial stress $\boldsymbol{\tau}_p(0) = \operatorname{diag}(20, -10, -10)\ \mathrm{Pa}$ and the relaxation time $\lambda = 1.0\ \mathrm{s}$ rests without deformation ($\mathbf{D} = \mathbf{0}$) on a turntable that rotates at $\Omega = 4.0\ \mathrm{rad/s}$. Integrate in the laboratory frame (a) the equation with a partial time derivative, $\lambda\partial_t\boldsymbol{\tau}_p + \boldsymbol{\tau}_p = \mathbf{0}$, and (b) the upper-convected Maxwell equation $\lambda\stackrel{\nabla}{\boldsymbol{\tau}}_p + \boldsymbol{\tau}_p = \mathbf{0}$. For each, compute the shear stress $\tau_{xy}^{\mathrm{body}}(t)$ in axes that rotate with the sample.''',
+        "ex2_problem": r'''A sample with the initial stress $\boldsymbol{\tau} _ p(0) = \operatorname{diag}(20, -10, -10)\ \mathrm{Pa}$ and the relaxation time $\lambda = 1.0\ \mathrm{s}$ rests without deformation ($\mathbf{D} = \mathbf{0}$) on a turntable that rotates at $\Omega = 4.0\ \mathrm{rad/s}$. Integrate in the laboratory frame (a) the equation with a partial time derivative, $\lambda\partial_t\boldsymbol{\tau} _ p + \boldsymbol{\tau} _ p = \mathbf{0}$, and (b) the upper-convected Maxwell equation $\lambda\stackrel{\nabla}{\boldsymbol{\tau}} _ p + \boldsymbol{\tau} _ p = \mathbf{0}$. For each, compute the shear stress $\tau _ {xy}^{\mathrm{body}}(t)$ in axes that rotate with the sample.''',
         "ex2_code": r'''heading("Exercise 2: a sample at rest on a turntable")
 
 lam_tt = 1.0
@@ -466,8 +466,8 @@ axes[1].set_title(r"Normal stress seen in the rotating sample")
 axes[1].legend(fontsize=8)
 label_panels(fig)
 plt.show()''',
-        "ex2_explain": r'''**Explanation.** The sample does not deform, so a gauge fixed to it must record $\boldsymbol{\tau}_p(0)e^{-t/\lambda}$, with no shear stress. The upper-convected Maxwell equation gives this result to $8\times10^{-7}$ Pa. The equation with the partial time derivative keeps the principal axes of the stress fixed in the laboratory while the sample rotates under them, and the gauge records a shear stress of up to 12.4 Pa. The terms $-\mathbf{W}\boldsymbol{\tau}_p + \boldsymbol{\tau}_p\mathbf{W}$, which every convected derivative contains, rotate the principal axes of the stress with the material.''',
-        "ex3_problem": r'''Write a NumPy solver of the Lodge integral for a shear rate that is piecewise constant: $+3.0\ \mathrm{s}^{-1}$ for $0 \le t \le 1.0\ \mathrm{s}$ and $-2.0\ \mathrm{s}^{-1}$ for $1.0 < t \le 2.5\ \mathrm{s}$, with $G_0 = 5.0\ \mathrm{Pa}$ and $\lambda = 0.8\ \mathrm{s}$. Use the accumulated strain $\gamma(t, t') = \int_{t'}^t \dot{\gamma}(s)\,ds$ in the relative deformation gradient $\mathbf{F}_{t'\to t}$, and compare the stresses with `tensors_kinematics.integrate_homogeneous_constitutive`.''',
+        "ex2_explain": r'''**Explanation.** The sample does not deform, so a gauge fixed to it must record $\boldsymbol{\tau} _ p(0)e^{-t/\lambda}$, with no shear stress. The upper-convected Maxwell equation gives this result to $8\times10^{-7}$ Pa. The equation with the partial time derivative keeps the principal axes of the stress fixed in the laboratory while the sample rotates under them, and the gauge records a shear stress of up to 12.4 Pa. The terms $-\mathbf{W}\boldsymbol{\tau} _ p + \boldsymbol{\tau} _ p\mathbf{W}$, which every convected derivative contains, rotate the principal axes of the stress with the material.''',
+        "ex3_problem": r'''Write a NumPy solver of the Lodge integral for a shear rate that is piecewise constant: $+3.0\ \mathrm{s}^{-1}$ for $0 \le t \le 1.0\ \mathrm{s}$ and $-2.0\ \mathrm{s}^{-1}$ for $1.0 < t \le 2.5\ \mathrm{s}$, with $G_0 = 5.0\ \mathrm{Pa}$ and $\lambda = 0.8\ \mathrm{s}$. Use the accumulated strain $\gamma(t, t') = \int _ {t'}^t \dot{\gamma}(s)\,ds$ in the relative deformation gradient $\mathbf{F} _ {t'\to t}$, and compare the stresses with `tensors_kinematics.integrate_homogeneous_constitutive`.''',
         "ex3_code": r'''heading("Exercise 3: the Lodge integral for a shear rate that reverses")
 
 G0_ex3 = 5.0
@@ -553,14 +553,14 @@ plt.show()''',
 
 This lecture builds $\mathbf{C}$ from an ensemble of dumbbells, derives its free energy and the balance between the work done by the flow, the stored energy and the dissipation, and examines two limits: the divergence of the Oldroyd-B stress in extension at $\mathrm{Wi} = 1/2$, which the FENE-P and Giesekus models remove, and the loss of positive definiteness through numerical error.''',
         "objectives": [
-            r'''Form the conformation tensor $\mathbf{C} = \langle\mathbf{Q}\mathbf{Q}^\top\rangle / Q_{\mathrm{eq},1\mathrm{D}}^2$ from an ensemble of dumbbells and test its positive definiteness with `tensors_kinematics.check_spd_conformation`.''',
-            r'''Derive the free energy $\psi(\mathbf{C}) = \frac{G_0}{2}(\operatorname{tr}\mathbf{C} - \ln\det\mathbf{C} - d) \geq 0$ and check the balance $\boldsymbol{\tau}_p : \mathbf{D} = \dot{\psi} + \Phi_{\mathrm{diss}}$, with $\Phi_{\mathrm{diss}} \geq 0$, in a transient flow.''',
+            r'''Form the conformation tensor $\mathbf{C} = \langle\mathbf{Q}\mathbf{Q}^\top\rangle / Q _ {\mathrm{eq},1\mathrm{D}}^2$ from an ensemble of dumbbells and test its positive definiteness with `tensors_kinematics.check_spd_conformation`.''',
+            r'''Derive the free energy $\psi(\mathbf{C}) = \frac{G_0}{2}(\operatorname{tr}\mathbf{C} - \ln\det\mathbf{C} - d) \geq 0$ and check the balance $\boldsymbol{\tau} _ p : \mathbf{D} = \dot{\psi} + \Phi _ {\mathrm{diss}}$, with $\Phi _ {\mathrm{diss}} \geq 0$, in a transient flow.''',
             r'''Compute the Trouton ratio of the Oldroyd-B model, which diverges at $\mathrm{Wi} = \lambda\dot{\varepsilon} = 1/2$, and compare it with the FENE-P and Giesekus models.''',
             r'''Find what happens to the eigenvalues and to the dissipation when $\mathbf{C}$ is not positive definite.''',
         ],
         "sec1_md": r'''## 1. The conformation tensor as a second moment, and positive definiteness
 
-Consider a dilute solution with $n_p$ polymer molecules per unit volume. Each molecule is described by its end-to-end vector $\mathbf{Q}$ in $d$ dimensions ($d = 2$ or 3), whose components have the variance $\langle Q_x^2\rangle_{\mathrm{eq}} = k_B T / H$ at equilibrium. The dimensionless conformation tensor is the second moment of $\mathbf{Q}$ divided by this variance,
+Consider a dilute solution with $n_p$ polymer molecules per unit volume. Each molecule is described by its end-to-end vector $\mathbf{Q}$ in $d$ dimensions ($d = 2$ or 3), whose components have the variance $\langle Q_x^2\rangle _ {\mathrm{eq}} = k_B T / H$ at equilibrium. The dimensionless conformation tensor is the second moment of $\mathbf{Q}$ divided by this variance,
 
 $$
 \mathbf{C} \equiv \frac{H}{k_B T}\langle \mathbf{Q}\mathbf{Q}^\top \rangle, \qquad \mathbf{C}_{\mathrm{eq}} = \mathbf{I}, \qquad \boldsymbol{\tau}_p = G_0(\mathbf{C} - \mathbf{I}), \quad G_0 = n_p k_B T.
@@ -568,7 +568,7 @@ $$
 
 For any non-zero vector $\mathbf{v}$, $\mathbf{v}^\top\mathbf{C}\mathbf{v} = \frac{H}{k_B T}\langle (\mathbf{v}\cdot\mathbf{Q})^2 \rangle > 0$, provided the thermal fluctuations of $\mathbf{Q}$ have components in all directions. The tensor $\mathbf{C}$ is therefore symmetric and positive definite. Two equivalent statements are:
 1. All eigenvalues $\lambda_1, \dots, \lambda_d$ are positive. Their square roots are the stretch ratios of the molecules along the principal axes.
-2. All leading principal minors are positive (Sylvester's criterion): $\Delta_1 = C_{11} > 0$, $\Delta_2 = C_{11}C_{22} - C_{12}^2 > 0$, $\Delta_3 = \det\mathbf{C} > 0$.
+2. All leading principal minors are positive (Sylvester's criterion): $\Delta_1 = C _ {11} > 0$, $\Delta_2 = C _ {11}C _ {22} - C _ {12}^2 > 0$, $\Delta_3 = \det\mathbf{C} > 0$.
 
 The free-energy density of Hookean dumbbells is
 
@@ -629,13 +629,13 @@ label_panels(fig)
 plt.show()''',
         "post1_sec2_md": r'''## 2. Work, free energy and dissipation
 
-In an isothermal flow the power of the polymer stress, $P_{\mathrm{stress}} = \boldsymbol{\tau}_p : \mathbf{D}$, must equal the rate of change of the stored free energy, $\dot{\psi}$, plus a dissipation $\Phi_{\mathrm{diss}}$ that is never negative. For the Oldroyd-B model the conformation tensor obeys $\dot{\mathbf{C}} = \mathbf{L}\mathbf{C} + \mathbf{C}\mathbf{L}^\top - \frac{1}{\lambda}(\mathbf{C} - \mathbf{I})$. Differentiating $\psi(\mathbf{C})$ along this evolution gives the stress as a derivative of the free energy, $\boldsymbol{\tau}_p = 2\mathbf{C}\frac{\partial\psi}{\partial\mathbf{C}} = G_0(\mathbf{C} - \mathbf{I})$, and the balance
+In an isothermal flow the power of the polymer stress, $P _ {\mathrm{stress}} = \boldsymbol{\tau} _ p : \mathbf{D}$, must equal the rate of change of the stored free energy, $\dot{\psi}$, plus a dissipation $\Phi _ {\mathrm{diss}}$ that is never negative. For the Oldroyd-B model the conformation tensor obeys $\dot{\mathbf{C}} = \mathbf{L}\mathbf{C} + \mathbf{C}\mathbf{L}^\top - \frac{1}{\lambda}(\mathbf{C} - \mathbf{I})$. Differentiating $\psi(\mathbf{C})$ along this evolution gives the stress as a derivative of the free energy, $\boldsymbol{\tau} _ p = 2\mathbf{C}\frac{\partial\psi}{\partial\mathbf{C}} = G_0(\mathbf{C} - \mathbf{I})$, and the balance
 
 $$
 \underbrace{\boldsymbol{\tau}_p : \mathbf{D}}_{\text{Stress power } P_{\mathrm{stress}}} = \frac{d\psi}{dt} + \underbrace{\frac{G_0}{2\lambda}\operatorname{tr}\!\left(\mathbf{C} + \mathbf{C}^{-1} - 2\mathbf{I}\right)}_{\Phi_{\mathrm{diss}} = \frac{G_0}{2\lambda}\sum_{i=1}^d \frac{(\lambda_i - 1)^2}{\lambda_i} \geq 0}.
 $$
 
-In start-up of shear the work of the flow increases the free energy ($\dot{\psi} > 0$) until the steady state, in which $\dot{\psi} = 0$ and all the power is dissipated, $P_{\mathrm{stress}} = \Phi_{\mathrm{diss}} > 0$. When the flow stops ($\mathbf{D} = \mathbf{0}$), the power is zero and the stored energy decreases monotonically, $\dot{\psi} = -\Phi_{\mathrm{diss}} \leq 0$.''',
+In start-up of shear the work of the flow increases the free energy ($\dot{\psi} > 0$) until the steady state, in which $\dot{\psi} = 0$ and all the power is dissipated, $P _ {\mathrm{stress}} = \Phi _ {\mathrm{diss}} > 0$. When the flow stops ($\mathbf{D} = \mathbf{0}$), the power is zero and the stored energy decreases monotonically, $\dot{\psi} = -\Phi _ {\mathrm{diss}} \leq 0$.''',
         "demo2_code": r'''heading("Demonstration 2: work, free energy and dissipation in start-up and cessation of shear")
 
 G0_cd = 4.0
@@ -704,7 +704,7 @@ $$
 \frac{dC_{xx}}{dt} = \left(2\dot{\varepsilon} - \frac{1}{\lambda}\right)C_{xx} + \frac{1}{\lambda} \implies C_{xx}^{\mathrm{steady}} = \frac{1}{1 - 2\mathrm{Wi}} \quad (\mathrm{Wi} < \tfrac{1}{2}), \qquad \mathrm{Tr}_{\mathrm{Oldroyd\text{-}B}}(\mathrm{Wi}) \equiv \frac{\tau_{xx} - \tau_{yy}}{\eta_p\dot{\varepsilon}} = \frac{3}{(1 - 2\mathrm{Wi})(1 + \mathrm{Wi})}.
 $$
 
-For $\mathrm{Wi} \to 0$ the Trouton ratio tends to the Newtonian value 3. At $\mathrm{Wi} = 1/2$ the rate of stretching by the flow, $2\dot{\varepsilon}$, equals the rate of relaxation, $1/\lambda$, and $C_{xx}$ and the extensional viscosity diverge. Two modifications available in `integrate_homogeneous_constitutive` remove this divergence:
+For $\mathrm{Wi} \to 0$ the Trouton ratio tends to the Newtonian value 3. At $\mathrm{Wi} = 1/2$ the rate of stretching by the flow, $2\dot{\varepsilon}$, equals the rate of relaxation, $1/\lambda$, and $C _ {xx}$ and the extensional viscosity diverge. Two modifications available in `integrate_homogeneous_constitutive` remove this divergence:
 1. The FENE-P model (finite extensibility with the approximation of Peterlin) replaces the relaxation term by $-\big(\frac{b - d}{b - \operatorname{tr}\mathbf{C}}\mathbf{C} - \mathbf{I}\big)/\lambda$. The trace then stays below $b$, and the Trouton ratio approaches a plateau of $2b$ at high $\mathrm{Wi}$.
 2. The Giesekus (1982) model adds the quadratic term $-\frac{\alpha}{\lambda}(\mathbf{C} - \mathbf{I})^2$, with $0 < \alpha < 1$, which stands for a drag that depends on the orientation. The Trouton ratio then tends to $2/\alpha$.''',
         "demo3_code": r'''heading("Demonstration 3: Trouton ratios of the Oldroyd-B, FENE-P and Giesekus models")
@@ -755,9 +755,9 @@ ax.legend(fontsize=8)
 plt.show()''',
         "post3_sec4_md": r'''## 4. FENE-P and Giesekus models in simple shear
 
-Both the FENE-P and the Giesekus model keep the extensional stress finite and predict shear thinning in simple shear, but they differ in the second normal stress difference $N_2 = \tau_{yy} - \tau_{zz}$:
-- In the FENE-P model the relaxation term is a scalar function times $\mathbf{C}$, so that $C_{yy} = C_{zz}$ and $N_2 = 0$ in simple shear. The model is used for dilute solutions.
-- In the Giesekus model the quadratic term couples $C_{xy}^2$ into $C_{yy}$, which becomes smaller than $C_{zz}$, so that $N_2 < 0$. The model is used for concentrated solutions and melts, with $0 < \alpha \leq 1/2$; for larger $\alpha$ the shear stress decreases with shear rate.''',
+Both the FENE-P and the Giesekus model keep the extensional stress finite and predict shear thinning in simple shear, but they differ in the second normal stress difference $N_2 = \tau _ {yy} - \tau _ {zz}$:
+- In the FENE-P model the relaxation term is a scalar function times $\mathbf{C}$, so that $C _ {yy} = C _ {zz}$ and $N_2 = 0$ in simple shear. The model is used for dilute solutions.
+- In the Giesekus model the quadratic term couples $C _ {xy}^2$ into $C _ {yy}$, which becomes smaller than $C _ {zz}$, so that $N_2 < 0$. The model is used for concentrated solutions and melts, with $0 < \alpha \leq 1/2$; for larger $\alpha$ the shear stress decreases with shear rate.''',
         "demo4_code": r'''heading("Demonstration 4: FENE-P and Giesekus models in simple shear")
 
 wi_sh_grid = np.logspace(-1.0, 1.2, 10)
@@ -799,11 +799,11 @@ label_panels(fig)
 plt.show()''',
         "post4_inside_md": r'''## Inside the algorithm
 
-The cell below prints the source of `tensors_kinematics.check_spd_conformation`. The function computes the symmetry error $\max_{i,j}\lvert C_{ij} - C_{ji}\rvert$ and the smallest eigenvalue of the symmetric part of $\mathbf{C}$, and evaluates the logarithm of the determinant as $\sum_i \ln\lambda_i$ only if that eigenvalue exceeds a tolerance.
+The cell below prints the source of `tensors_kinematics.check_spd_conformation`. The function computes the symmetry error $\max _ {i,j}\lvert C _ {ij} - C _ {ji}\rvert$ and the smallest eigenvalue of the symmetric part of $\mathbf{C}$, and evaluates the logarithm of the determinant as $\sum_i \ln\lambda_i$ only if that eigenvalue exceeds a tolerance.
 
 ### Check against the package
 
-The check below verifies the relation $\boldsymbol{\tau}_p = 2\mathbf{C}\frac{\partial\psi}{\partial\mathbf{C}} = G_0(\mathbf{C} - \mathbf{I})$ numerically. It differentiates $\psi(\mathbf{C} + \epsilon\mathbf{E}_{ij})$ by central differences in all symmetric directions $\mathbf{E}_{ij}$, for an anisotropic positive definite $\mathbf{C}$, and compares the result with $G_0(\mathbf{C} - \mathbf{I})$; the difference is below $10^{-10}$.''',
+The check below verifies the relation $\boldsymbol{\tau} _ p = 2\mathbf{C}\frac{\partial\psi}{\partial\mathbf{C}} = G_0(\mathbf{C} - \mathbf{I})$ numerically. It differentiates $\psi(\mathbf{C} + \epsilon\mathbf{E} _ {ij})$ by central differences in all symmetric directions $\mathbf{E} _ {ij}$, for an anisotropic positive definite $\mathbf{C}$, and compares the result with $G_0(\mathbf{C} - \mathbf{I})$; the difference is below $10^{-10}$.''',
         "inside_code": r'''heading("Inside the algorithm: the free energy and the stress derived from it")
 print(show_source(tensors_kinematics.check_spd_conformation))
 
@@ -839,7 +839,7 @@ assert len(atlas_01) == 1
 assert budget_err < 2e-2 and grad_err < 1e-8
 assert max(abs(x) for x in n2n1_fp) < 1e-8 and n2n1_gk[0] < -0.10
 print("All checks passed.")''',
-        "ex1_problem": r'''Check with `tensors_kinematics.integrate_homogeneous_constitutive` that the Trouton ratio $(\tau_{xx} - \tau_{yy})/(\eta_p\dot{\varepsilon})$ of an Oldroyd-B fluid is $\frac{3}{(1 - 2\mathrm{Wi})(1 + \mathrm{Wi})}$ in uniaxial extension and $\frac{4}{1 - 4\mathrm{Wi}^2}$ in planar extension, for $0.02 \le \mathrm{Wi} \le 0.40$.''',
+        "ex1_problem": r'''Check with `tensors_kinematics.integrate_homogeneous_constitutive` that the Trouton ratio $(\tau _ {xx} - \tau _ {yy})/(\eta_p\dot{\varepsilon})$ of an Oldroyd-B fluid is $\frac{3}{(1 - 2\mathrm{Wi})(1 + \mathrm{Wi})}$ in uniaxial extension and $\frac{4}{1 - 4\mathrm{Wi}^2}$ in planar extension, for $0.02 \le \mathrm{Wi} \le 0.40$.''',
         "ex1_code": r'''heading("Exercise 1: Trouton ratios in uniaxial and planar extension")
 
 wi_ex1 = np.linspace(0.02, 0.40, 9)
@@ -876,8 +876,8 @@ ax.set_title(r"Uniaxial and planar Trouton ratios")
 ax.legend(fontsize=8)
 log_ticks(ax, "y", [3, 6, 10, 20, 40])
 plt.show()''',
-        "ex1_explain": r'''**Explanation.** In planar extension ($L_{xx} = \dot{\varepsilon}$, $L_{yy} = -\dot{\varepsilon}$, $L_{zz} = 0$) the steady conformation is $C_{xx} = (1 - 2\mathrm{Wi})^{-1}$, $C_{yy} = (1 + 2\mathrm{Wi})^{-1}$, $C_{zz} = 1$, so that $C_{xx} - C_{yy} = 4\mathrm{Wi}/(1 - 4\mathrm{Wi}^2)$ and the Trouton ratio tends to 4 at low rates, against 3 in uniaxial extension. The largest rate of stretching is $\dot{\varepsilon}$ in both flows, and both ratios diverge at $\mathrm{Wi} = 1/2$. The integrator reproduces both formulas with a relative error below $4\times10^{-6}$.''',
-        "ex2_problem": r'''Take the family of tensors $\mathbf{C}(s) = \begin{bmatrix} 2.2 & s & 0 \\ s & 0.30 & 0 \\ 0 & 0 & 1.0 \end{bmatrix}$, which is positive definite for $s < s_{\mathrm{crit}} = \sqrt{2.2 \times 0.30} \approx 0.8124$. For $s$ up to 0.95 compute the leading minor $\Delta_2(s)$, the smallest eigenvalue $\lambda_{\min}(s)$, whether the Cholesky factorization fails, and the dissipation $\Phi_{\mathrm{diss}}(s)$ of the Oldroyd-B model.''',
+        "ex1_explain": r'''**Explanation.** In planar extension ($L _ {xx} = \dot{\varepsilon}$, $L _ {yy} = -\dot{\varepsilon}$, $L _ {zz} = 0$) the steady conformation is $C _ {xx} = (1 - 2\mathrm{Wi})^{-1}$, $C _ {yy} = (1 + 2\mathrm{Wi})^{-1}$, $C _ {zz} = 1$, so that $C _ {xx} - C _ {yy} = 4\mathrm{Wi}/(1 - 4\mathrm{Wi}^2)$ and the Trouton ratio tends to 4 at low rates, against 3 in uniaxial extension. The largest rate of stretching is $\dot{\varepsilon}$ in both flows, and both ratios diverge at $\mathrm{Wi} = 1/2$. The integrator reproduces both formulas with a relative error below $4\times10^{-6}$.''',
+        "ex2_problem": r'''Take the symmetric $3\times 3$ tensor family $\mathbf{C}(s)$ with non-zero entries $C _ {11} = 2.2$, $C _ {22} = 0.30$, $C _ {33} = 1.0$, and $C _ {12} = C _ {21} = s$, which is positive definite for $s < s _ {\mathrm{crit}} = \sqrt{2.2 \times 0.30} \approx 0.8124$. For $s$ up to 0.95 compute the leading minor $\Delta_2(s)$, the smallest eigenvalue $\lambda _ {\min}(s)$, whether the Cholesky factorization fails, and the dissipation $\Phi _ {\mathrm{diss}}(s)$ of the Oldroyd-B model.''',
         "ex2_code": r'''heading("Exercise 2: a conformation tensor that is not positive definite")
 
 s_crit = math.sqrt(2.2 * 0.30)
@@ -933,8 +933,8 @@ axes[1].set_title(r"Dissipation computed from $\mathbf{C}$")
 axes[1].legend(fontsize=8)
 label_panels(fig)
 plt.show()''',
-        "ex2_explain": r'''**Explanation.** When $\Delta_2$ passes through zero the smallest eigenvalue changes sign, and its contribution $(\lambda_{\min} - 1)^2/\lambda_{\min}$ to the dissipation jumps from $+\infty$ to $-\infty$. At $s = 0.95$ the smallest eigenvalue is $-0.094$, the Cholesky factorization fails and the dissipation is $-5.9$. A tensor of this kind in a flow calculation returns energy to the flow instead of dissipating it, and the calculation diverges. Replacing negative eigenvalues by a small positive number changes the stress without a physical basis; Lecture 2 avoids the problem by evolving $\boldsymbol{\Psi} = \log\mathbf{C}$.''',
-        "ex3_problem": r'''Write a fourth-order Runge–Kutta solver in NumPy for the Giesekus model ($G_0 = 2.5\ \mathrm{Pa}$, $\lambda = 0.6\ \mathrm{s}$, $\alpha = 0.3$) in start-up of shear at $5.0\ \mathrm{s}^{-1}$ followed by cessation at $t = 1.2\ \mathrm{s}$. Compare the shear stress with `integrate_homogeneous_constitutive`, and check that the dissipation $\Phi_{\mathrm{diss}}^{\mathrm{G}} = \frac{G_0}{2\lambda}\operatorname{tr}[(\mathbf{I} - \mathbf{C}^{-1})((\mathbf{C}-\mathbf{I}) + \alpha(\mathbf{C}-\mathbf{I})^2)]$ is never negative.''',
+        "ex2_explain": r'''**Explanation.** When $\Delta_2$ passes through zero the smallest eigenvalue changes sign, and its contribution $(\lambda _ {\min} - 1)^2/\lambda _ {\min}$ to the dissipation jumps from $+\infty$ to $-\infty$. At $s = 0.95$ the smallest eigenvalue is $-0.094$, the Cholesky factorization fails and the dissipation is $-5.9$. A tensor of this kind in a flow calculation returns energy to the flow instead of dissipating it, and the calculation diverges. Replacing negative eigenvalues by a small positive number changes the stress without a physical basis; Lecture 2 avoids the problem by evolving $\boldsymbol{\Psi} = \log\mathbf{C}$.''',
+        "ex3_problem": r'''Write a fourth-order Runge–Kutta solver in NumPy for the Giesekus model ($G_0 = 2.5\ \mathrm{Pa}$, $\lambda = 0.6\ \mathrm{s}$, $\alpha = 0.3$) in start-up of shear at $5.0\ \mathrm{s}^{-1}$ followed by cessation at $t = 1.2\ \mathrm{s}$. Compare the shear stress with `integrate_homogeneous_constitutive`, and check that the dissipation $\Phi _ {\mathrm{diss}}^{\mathrm{G}} = \frac{G_0}{2\lambda}\operatorname{tr}[(\mathbf{I} - \mathbf{C}^{-1})((\mathbf{C}-\mathbf{I}) + \alpha(\mathbf{C}-\mathbf{I})^2)]$ is never negative.''',
         "ex3_code": r'''heading("Exercise 3: a Runge-Kutta solver for the Giesekus model, and its dissipation")
 
 G0_g, lam_g, alpha_g = 2.5, 0.6, 0.3
@@ -975,7 +975,7 @@ for k in range(t_g.size):
     phi_hook[k] = (0.5 * G0_g / lam_g) * float(np.sum(((ev - 1.0) ** 2) / ev))
     phi_gies[k] = (0.5 * G0_g / lam_g) * float(np.sum(((ev - 1.0) ** 2) * (1.0 + alpha_g * (ev - 1.0)) / ev))
 
-print(f"Max |tau_xy(RK4) - tau_xy(engcomprheo log_psi)|: {err_tau_g:.3e} Pa")
+print(f"Max |tau_xy(RK4) - tau_xy(computational_rheology_applied log_psi)|: {err_tau_g:.3e} Pa")
 print(f"Min Giesekus dissipation: {np.min(phi_gies):.3e} W/m^3 (strictly >= 0 for alpha in [0, 1])")
 assert err_tau_g < 1e-2
 assert np.all(phi_gies >= -1e-14)
@@ -1014,7 +1014,7 @@ Fattal and Kupferman (2004) proposed to evolve the logarithm $\boldsymbol{\Psi} 
         ],
         "sec1_md": r'''## 1. Why direct integration fails: exponential profiles and polynomial approximations
 
-Near a stagnation point or a re-entrant corner, where the local rate of extension is $\dot{\varepsilon}$, the conformation tensor grows exponentially along a streamline, $\mathbf{C}(x) \propto \exp[(2\dot{\varepsilon} - 1/\lambda)x/U]$. Finite-volume and finite-element schemes and explicit time steps approximate fields by polynomials. When a polynomial represents an exponential profile on a step $\Delta x$ or $\Delta t$ that is not small, it undershoots. The undershoot is largest relative to the smallest eigenvalue, which decays as $\lambda_{\min}(\mathbf{C}) \sim e^{-\dot{\varepsilon}t}$, and it can make this eigenvalue zero or negative (`det C <= 0`); the calculation then diverges.
+Near a stagnation point or a re-entrant corner, where the local rate of extension is $\dot{\varepsilon}$, the conformation tensor grows exponentially along a streamline, $\mathbf{C}(x) \propto \exp[(2\dot{\varepsilon} - 1/\lambda)x/U]$. Finite-volume and finite-element schemes and explicit time steps approximate fields by polynomials. When a polynomial represents an exponential profile on a step $\Delta x$ or $\Delta t$ that is not small, it undershoots. The undershoot is largest relative to the smallest eigenvalue, which decays as $\lambda _ {\min}(\mathbf{C}) \sim e^{-\dot{\varepsilon}t}$, and it can make this eigenvalue zero or negative (`det C <= 0`); the calculation then diverges.
 
 Fattal and Kupferman (2004) removed both difficulties with the one-to-one map between positive definite matrices and symmetric matrices:
 
@@ -1081,7 +1081,7 @@ label_panels(fig)
 plt.show()''',
         "post1_sec2_md": r'''## 2. The log-conformation decomposition and the limit of equal eigenvalues
 
-The equation for $\boldsymbol{\Psi}$ cannot be obtained from $\dot{\mathbf{C}} = \mathbf{L}\mathbf{C} + \mathbf{C}\mathbf{L}^\top + \mathbf{f}_{\mathrm{rel}}(\mathbf{C})$ by writing $\dot{\boldsymbol{\Psi}} = \mathbf{C}^{-1}\dot{\mathbf{C}}$, because matrices do not commute ($\mathbf{L}\mathbf{C} \neq \mathbf{C}\mathbf{L}$). Fattal and Kupferman (2004) showed that for any positive definite tensor $\mathbf{C} = \mathbf{R}\boldsymbol{\Lambda}\mathbf{R}^\top$ and any velocity gradient $\mathbf{L}$ there is a unique decomposition
+The equation for $\boldsymbol{\Psi}$ cannot be obtained from $\dot{\mathbf{C}} = \mathbf{L}\mathbf{C} + \mathbf{C}\mathbf{L}^\top + \mathbf{f} _ {\mathrm{rel}}(\mathbf{C})$ by writing $\dot{\boldsymbol{\Psi}} = \mathbf{C}^{-1}\dot{\mathbf{C}}$, because matrices do not commute ($\mathbf{L}\mathbf{C} \neq \mathbf{C}\mathbf{L}$). Fattal and Kupferman (2004) showed that for any positive definite tensor $\mathbf{C} = \mathbf{R}\boldsymbol{\Lambda}\mathbf{R}^\top$ and any velocity gradient $\mathbf{L}$ there is a unique decomposition
 
 $$
 \mathbf{L} = \boldsymbol{\Omega} + \mathbf{B} + \mathbf{N}\mathbf{C}^{-1}, \qquad \boldsymbol{\Omega}^\top = -\boldsymbol{\Omega}, \qquad \mathbf{N}^\top = -\mathbf{N}, \qquad \mathbf{B}^\top = \mathbf{B}, \quad [\mathbf{B}, \mathbf{C}] = \mathbf{0}.
@@ -1099,7 +1099,7 @@ $$
 [\tilde{\boldsymbol{\Omega}}, \log\boldsymbol{\Lambda}]_{ij} = \tilde{\Omega}_{ij}(\ln\lambda_j - \ln\lambda_i) = (\lambda_j\tilde{M}_{ij} + \lambda_i\tilde{M}_{ji})\frac{\ln\lambda_j - \ln\lambda_i}{\lambda_j - \lambda_i} \xrightarrow{\lambda_j \to \lambda_i} \lambda_i(\tilde{M}_{ij} + \tilde{M}_{ji})\frac{1}{\lambda_i} = \tilde{M}_{ij} + \tilde{M}_{ji}.
 $$
 
-Together with the diagonal part, $2\tilde{B}_{ii} = 2\tilde{M}_{ii}$, this gives $[\boldsymbol{\Omega}, \boldsymbol{\Psi}] + 2\mathbf{B} \to \mathbf{L} + \mathbf{L}^\top = 2\mathbf{D}$ in the limit, without a singularity.''',
+Together with the diagonal part, $2\tilde{B} _ {ii} = 2\tilde{M} _ {ii}$, this gives $[\boldsymbol{\Omega}, \boldsymbol{\Psi}] + 2\mathbf{B} \to \mathbf{L} + \mathbf{L}^\top = 2\mathbf{D}$ in the limit, without a singularity.''',
         "demo2_code": r'''heading("Demonstration 2: the logarithm and its inverse, and the limit of equal eigenvalues")
 
 L_gen = np.array([[0.3, 2.4, -0.5], [-0.7, -0.1, 0.8], [0.2, -0.4, -0.2]])
@@ -1150,7 +1150,7 @@ plt.show()''',
 
 Two numerical experiments compare `log_psi` with `direct_euler`:
 1. Stability. The Weissenberg number is varied between 0.5 and 9.5 and the time step $\Delta t / \lambda$ between 0.10 and 1.50, ten values of each, in a flow that combines extension with a reversal. For each pair the experiment records whether $\det\mathbf{C}(t)$ stays positive during the whole run.
-2. Order of convergence. The error of `log_psi`, which uses a midpoint scheme, is measured in start-up of shear of the Oldroyd-B model at $\mathrm{Wi} = 3$ against the exact solution $\tau_{xy}(t) = \eta_p\dot{\gamma}(1 - e^{-t/\lambda})$, $N_1(t) = 2\eta_p\lambda\dot{\gamma}^2[1 - (1 + t/\lambda)e^{-t/\lambda}]$, for decreasing $\Delta t$. The expected order is 2.''',
+2. Order of convergence. The error of `log_psi`, which uses a midpoint scheme, is measured in start-up of shear of the Oldroyd-B model at $\mathrm{Wi} = 3$ against the exact solution $\tau _ {xy}(t) = \eta_p\dot{\gamma}(1 - e^{-t/\lambda})$, $N_1(t) = 2\eta_p\lambda\dot{\gamma}^2[1 - (1 + t/\lambda)e^{-t/\lambda}]$, for decreasing $\Delta t$. The expected order is 2.''',
         "demo3_code": r'''heading("Demonstration 3: stability map and order of convergence")
 
 wi_map = np.linspace(0.5, 9.5, 10)
@@ -1207,8 +1207,8 @@ plt.show()''',
         "post3_sec4_md": r'''## 4. A mixed flow at high Weissenberg number
 
 In contraction dies and in microfluidic cross-slots at high Weissenberg number a fluid element is sheared and extended at the same time. Flow birefringence measures two quantities in the $xy$ plane of such a flow:
-1. the principal stress difference $\Delta\tau = \sqrt{(\tau_{xx} - \tau_{yy})^2 + 4\tau_{xy}^2}$, which is proportional to the optical retardation by the stress-optical rule, and
-2. the extinction angle $\chi = \frac{1}{2}\arctan\!\left(\frac{2\tau_{xy}}{\tau_{xx} - \tau_{yy}}\right)$, the angle between the principal axis of the stress and the streamline.
+1. the principal stress difference $\Delta\tau = \sqrt{(\tau _ {xx} - \tau _ {yy})^2 + 4\tau _ {xy}^2}$, which is proportional to the optical retardation by the stress-optical rule, and
+2. the extinction angle $\chi = \frac{1}{2}\arctan\!\left(\frac{2\tau _ {xy}}{\tau _ {xx} - \tau _ {yy}}\right)$, the angle between the principal axis of the stress and the streamline.
 
 The demonstration integrates the FENE-P model with $b = 60$ through a pulse of shear and extension that reaches $\mathrm{Wi} = 24$, with the method `log_psi`, and checks that the trace stays below $b$ and the determinant positive.''',
         "demo4_code": r'''heading("Demonstration 4: a pulse of mixed flow at Wi = 24")
@@ -1264,7 +1264,7 @@ The cell below prints the source of `tensors_kinematics.log_conformation_decompo
 
 ### Check against the package
 
-The evolution of $\boldsymbol{\Psi}$ does not need the tensor $\mathbf{N}$, because its contributions cancel, $\mathbf{N}\mathbf{C}^{-1}\mathbf{C} + \mathbf{C}(\mathbf{N}\mathbf{C}^{-1})^\top = \mathbf{0}$. The check below constructs it nevertheless, $\tilde{N}_{ij} = \frac{\tilde{M}_{ij} + \tilde{M}_{ji}}{\lambda_j^{-1} - \lambda_i^{-1}}$, in NumPy, and verifies that $\mathbf{L} = \boldsymbol{\Omega} + \mathbf{B} + \mathbf{N}\mathbf{C}^{-1}$ holds to $10^{-13}$ and that $[\boldsymbol{\Omega}, \mathbf{C}] + 2\mathbf{B}\mathbf{C} = \mathbf{L}\mathbf{C} + \mathbf{C}\mathbf{L}^\top$.''',
+The evolution of $\boldsymbol{\Psi}$ does not need the tensor $\mathbf{N}$, because its contributions cancel, $\mathbf{N}\mathbf{C}^{-1}\mathbf{C} + \mathbf{C}(\mathbf{N}\mathbf{C}^{-1})^\top = \mathbf{0}$. The check below constructs it nevertheless, $\tilde{N} _ {ij} = \frac{\tilde{M} _ {ij} + \tilde{M} _ {ji}}{\lambda_j^{-1} - \lambda_i^{-1}}$, in NumPy, and verifies that $\mathbf{L} = \boldsymbol{\Omega} + \mathbf{B} + \mathbf{N}\mathbf{C}^{-1}$ holds to $10^{-13}$ and that $[\boldsymbol{\Omega}, \mathbf{C}] + 2\mathbf{B}\mathbf{C} = \mathbf{L}\mathbf{C} + \mathbf{C}\mathbf{L}^\top$.''',
         "inside_code": r'''heading("Inside the algorithm: the decomposition of the velocity gradient")
 print(show_source(tensors_kinematics.log_conformation_decompose))
 print(show_source(tensors_kinematics.exp_conformation))
@@ -1307,7 +1307,7 @@ assert len(atlas_02) == 1
 assert err_L_decomp < 1e-13 and err_exact_I < 1e-14
 assert np.mean(ok_log) == 1.0 and 1.90 < slope_rk2 < 2.15
 print("All checks passed.")''',
-        "ex1_problem": r'''Check numerically that the time derivative of $\exp\boldsymbol{\Psi}(t)$, approximated by the central difference $\frac{\exp(\boldsymbol{\Psi} + \epsilon\dot{\boldsymbol{\Psi}}) - \exp(\boldsymbol{\Psi} - \epsilon\dot{\boldsymbol{\Psi}})}{2\epsilon}$ with $\dot{\boldsymbol{\Psi}} = \dot{\boldsymbol{\Psi}}_{\mathrm{kin}} + \mathbf{C}^{-1}\mathbf{f}_{\mathrm{rel}}(\mathbf{C})$ from the log-conformation equation, equals the right-hand side $\mathbf{L}\mathbf{C} + \mathbf{C}\mathbf{L}^\top + \mathbf{f}_{\mathrm{rel}}(\mathbf{C})$ of the conformation equation, for the Oldroyd-B, FENE-P and Giesekus models.''',
+        "ex1_problem": r'''Check numerically that the time derivative of $\exp\boldsymbol{\Psi}(t)$, approximated by the central difference $\frac{\exp(\boldsymbol{\Psi} + \epsilon\dot{\boldsymbol{\Psi}}) - \exp(\boldsymbol{\Psi} - \epsilon\dot{\boldsymbol{\Psi}})}{2\epsilon}$ with $\dot{\boldsymbol{\Psi}} = \dot{\boldsymbol{\Psi}} _ {\mathrm{kin}} + \mathbf{C}^{-1}\mathbf{f} _ {\mathrm{rel}}(\mathbf{C})$ from the log-conformation equation, equals the right-hand side $\mathbf{L}\mathbf{C} + \mathbf{C}\mathbf{L}^\top + \mathbf{f} _ {\mathrm{rel}}(\mathbf{C})$ of the conformation equation, for the Oldroyd-B, FENE-P and Giesekus models.''',
         "ex1_code": r'''heading("Exercise 1: the log-conformation equation against the conformation equation")
 
 C_ex1 = np.array([[3.5, -1.1, 0.4], [-1.1, 1.4, -0.3], [0.4, -0.3, 0.9]], dtype=float)
@@ -1349,7 +1349,7 @@ ax.set_ylabel(r"Fréchet equivalence residual $\|\frac{d}{dt}e^{\Psi} - \dot{\ma
 ax.set_title(r"Difference between $\frac{d}{dt}e^{\mathbf{\Psi}}$ and $\dot{\mathbf{C}}$")
 log_ticks(ax, "y", [3e-10, 1e-09, 2e-09])
 plt.show()''',
-        "ex1_explain": r'''**Explanation.** The derivative of $\exp\boldsymbol{\Psi}$ equals $\mathbf{C}\dot{\boldsymbol{\Psi}}$ only when $\dot{\boldsymbol{\Psi}}$ commutes with $\boldsymbol{\Psi}$. The log-conformation equation splits $\dot{\boldsymbol{\Psi}}$ into a rotation of the principal axes, $[\boldsymbol{\Omega}, \boldsymbol{\Psi}]$, whose effect on $\mathbf{C}$ is $[\boldsymbol{\Omega}, \mathbf{C}]$, and the terms $2\mathbf{B} + \mathbf{C}^{-1}\mathbf{f}_{\mathrm{rel}}(\mathbf{C})$, which commute with $\boldsymbol{\Psi}$ because $\mathbf{f}_{\mathrm{rel}}$ is an isotropic function of $\mathbf{C}$ (the commutator $[\mathbf{C}, \mathbf{f}_{\mathrm{rel}}]$ is zero to $10^{-15}$ in the output). The two right-hand sides agree to between $3\times10^{-10}$ and $2\times10^{-9}$ for the three models; differences of this size are expected from the central difference itself.''',
+        "ex1_explain": r'''**Explanation.** The derivative of $\exp\boldsymbol{\Psi}$ equals $\mathbf{C}\dot{\boldsymbol{\Psi}}$ only when $\dot{\boldsymbol{\Psi}}$ commutes with $\boldsymbol{\Psi}$. The log-conformation equation splits $\dot{\boldsymbol{\Psi}}$ into a rotation of the principal axes, $[\boldsymbol{\Omega}, \boldsymbol{\Psi}]$, whose effect on $\mathbf{C}$ is $[\boldsymbol{\Omega}, \mathbf{C}]$, and the terms $2\mathbf{B} + \mathbf{C}^{-1}\mathbf{f} _ {\mathrm{rel}}(\mathbf{C})$, which commute with $\boldsymbol{\Psi}$ because $\mathbf{f} _ {\mathrm{rel}}$ is an isotropic function of $\mathbf{C}$ (the commutator $[\mathbf{C}, \mathbf{f} _ {\mathrm{rel}}]$ is zero to $10^{-15}$ in the output). The two right-hand sides agree to between $3\times10^{-10}$ and $2\times10^{-9}$ for the three models; differences of this size are expected from the central difference itself.''',
         "ex2_problem": r'''Compare the methods `direct_euler` and `log_psi` in a uniaxial extension that reverses: `lam = 0.22`, $\mathbf{L} = \operatorname{diag}(2.5, -1.25, -1.25)$ for $t < 1$ and $-1.8$ times this tensor for $t \ge 1$, on the grid `np.linspace(0.0, 3.0, 7)`, which has a step of 0.50. Record the smallest and the largest eigenvalue and the determinant of $\mathbf{C}$ at each step, and then reduce the step to find where `direct_euler` becomes stable.''',
         "ex2_code": r'''heading("Exercise 2: loss of positive definiteness after a reversal of the flow")
 
@@ -1400,8 +1400,8 @@ axes[1].set_title(r"Smallest determinant against the time step")
 axes[1].legend(fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=2)
 label_panels(fig)
 plt.show()''',
-        "ex2_explain": r'''**Explanation.** The explicit update of a diagonal component is $C_{ii}^{n+1} = C_{ii}^n[1 + (2L_{ii} - 1/\lambda)\Delta t] + \Delta t/\lambda$. After the reversal $L_{xx} = -4.5$, and with $\Delta t = 0.50$ the factor in brackets is $1 + (-9 - 4.55)\times 0.5 = -5.8$. The large value of $C_{xx}$ built up during the stretch therefore becomes negative in one step, and the smallest eigenvalue reaches $-35.6$. In the logarithmic variable the same compression lowers $\Psi_{xx}$, and $e^{\Psi_{xx}}$ stays positive: the smallest eigenvalue is 0.34. When the step is reduced, the direct update stays positive definite up to $\Delta t/\lambda = 0.27$ ($\Delta t = 0.06$); at $\Delta t/\lambda = 0.36$ the determinant is already negative (Figure S2.2b).''',
-        "ex3_problem": r'''Write a second-order Runge–Kutta solver of the log-conformation equation in NumPy for the FENE-P model ($\lambda = 0.75\ \mathrm{s}$, $\eta_p = 1.5\ \mathrm{Pa\cdot s}$, $b = 45$) in a three-dimensional flow with $L_{xy}(t) = 6\sin(\pi t/2)$, $L_{xx} = -0.8$, $L_{yy} = 0.3$, $L_{zz} = 0.5$ for $0 \le t \le 2.0\ \mathrm{s}$, and compare the conformation tensors with those of `tensors_kinematics.integrate_homogeneous_constitutive`.''',
+        "ex2_explain": r'''**Explanation.** The explicit update of a diagonal component is $C _ {ii}^{n+1} = C _ {ii}^n[1 + (2L _ {ii} - 1/\lambda)\Delta t] + \Delta t/\lambda$. After the reversal $L _ {xx} = -4.5$, and with $\Delta t = 0.50$ the factor in brackets is $1 + (-9 - 4.55)\times 0.5 = -5.8$. The large value of $C _ {xx}$ built up during the stretch therefore becomes negative in one step, and the smallest eigenvalue reaches $-35.6$. In the logarithmic variable the same compression lowers $\Psi _ {xx}$, and $e^{\Psi _ {xx}}$ stays positive: the smallest eigenvalue is 0.34. When the step is reduced, the direct update stays positive definite up to $\Delta t/\lambda = 0.27$ ($\Delta t = 0.06$); at $\Delta t/\lambda = 0.36$ the determinant is already negative (Figure S2.2b).''',
+        "ex3_problem": r'''Write a second-order Runge–Kutta solver of the log-conformation equation in NumPy for the FENE-P model ($\lambda = 0.75\ \mathrm{s}$, $\eta_p = 1.5\ \mathrm{Pa\cdot s}$, $b = 45$) in a three-dimensional flow with $L _ {xy}(t) = 6\sin(\pi t/2)$, $L _ {xx} = -0.8$, $L _ {yy} = 0.3$, $L _ {zz} = 0.5$ for $0 \le t \le 2.0\ \mathrm{s}$, and compare the conformation tensors with those of `tensors_kinematics.integrate_homogeneous_constitutive`.''',
         "ex3_code": r'''heading("Exercise 3: a log-conformation solver for the FENE-P model in three dimensions")
 
 lam_3, eta_p_3, b_3 = 0.75, 1.5, 45.0
@@ -1460,7 +1460,7 @@ pkg_3 = tensors_kinematics.integrate_homogeneous_constitutive(
 
 max_diff_C = float(np.max(np.abs(C_scratch - pkg_3["C_hist"])))
 min_det_3 = float(np.min(np.linalg.det(C_scratch)))
-print(f"Max |C_scratch - C_engcomprheo| across all 101 3x3 tensors: {max_diff_C:.3e}")
+print(f"Max |C_scratch - C_package| across all 101 3x3 tensors: {max_diff_C:.3e}")
 print(f"Minimum det(C) during 3-D mixed flow                      : {min_det_3:.4f} > 0")
 assert max_diff_C < 1e-11
 assert min_det_3 > 0.5
@@ -1496,7 +1496,7 @@ For a spring of finite length (the FENE spring, whose force $\mathbf{F}(\mathbf{
             r'''Write the dimensionless stochastic differential equation of a dumbbell with a Hookean, a FENE and a wormlike-chain spring.''',
             r'''Derive the cubic equation $R^3 - \lVert\mathbf{Y}\rVert R^2 - b(1 + \alpha)R + b\lVert\mathbf{Y}\rVert = 0$ of the semi-implicit scheme, show that it has one root in $[0, \sqrt{b})$, and solve it with `brownian_chains.solve_fene_cubic_radial`.''',
             r'''Compare the explicit scheme (`explicit_unsafe=True`) with the semi-implicit scheme (`explicit_unsafe=False`) in `brownian_chains.simulate_dumbbell_bd`.''',
-            r'''Compute the viscosity and the first normal stress coefficient in shear, and the stretch in extension above $\mathrm{Wi}_{\mathrm{ext}} = 1/2$.''',
+            r'''Compute the viscosity and the first normal stress coefficient in shear, and the stretch in extension above $\mathrm{Wi} _ {\mathrm{ext}} = 1/2$.''',
         ],
         "sec1_md": r'''## 1. Stochastic differential equations of dumbbells, and spring laws
 
@@ -1652,7 +1652,7 @@ label_panels(fig)
 plt.show()''',
         "post3_sec4_md": r'''## 4. Uniaxial extension: Hookean, FENE and wormlike-chain springs
 
-In Lecture 1 the stress of the Oldroyd-B model diverged in uniaxial extension at $\mathrm{Wi}_{\mathrm{ext}} = 1/2$. The demonstration follows the molecules above this value, at $\mathrm{Wi}_{\mathrm{ext}} = 1.0$ with $b = 30$. The extension of Hookean dumbbells grows exponentially without limit. FENE and wormlike-chain dumbbells reach a steady extension with $\langle Q^2 \rangle < b$.''',
+In Lecture 1 the stress of the Oldroyd-B model diverged in uniaxial extension at $\mathrm{Wi} _ {\mathrm{ext}} = 1/2$. The demonstration follows the molecules above this value, at $\mathrm{Wi} _ {\mathrm{ext}} = 1.0$ with $b = 30$. The extension of Hookean dumbbells grows exponentially without limit. FENE and wormlike-chain dumbbells reach a steady extension with $\langle Q^2 \rangle < b$.''',
         "demo4_code": r'''heading("Demonstration 4: uniaxial extension at Wi_ext = 1.0")
 
 L_ext_1 = np.diag([1.0, -0.5, -0.5])
@@ -1730,7 +1730,7 @@ assert len(atlas_03) == 1
 assert bd_safe_8["overstretched_count"] == 0 and bd_unsafe_8["overstretched_count"] > 0
 assert max_root_diff < 1e-13
 print("All checks passed.")''',
-        "ex1_problem": r'''Check by numerical quadrature, for $b$ between 6 and 200, that the equilibrium distribution $\psi_{\mathrm{eq}}(\mathbf{Q}) \propto (1 - Q^2/b)^{b/2}$ of a FENE dumbbell gives $\langle Q^2\rangle_{\mathrm{eq}} = \frac{3b}{b + 5}$, and compare with a Brownian dynamics simulation without flow (`simulate_dumbbell_bd` with $\mathbf{L} = \mathbf{0}$).''',
+        "ex1_problem": r'''Check by numerical quadrature, for $b$ between 6 and 200, that the equilibrium distribution $\psi _ {\mathrm{eq}}(\mathbf{Q}) \propto (1 - Q^2/b)^{b/2}$ of a FENE dumbbell gives $\langle Q^2\rangle _ {\mathrm{eq}} = \frac{3b}{b + 5}$, and compare with a Brownian dynamics simulation without flow (`simulate_dumbbell_bd` with $\mathbf{L} = \mathbf{0}$).''',
         "ex1_code": r'''heading("Exercise 1: equilibrium distribution of the FENE dumbbell")
 
 b_grid_ex1 = np.array([6.0, 10.0, 20.0, 40.0, 80.0, 200.0])
@@ -1780,8 +1780,8 @@ axes[1].set_title(r"Equilibrium $\langle Q^2\rangle$ against $b$")
 axes[1].legend(fontsize=8)
 label_panels(fig)
 plt.show()''',
-        "ex1_explain": r'''**Explanation.** At equilibrium the probability flux is zero, so that $\nabla\ln\psi_{\mathrm{eq}} = -\mathbf{F}(\mathbf{Q}) = -\frac{\mathbf{Q}}{1 - Q^2/b}$, which integrates to $\psi_{\mathrm{eq}}(\mathbf{Q}) \propto (1 - Q^2/b)^{b/2}$. With $u = Q^2/b$ the radial integrals are Beta functions, $B(5/2, b/2 + 1) / B(3/2, b/2 + 1) = \frac{3/2}{b/2 + 5/2}$, and $\langle Q^2\rangle_{\mathrm{eq}} = \frac{3b}{b + 5}$, which is smaller than the value 3 of a Hookean dumbbell. The quadrature agrees with the formula to $2\times10^{-14}$. The simulation with $b = 20$ gives 2.425 against 2.400, a difference of 1 % from a finite ensemble and a finite time step.''',
-        "ex2_problem": r'''Run the explicit Euler–Maruyama scheme (`explicit_unsafe=True`) and the semi-implicit scheme (`explicit_unsafe=False`) for $\mathrm{Wi} \in \{2, 5, 8, 12\}$ and $\Delta t \in \{0.02, 0.05, 0.10, 0.15\}$ with `b_ext = 25`, `n_trajectories = 500` and `t_end = 1.8`, and count the events in which a connector reaches or exceeds its maximum length, $Q \geq \sqrt{b}$.''',
+        "ex1_explain": r'''**Explanation.** At equilibrium the probability flux is zero, so that $\nabla\ln\psi _ {\mathrm{eq}} = -\mathbf{F}(\mathbf{Q}) = -\frac{\mathbf{Q}}{1 - Q^2/b}$, which integrates to $\psi _ {\mathrm{eq}}(\mathbf{Q}) \propto (1 - Q^2/b)^{b/2}$. With $u = Q^2/b$ the radial integrals are Beta functions, $B(5/2, b/2 + 1) / B(3/2, b/2 + 1) = \frac{3/2}{b/2 + 5/2}$, and $\langle Q^2\rangle _ {\mathrm{eq}} = \frac{3b}{b + 5}$, which is smaller than the value 3 of a Hookean dumbbell. The quadrature agrees with the formula to $2\times10^{-14}$. The simulation with $b = 20$ gives 2.425 against 2.400, a difference of 1 % from a finite ensemble and a finite time step.''',
+        "ex2_problem": r'''Run the explicit Euler–Maruyama scheme (`explicit_unsafe=True`) and the semi-implicit scheme (`explicit_unsafe=False`) for $\mathrm{Wi} \in \lbrace 2, 5, 8, 12 \rbrace$ and $\Delta t \in \lbrace 0.02, 0.05, 0.10, 0.15 \rbrace$ with `b_ext = 25`, `n_trajectories = 500` and `t_end = 1.8`, and count the events in which a connector reaches or exceeds its maximum length, $Q \geq \sqrt{b}$.''',
         "ex2_code": r'''heading("Exercise 2: overstretched connectors with the explicit Euler scheme")
 
 wi_grid_2 = [2.0, 5.0, 8.0, 12.0]
@@ -1827,7 +1827,7 @@ axes[1].legend(fontsize=8)
 label_panels(fig)
 plt.show()''',
         "ex2_explain": r'''**Explanation.** A Gaussian random displacement is unbounded, so an explicit step of any size moves a strongly stretched dumbbell beyond $Q = \sqrt{b}$ with a non-zero probability. Beyond that length $1 - Q^2/b$ is negative and the spring force points outwards. The explicit scheme produces 5835 such events in the 16 runs, 541 of them at $\mathrm{Wi} = 8$ and $\Delta t = 0.10$. The semi-implicit scheme produces none: it evaluates the spring force at the new length, and the cubic equation for that length has exactly one root between 0 and $\sqrt{b}$. No rejection or reflection of steps is needed.''',
-        "ex3_problem": r'''Write a vectorized semi-implicit Brownian dynamics solver for FENE dumbbells in NumPy ($b = 36$, $\mathrm{Wi} = 5.0$, 3000 trajectories, $0 \le t \le 3.0$), and compare $\langle Q^2\rangle(t)$, $\tau_{xy}(t)$ and $N_1(t)$ with `brownian_chains.simulate_dumbbell_bd`; the two should agree within 3 %.''',
+        "ex3_problem": r'''Write a vectorized semi-implicit Brownian dynamics solver for FENE dumbbells in NumPy ($b = 36$, $\mathrm{Wi} = 5.0$, 3000 trajectories, $0 \le t \le 3.0$), and compare $\langle Q^2\rangle(t)$, $\tau _ {xy}(t)$ and $N_1(t)$ with `brownian_chains.simulate_dumbbell_bd`; the two should agree within 3 %.''',
         "ex3_code": r'''heading("Exercise 3: a vectorized semi-implicit solver for FENE dumbbells")
 
 b_s3, wi_s3, n_s3 = 36.0, 5.0, 3500
@@ -1882,8 +1882,8 @@ pkg_s3 = brownian_chains.simulate_dumbbell_bd(
 # ensemble steady means agree within standard Monte Carlo error (~1-2%):
 rel_q2 = abs(float(np.mean(q2_sc[50:])) - float(np.mean(pkg_s3["mean_Q2"][50:]))) / float(np.mean(pkg_s3["mean_Q2"][50:]))
 rel_txy = abs(float(np.mean(txy_sc[50:])) - float(np.mean(pkg_s3["tau_xy"][50:]))) / float(np.mean(pkg_s3["tau_xy"][50:]))
-print(f"Steady <Q^2>: this solver={np.mean(q2_sc[50:]):.3f} against engcomprheo={np.mean(pkg_s3['mean_Q2'][50:]):.3f} (rel diff={rel_q2:.3f})")
-print(f"Steady tau_xy: this solver={np.mean(txy_sc[50:]):.3f} against engcomprheo={np.mean(pkg_s3['tau_xy'][50:]):.3f} (rel diff={rel_txy:.3f})")
+print(f"Steady <Q^2>: this solver={np.mean(q2_sc[50:]):.3f} against package={np.mean(pkg_s3['mean_Q2'][50:]):.3f} (rel diff={rel_q2:.3f})")
+print(f"Steady tau_xy: this solver={np.mean(txy_sc[50:]):.3f} against package={np.mean(pkg_s3['tau_xy'][50:]):.3f} (rel diff={rel_txy:.3f})")
 assert rel_q2 < 0.03 and rel_txy < 0.04
 assert float(np.max(q2_sc)) < b_s3
 
@@ -1909,13 +1909,13 @@ plt.show()''',
         "num": r'''04''',
         "slug": r'''04_kramers_stress_control_variates''',
         "title": r'''4. The Kramers stress and variance reduction with control variates''',
-        "hook": r'''The stress of an ensemble of dumbbells is an average of $\mathbf{Q}\mathbf{F}$ over the trajectories (the Kramers expression). At equilibrium each component of this product fluctuates with a standard deviation of order 1 in units of $n_p k_B T$, while the shear stress at a Weissenberg number of 0.05 is about 0.05 in the same units. With 2000 trajectories the statistical error is then about half of the signal. Because the error decreases as $N_{\mathrm{tr}}^{-1/2}$, an error ten times smaller needs a hundred times more trajectories.
+        "hook": r'''The stress of an ensemble of dumbbells is an average of $\mathbf{Q}\mathbf{F}$ over the trajectories (the Kramers expression). At equilibrium each component of this product fluctuates with a standard deviation of order 1 in units of $n_p k_B T$, while the shear stress at a Weissenberg number of 0.05 is about 0.05 in the same units. With 2000 trajectories the statistical error is then about half of the signal. Because the error decreases as $N _ {\mathrm{tr}}^{-1/2}$, an error ten times smaller needs a hundred times more trajectories.
 
 A control variate removes most of this error at little cost. A Hookean dumbbell, whose stress is known exactly, is simulated with the same random numbers as the FENE dumbbell; the difference between its simulated and its exact stress estimates the statistical error, which is then subtracted. This lecture derives the method and measures the reduction of the variance.''',
         "objectives": [
-            r'''Write the Kramers expression $\boldsymbol{\tau}_p = n_p\langle \mathbf{Q}\otimes\mathbf{F}(\mathbf{Q})\rangle - n_p k_B T\,\mathbf{I}$ and explain why its relative statistical error grows as the Weissenberg number decreases.''',
+            r'''Write the Kramers expression $\boldsymbol{\tau} _ p = n_p\langle \mathbf{Q}\otimes\mathbf{F}(\mathbf{Q})\rangle - n_p k_B T\,\mathbf{I}$ and explain why its relative statistical error grows as the Weissenberg number decreases.''',
             r'''Derive the Hookean control variate driven by the same random numbers, and measure the variance reduction factor with `brownian_chains.simulate_dumbbell_bd`.''',
-            r'''Check that the standard error decreases as $N_{\mathrm{tr}}^{-1/2}$ and that the variance reduction factor is $(1 - \rho^2)^{-1}$, with $\rho$ the correlation between the two stresses.''',
+            r'''Check that the standard error decreases as $N _ {\mathrm{tr}}^{-1/2}$ and that the variance reduction factor is $(1 - \rho^2)^{-1}$, with $\rho$ the correlation between the two stresses.''',
             r'''Show that a control variate with independent random numbers increases the variance.''',
         ],
         "sec1_md": r'''## 1. The Kramers expression and its statistical error at low Weissenberg number
@@ -1926,15 +1926,15 @@ $$
 \boldsymbol{\tau}_p(t) = \langle \mathbf{Q}(t) \otimes \mathbf{F}(\mathbf{Q}(t)) \rangle - \mathbf{I} \approx \frac{1}{N_{\mathrm{tr}}}\sum_{m=1}^{N_{\mathrm{tr}}} \left[\mathbf{Q}^{(m)}(t)\mathbf{F}(\mathbf{Q}^{(m)}(t))^\top - \mathbf{I}\right].
 $$
 
-At rest $\langle Q_x F_y \rangle = 0$, but the variance $\operatorname{Var}(Q_x F_y) = \langle Q_x^2 F_y^2 \rangle$ is about 1. The standard error of the shear stress from $N_{\mathrm{tr}}$ trajectories is therefore about $N_{\mathrm{tr}}^{-1/2}$, whatever the Weissenberg number, and the ratio of the stress to its error decreases as $\mathrm{Wi}\sqrt{N_{\mathrm{tr}}}$ when $\mathrm{Wi} \to 0$.
+At rest $\langle Q_x F_y \rangle = 0$, but the variance $\operatorname{Var}(Q_x F_y) = \langle Q_x^2 F_y^2 \rangle$ is about 1. The standard error of the shear stress from $N _ {\mathrm{tr}}$ trajectories is therefore about $N _ {\mathrm{tr}}^{-1/2}$, whatever the Weissenberg number, and the ratio of the stress to its error decreases as $\mathrm{Wi}\sqrt{N _ {\mathrm{tr}}}$ when $\mathrm{Wi} \to 0$.
 
-To remove this error without a closure approximation, a Hookean dumbbell $\mathbf{Q}_{\mathrm{cv}}^{(m)}(t)$ is simulated next to each trajectory $m$, with the same random increments $d\mathbf{W}^{(m)}(t)$. The exact second moment of Hookean dumbbells, $\mathbf{C}_{\mathrm{det}}$, obeys the deterministic equation $\dot{\mathbf{C}}_{\mathrm{det}} = \mathbf{L}\mathbf{C}_{\mathrm{det}} + \mathbf{C}_{\mathrm{det}}\mathbf{L}^\top - (\mathbf{C}_{\mathrm{det}} - \mathbf{I})$ and is integrated alongside. The estimator of the stress is
+To remove this error without a closure approximation, a Hookean dumbbell $\mathbf{Q} _ {\mathrm{cv}}^{(m)}(t)$ is simulated next to each trajectory $m$, with the same random increments $d\mathbf{W}^{(m)}(t)$. The exact second moment of Hookean dumbbells, $\mathbf{C} _ {\mathrm{det}}$, obeys the deterministic equation $\dot{\mathbf{C}} _ {\mathrm{det}} = \mathbf{L}\mathbf{C} _ {\mathrm{det}} + \mathbf{C} _ {\mathrm{det}}\mathbf{L}^\top - (\mathbf{C} _ {\mathrm{det}} - \mathbf{I})$ and is integrated alongside. The estimator of the stress is
 
 $$
 \hat{\tau}_{xy}(t) = \frac{1}{N_{\mathrm{tr}}}\sum_{m=1}^{N_{\mathrm{tr}}} \Bigl[\underbrace{Q_x^{(m)} F_y(\mathbf{Q}^{(m)})}_{\text{Unbiased nonlinear virial}} - \beta^*\bigl(\underbrace{Q_{\mathrm{cv},x}^{(m)} Q_{\mathrm{cv},y}^{(m)} - C_{\mathrm{det},xy}(t)}_{\text{Exact mean zero}}\bigr)\Bigr], \qquad \beta^* = \frac{\operatorname{Cov}(\tau_{\mathrm{raw}}, \tau_{\mathrm{cv}})}{\operatorname{Var}(\tau_{\mathrm{cv}})}.
 $$
 
-The expectation of $Q_{\mathrm{cv},x} Q_{\mathrm{cv},y} - C_{\mathrm{det},xy}$ is zero, so the estimator $\hat{\tau}_{xy}$ is unbiased for the FENE and wormlike-chain springs. Its variance is smaller than that of the plain estimator by the variance reduction factor $\mathrm{VRF} = (1 - \rho^2)^{-1}$, where $\rho$ is the correlation between the two terms.''',
+The expectation of $Q _ {\mathrm{cv},x} Q _ {\mathrm{cv},y} - C _ {\mathrm{det},xy}$ is zero, so the estimator $\hat{\tau} _ {xy}$ is unbiased for the FENE and wormlike-chain springs. Its variance is smaller than that of the plain estimator by the variance reduction factor $\mathrm{VRF} = (1 - \rho^2)^{-1}$, where $\rho$ is the correlation between the two terms.''',
         "demo1_code": r'''heading("Demonstration 1: shear stress with and without the control variate at Wi = 0.08")
 
 t_cv = np.linspace(0.0, 3.0, 61)
@@ -1977,9 +1977,9 @@ axes[1].set_title(r"Standard error")
 axes[1].legend(fontsize=8.5)
 label_panels(fig)
 plt.show()''',
-        "post1_sec2_md": r'''## 2. The Hookean control variate and the $N_{\mathrm{tr}}^{-1/2}$ law
+        "post1_sec2_md": r'''## 2. The Hookean control variate and the $N _ {\mathrm{tr}}^{-1/2}$ law
 
-A first test applies `control_variate=True` to an ensemble of Hookean dumbbells (`model="hookean"`). The control variate is then identical to the simulated dumbbell at every step, $\mathbf{Q}^{(m)}(t) = \mathbf{Q}_{\mathrm{cv}}^{(m)}(t)$, so that $\rho = 1$, the optimal weight is $\beta^* = 1$, and the fluctuations cancel completely. What remains is the deterministic solution $\tau_{xy}(t) = \mathrm{Wi}(1 - e^{-t})$, reproduced to better than $10^{-4}$ even with a very small ensemble. For FENE springs the cancellation is incomplete; the remaining error still decreases as $N_{\mathrm{tr}}^{-1/2}$, with a much smaller prefactor.''',
+A first test applies `control_variate=True` to an ensemble of Hookean dumbbells (`model="hookean"`). The control variate is then identical to the simulated dumbbell at every step, $\mathbf{Q}^{(m)}(t) = \mathbf{Q} _ {\mathrm{cv}}^{(m)}(t)$, so that $\rho = 1$, the optimal weight is $\beta^{\ast} = 1$, and the fluctuations cancel completely. What remains is the deterministic solution $\tau _ {xy}(t) = \mathrm{Wi}(1 - e^{-t})$, reproduced to better than $10^{-4}$ even with a very small ensemble. For FENE springs the cancellation is incomplete; the remaining error still decreases as $N _ {\mathrm{tr}}^{-1/2}$, with a much smaller prefactor.''',
         "demo2_code": r'''heading("Demonstration 2: the Hookean dumbbell and the dependence of the standard error on N_tr")
 
 bd_hook_cv = brownian_chains.simulate_dumbbell_bd(
@@ -2062,7 +2062,7 @@ ax.legend(fontsize=8.5)
 plt.show()''',
         "post3_sec4_md": r'''## 4. Flow curves from low to high Weissenberg number
 
-With the control variate, flow curves can be computed from the Newtonian plateau ($\mathrm{Wi} = 0.05$) up to $\mathrm{Wi} = 4.5$ with $N_{\mathrm{tr}} = 650$ dumbbells for each point, with errors small enough to distinguish Hookean, FENE and wormlike-chain springs.''',
+With the control variate, flow curves can be computed from the Newtonian plateau ($\mathrm{Wi} = 0.05$) up to $\mathrm{Wi} = 4.5$ with $N _ {\mathrm{tr}} = 650$ dumbbells for each point, with errors small enough to distinguish Hookean, FENE and wormlike-chain springs.''',
         "demo4_code": r'''heading("Demonstration 4: flow curves from Wi = 0.05 to Wi = 4.5")
 
 wi_fc = np.array([0.05, 0.15, 0.45, 1.5, 4.5])
@@ -2112,7 +2112,7 @@ The cell below prints the source of `brownian_chains.simulate_dumbbell_bd`. The 
 
 ### Check against the package
 
-The check below verifies the identity $\operatorname{Var}(X - \beta^* Y) = (1 - \rho_{XY}^2)\operatorname{Var}(X)$ in NumPy for coupled ensembles of FENE and Hookean dumbbells: the measured ratio of variances equals `1 / (1 - rho^2)` to rounding error.''',
+The check below verifies the identity $\operatorname{Var}(X - \beta^{\ast} Y) = (1 - \rho _ {XY}^2)\operatorname{Var}(X)$ in NumPy for coupled ensembles of FENE and Hookean dumbbells: the measured ratio of variances equals `1 / (1 - rho^2)` to rounding error.''',
         "inside_code": r'''heading("Inside the algorithm: the variance reduction factor and 1/(1 - rho^2)")
 print(show_source(brownian_chains.simulate_dumbbell_bd))
 
@@ -2155,7 +2155,7 @@ assert len(atlas_04) == 1
 assert vrf_achieved > 15.0 and hook_err < 1e-4
 assert abs(var_ratio_emp - var_ratio_theo) < 1e-10
 print("All checks passed.")''',
-        "ex1_problem": r'''Check by radial quadrature that for a FENE dumbbell with $b = 15$, although $\langle Q^2\rangle_{\mathrm{eq}} = \frac{3b}{b+5} = 2.25$ is smaller than 3, the mean $\langle \mathbf{Q}\cdot\mathbf{F}(\mathbf{Q})\rangle_{\mathrm{eq}}$ equals 3 (that is, $\langle Q_i F_j\rangle_{\mathrm{eq}} = \delta_{ij}$), so that the Kramers expression gives zero polymer stress at rest. Repeat for other values of $b$.''',
+        "ex1_problem": r'''Check by radial quadrature that for a FENE dumbbell with $b = 15$, although $\langle Q^2\rangle _ {\mathrm{eq}} = \frac{3b}{b+5} = 2.25$ is smaller than 3, the mean $\langle \mathbf{Q}\cdot\mathbf{F}(\mathbf{Q})\rangle _ {\mathrm{eq}}$ equals 3 (that is, $\langle Q_i F_j\rangle _ {\mathrm{eq}} = \delta _ {ij}$), so that the Kramers expression gives zero polymer stress at rest. Repeat for other values of $b$.''',
         "ex1_code": r'''heading("Exercise 1: the equilibrium mean of Q.F for the FENE spring")
 
 b_vals_eq = np.array([8.0, 15.0, 30.0, 60.0, 120.0])
@@ -2186,8 +2186,8 @@ ax.set_title(r"$\langle\mathbf{Q}\cdot\mathbf{F}\rangle_{\mathrm{eq}}$ and $\lan
 ax.legend(fontsize=8.5)
 log_ticks(ax, "x", [8, 15, 30, 60, 120])
 plt.show()''',
-        "ex1_explain": r'''**Explanation.** Integration by parts gives $\int Q_i \frac{\partial U}{\partial Q_j} e^{-U}\,d^3\mathbf{Q} = \delta_{ij}\int e^{-U}\,d^3\mathbf{Q}$ whenever $e^{-U}$ vanishes on the boundary, as $(1 - Q^2/b)^{b/2}$ does at $Q = \sqrt{b}$. Finite extensibility reduces $\langle Q^2\rangle_{\mathrm{eq}}$, and the larger spring force compensates exactly: the quadrature gives 3.00000000 at $b = 15$ and differs from 3 by at most $2\times10^{-14}$ for the other values of $b$. The result holds for any spring law, which is why the isotropic term of the Kramers expression is $-\mathbf{I}$ for all of them.''',
-        "ex2_problem": r'''Show the effect of a control variate that is not driven by the same random numbers as the simulation. At $\mathrm{Wi} = 0.08$, $b = 40$ and 1500 trajectories compare (1) the FENE simulation alone (`seed=12`), (2) the Hookean control variate with the same random numbers (`seed=12`), and (3) an estimator that subtracts an independent Hookean simulation (`seed=99`) and adds the exact Hookean result $C_{\mathrm{det},xy}(t)$. Compute the variance reduction factor of (2) and of (3).''',
+        "ex1_explain": r'''**Explanation.** Integration by parts gives $\int Q_i \frac{\partial U}{\partial Q_j} e^{-U}\,d^3\mathbf{Q} = \delta _ {ij}\int e^{-U}\,d^3\mathbf{Q}$ whenever $e^{-U}$ vanishes on the boundary, as $(1 - Q^2/b)^{b/2}$ does at $Q = \sqrt{b}$. Finite extensibility reduces $\langle Q^2\rangle _ {\mathrm{eq}}$, and the larger spring force compensates exactly: the quadrature gives 3.00000000 at $b = 15$ and differs from 3 by at most $2\times10^{-14}$ for the other values of $b$. The result holds for any spring law, which is why the isotropic term of the Kramers expression is $-\mathbf{I}$ for all of them.''',
+        "ex2_problem": r'''Show the effect of a control variate that is not driven by the same random numbers as the simulation. At $\mathrm{Wi} = 0.08$, $b = 40$ and 1500 trajectories compare (1) the FENE simulation alone (`seed=12`), (2) the Hookean control variate with the same random numbers (`seed=12`), and (3) an estimator that subtracts an independent Hookean simulation (`seed=99`) and adds the exact Hookean result $C _ {\mathrm{det},xy}(t)$. Compute the variance reduction factor of (2) and of (3).''',
         "ex2_code": r'''heading("Exercise 2: a control variate with independent random numbers")
 
 t_bug = np.linspace(0.0, 3.0, 61)
@@ -2235,7 +2235,7 @@ axes[1].set_title(r"Variance reduction factor")
 label_panels(fig)
 plt.show()''',
         "ex2_explain": r'''**Explanation.** For a weight of 1, $\operatorname{Var}(X - Y) = \operatorname{Var}(X) + \operatorname{Var}(Y) - 2\operatorname{Cov}(X, Y)$. With independent random numbers the covariance is zero and the variances add: the variance is 1.9 times that of the simulation alone (a reduction factor of 0.53), at twice the cost. With the same random numbers the variance falls by a factor of 89. The function `simulate_dumbbell_bd` computes the weight as `Cov(raw, cv) / Var(cv)`, which tends to zero when the two simulations are uncorrelated, so the estimator of the package does not increase the variance in that case.''',
-        "ex3_problem": r'''Use the control variate (`model="fene"`, `b_ext=80`, `n_trajectories=1600`) to simulate small-amplitude oscillatory shear, $\dot{\gamma}(t) = \gamma_0\omega\cos(\omega t)$ with $\gamma_0 = 0.08$ and $\omega \in \{0.4, 1.0, 2.5\}$. Obtain $G'(\omega)$ and $G''(\omega)$ by projecting the stress of the steady cycles on $\sin(\omega t)$ and $\cos(\omega t)$, and compare them with the Maxwell moduli $G_{\mathrm{eff}}\frac{(\omega\lambda_{\mathrm{eff}})^2}{1 + (\omega\lambda_{\mathrm{eff}})^2}$ and $G_{\mathrm{eff}}\frac{\omega\lambda_{\mathrm{eff}}}{1 + (\omega\lambda_{\mathrm{eff}})^2}$ of a Hookean dumbbell with effective constants.''',
+        "ex3_problem": r'''Use the control variate (`model="fene"`, `b_ext=80`, `n_trajectories=1600`) to simulate small-amplitude oscillatory shear, $\dot{\gamma}(t) = \gamma_0\omega\cos(\omega t)$ with $\gamma_0 = 0.08$ and $\omega \in \lbrace 0.4, 1.0, 2.5 \rbrace$. Obtain $G'(\omega)$ and $G''(\omega)$ by projecting the stress of the steady cycles on $\sin(\omega t)$ and $\cos(\omega t)$, and compare them with the Maxwell moduli $G _ {\mathrm{eff}}\frac{(\omega\lambda _ {\mathrm{eff}})^2}{1 + (\omega\lambda _ {\mathrm{eff}})^2}$ and $G _ {\mathrm{eff}}\frac{\omega\lambda _ {\mathrm{eff}}}{1 + (\omega\lambda _ {\mathrm{eff}})^2}$ of a Hookean dumbbell with effective constants.''',
         "ex3_code": r'''heading("Exercise 3: storage and loss moduli from oscillatory shear with a control variate")
 
 gam0 = 0.08
@@ -2299,19 +2299,19 @@ A simulation with hydrodynamic interaction needs a square root of the mobility m
         ],
         "sec1_md": r'''## 1. Relaxation times of Rouse and Zimm chains
 
-A linear polymer is modelled as $N$ beads at the positions $\mathbf{R}_1, \dots, \mathbf{R}_N$, joined by $N - 1$ Hookean springs, in units in which $H = 1$, $k_B T = 1$ and $\zeta = 1$. In the model of Rouse (1953) each bead has its own friction and the beads do not interact through the solvent ($\mathbf{D}_{ij} = \delta_{ij}\mathbf{I}$). The motion of the chain then separates into the modes of the $N \times N$ connectivity matrix $\mathbf{A}_{\mathrm{Rouse}}$, whose non-zero eigenvalues ($p = 1, \dots, N - 1$) are known in closed form:
+A linear polymer is modelled as $N$ beads at the positions $\mathbf{R} _ 1, \dots, \mathbf{R} _ N$, joined by $N - 1$ Hookean springs, in units in which $H = 1$, $k_B T = 1$ and $\zeta = 1$. In the model of Rouse (1953) each bead has its own friction and the beads do not interact through the solvent ($\mathbf{D} _ {ij} = \delta _ {ij}\mathbf{I}$). The motion of the chain then separates into the modes of the $N \times N$ connectivity matrix $\mathbf{A} _ {\mathrm{Rouse}}$, whose non-zero eigenvalues ($p = 1, \dots, N - 1$) are known in closed form:
 
 $$
 \mu_p = 4\sin^2\!\left(\frac{p\pi}{2N}\right), \qquad \tau_p^{\mathrm{Rouse}} = \frac{1}{2\mu_p} = \frac{1}{8\sin^2\!\left(\frac{p\pi}{2N}\right)} \underset{p \ll N}{\approx} \frac{N^2}{2\pi^2 p^2}.
 $$
 
-In a dilute solution the motion of one bead moves the solvent at the positions of the others. Zimm (1956) introduced the hydrodynamic interaction parameter $h^* = \frac{\zeta}{\eta_s\sqrt{36\pi^3 k_B T / H}} = \frac{a}{\sqrt{\pi k_B T / H}}$, which is at most about 0.25, and replaced the hydrodynamic interaction tensor by its average at equilibrium. For a Gaussian chain $\langle 1/r_{ij}\rangle \propto \lvert i - j\rvert^{-1/2}$, which gives the matrix
+In a dilute solution the motion of one bead moves the solvent at the positions of the others. Zimm (1956) introduced the hydrodynamic interaction parameter $h^{\ast} = \frac{\zeta}{\eta_s\sqrt{36\pi^3 k_B T / H}} = \frac{a}{\sqrt{\pi k_B T / H}}$, which is at most about 0.25, and replaced the hydrodynamic interaction tensor by its average at equilibrium. For a Gaussian chain $\langle 1/r _ {ij}\rangle \propto \lvert i - j\rvert^{-1/2}$, which gives the matrix
 
 $$
 H_{ij} = \delta_{ij} + (1 - \delta_{ij})\,\frac{\sqrt{2}\,h^*}{\sqrt{\lvert i - j\rvert}}, \qquad \tau_p^{\mathrm{Zimm}} = \frac{1}{2 a_p},
 $$
 
-where $a_p$ are the non-zero eigenvalues of $\mathbf{H}\mathbf{A}_{\mathrm{Rouse}}$. The function `simulate_rouse_zimm_chain_bd` returns these relaxation times. For long chains the longest one grows as $\tau_1 \propto N^{3/2}$, against $\tau_1 \propto N^2$ for the Rouse chain. For short chains the difference is small, and the fast modes of the Zimm chain are slower than those of the Rouse chain at the same bead friction.''',
+where $a_p$ are the non-zero eigenvalues of $\mathbf{H}\mathbf{A} _ {\mathrm{Rouse}}$. The function `simulate_rouse_zimm_chain_bd` returns these relaxation times. For long chains the longest one grows as $\tau_1 \propto N^{3/2}$, against $\tau_1 \propto N^2$ for the Rouse chain. For short chains the difference is small, and the fast modes of the Zimm chain are slower than those of the Rouse chain at the same bead friction.''',
         "demo1_code": r'''heading("Demonstration 1: relaxation times of Rouse and Zimm chains")
 
 N8 = 8
@@ -2366,13 +2366,13 @@ plt.show()''',
 
 In a simulation with hydrodynamic interaction (Ermak and McCammon, 1978) the random displacements of the beads are correlated: they are $\sqrt{2 k_B T \Delta t}\,\mathbf{B}\,\Delta\mathbf{W}$, where the matrix $\mathbf{B}$ satisfies $\mathbf{D} = \mathbf{B}\mathbf{B}^\top$ and $\mathbf{D}$ is the $3N \times 3N$ mobility matrix. A real matrix $\mathbf{B}$ exists only if $\mathbf{D}$ is positive semi-definite.
 
-The Oseen tensor, $\mathbf{D}_{ij}^{\mathrm{Oseen}} = \frac{1}{8\pi\eta_s r_{ij}}(\mathbf{I} + \hat{\mathbf{r}}_{ij}\hat{\mathbf{r}}_{ij})$, treats beads of radius $a$ as points. When two beads are closer than $r_{ij} = 1.5a$, the coupling between them exceeds the mobility $(6\pi\eta_s a)^{-1}$ of a single bead, and the mobility matrix has a negative eigenvalue. Rotne and Prager (1969) and Yamakawa (1970) derived the mobility of two spheres of finite radius $a$:
+The Oseen tensor, $\mathbf{D} _ {ij}^{\mathrm{Oseen}} = \frac{1}{8\pi\eta_s r _ {ij}}(\mathbf{I} + \hat{\mathbf{r}} _ {ij}\hat{\mathbf{r}} _ {ij})$, treats beads of radius $a$ as points. When two beads are closer than $r _ {ij} = 1.5a$, the coupling between them exceeds the mobility $(6\pi\eta_s a)^{-1}$ of a single bead, and the mobility matrix has a negative eigenvalue. Rotne and Prager (1969) and Yamakawa (1970) derived the mobility of two spheres of finite radius $a$:
 
 $$
 \mathbf{D}_{ij}^{\mathrm{RPY}} = \frac{1}{6\pi\eta_s a}\begin{cases} \frac{3a}{4r_{ij}}\!\left[\left(1 + \frac{2a^2}{3r_{ij}^2}\right)\mathbf{I} + \left(1 - \frac{2a^2}{r_{ij}^2}\right)\hat{\mathbf{r}}_{ij}\hat{\mathbf{r}}_{ij}\right], & r_{ij} \geq 2a, \\ \left(1 - \frac{9r_{ij}}{32a}\right)\mathbf{I} + \frac{3r_{ij}}{32a}\hat{\mathbf{r}}_{ij}\hat{\mathbf{r}}_{ij}, & r_{ij} < 2a, \end{cases}
 $$
 
-This mobility is positive definite at all distances, and it is continuous with a continuous first derivative at $r_{ij} = 2a$.''',
+This mobility is positive definite at all distances, and it is continuous with a continuous first derivative at $r _ {ij} = 2a$.''',
         "demo2_code": r'''heading("Demonstration 2: the Rotne-Prager-Yamakawa and Oseen mobilities of two beads")
 
 r_over_a = np.linspace(0.08, 4.0, 120)
@@ -2468,11 +2468,11 @@ label_panels(fig)
 plt.show()''',
         "post3_sec4_md": r'''## 4. Dynamic moduli: the slopes 1/2 and 2/3
 
-Each mode contributes a Maxwell element to the moduli, $G'(\omega) = n_c k_B T \sum_{p=1}^{N-1} \frac{(\omega\tau_p)^2}{1 + (\omega\tau_p)^2}$ and $G''(\omega) = n_c k_B T \sum_{p=1}^{N-1} \frac{\omega\tau_p}{1 + (\omega\tau_p)^2}$. At frequencies between the inverse of the longest and of the shortest relaxation time ($\tau_{N-1} \ll \omega^{-1} \ll \tau_1$) the sums give power laws in the limit of long chains:
+Each mode contributes a Maxwell element to the moduli, $G'(\omega) = n_c k_B T \sum _ {p=1}^{N-1} \frac{(\omega\tau_p)^2}{1 + (\omega\tau_p)^2}$ and $G''(\omega) = n_c k_B T \sum _ {p=1}^{N-1} \frac{\omega\tau_p}{1 + (\omega\tau_p)^2}$. At frequencies between the inverse of the longest and of the shortest relaxation time ($\tau _ {N-1} \ll \omega^{-1} \ll \tau_1$) the sums give power laws in the limit of long chains:
 - Rouse (`h* = 0`): $\tau_p \propto p^{-2}$ gives $G'(\omega) \approx G''(\omega) \propto \omega^{1/2}$, with a phase angle of $45^\circ$.
 - Zimm (`h* > 0`): $\tau_p \propto p^{-3/2}$ gives $G'(\omega)$ and $G''(\omega) \propto \omega^{2/3}$, with a phase angle of $60^\circ$.
 
-A chain of 100 beads is still some way from this limit: the fitted slopes of $G'$ and $G''$ lie on either side of the limiting value, so the demonstration fits the slope of $|G^*| = \sqrt{G'^2 + G''^2}$.''',
+A chain of 100 beads is still some way from this limit: the fitted slopes of $G'$ and $G''$ lie on either side of the limiting value, so the demonstration fits the slope of $|G^{\ast}| = \sqrt{G'^2 + G''^2}$.''',
         "demo4_code": r'''heading("Demonstration 4: dynamic moduli of 100-bead Rouse and Zimm chains")
 
 N_long = 100
@@ -2525,11 +2525,11 @@ label_panels(fig)
 plt.show()''',
         "post4_inside_md": r'''## Inside the algorithm
 
-The cell below prints the source of `brownian_chains.rpy_mobility_tensor`. When the mobility $\mathbf{D}(\mathbf{R})$ depends on the configuration, the stochastic differential equation in the Itô form needs the additional drift $k_B T (\nabla_{\mathbf{R}}\cdot\mathbf{D})\,dt$ for the simulation to sample the Boltzmann distribution. The function `simulate_rouse_zimm_chain_bd` contains no such term, for the reason given below.
+The cell below prints the source of `brownian_chains.rpy_mobility_tensor`. When the mobility $\mathbf{D}(\mathbf{R})$ depends on the configuration, the stochastic differential equation in the Itô form needs the additional drift $k_B T (\nabla _ {\mathbf{R}}\cdot\mathbf{D})\,dt$ for the simulation to sample the Boltzmann distribution. The function `simulate_rouse_zimm_chain_bd` contains no such term, for the reason given below.
 
 ### Check against the package
 
-The velocity field of Stokes flow is divergence free, and as a consequence $\sum_{j=1}^N \frac{\partial D_{ij,\alpha\beta}^{\mathrm{RPY}}}{\partial R_{j,\beta}} = 0$, both for $r \geq 2a$ and for overlapping beads, $r < 2a$. The check below verifies this by central differences for a cluster of four beads that contains overlapping and non-overlapping pairs: the divergence of the mobility is zero to $10^{-10}$.''',
+The velocity field of Stokes flow is divergence free, and as a consequence $\sum _ {j=1}^N \frac{\partial D _ {ij,\alpha\beta}^{\mathrm{RPY}}}{\partial R _ {j,\beta}} = 0$, both for $r \geq 2a$ and for overlapping beads, $r < 2a$. The check below verifies this by central differences for a cluster of four beads that contains overlapping and non-overlapping pairs: the divergence of the mobility is zero to $10^{-10}$.''',
         "inside_code": r'''heading("Inside the algorithm: the mobility matrix and its divergence")
 print(show_source(brownian_chains.rpy_mobility_tensor))
 
@@ -2569,7 +2569,7 @@ assert len(atlas_05) == 2
 assert min(min_eig_rpy) > 0.0 and min(min_eig_oseen) < -5.0
 assert max_div < 1e-10
 print("All checks passed.")''',
-        "ex1_problem": r'''Check by sampling Gaussian chains (35 000 chains for each $N$) with $N \in \{4, 8, 16, 32, 64\}$ beads that $\langle R_{ee}^2\rangle_{\mathrm{eq}} = 3(N - 1)$, $\langle R_g^2\rangle_{\mathrm{eq}} = \frac{N^2 - 1}{2N}$ and $\langle R_{ee}^2\rangle / \langle R_g^2\rangle = \frac{6N}{N + 1}$, which tends to 6 for long chains.''',
+        "ex1_problem": r'''Check by sampling Gaussian chains (35 000 chains for each $N$) with $N \in \lbrace 4, 8, 16, 32, 64 \rbrace$ beads that $\langle R _ {ee}^2\rangle _ {\mathrm{eq}} = 3(N - 1)$, $\langle R_g^2\rangle _ {\mathrm{eq}} = \frac{N^2 - 1}{2N}$ and $\langle R _ {ee}^2\rangle / \langle R_g^2\rangle = \frac{6N}{N + 1}$, which tends to 6 for long chains.''',
         "ex1_code": r'''heading("Exercise 1: end-to-end distance and radius of gyration of Gaussian chains")
 
 rng_g = np.random.default_rng(501)
@@ -2617,7 +2617,7 @@ log_ticks(axes[0], "x", [4, 8, 16, 32, 64])
 log_ticks(axes[1], "x", [4, 8, 16, 32, 64])
 label_panels(fig)
 plt.show()''',
-        "ex1_explain": r'''**Explanation.** For independent Gaussian steps $\langle (\mathbf{R}_i - \mathbf{R}_j)^2 \rangle = 3\lvert i - j\rvert$, and the double sum $\frac{1}{2N^2}\sum_{i,j} 3\lvert i - j\rvert = \frac{N^2 - 1}{2N}$ is the mean-square radius of gyration. The sampled ratio differs from $6N/(N+1)$ by at most 0.5 %: 4.799 against 4.800 for $N = 4$ and 5.922 against 5.908 for $N = 64$. These are equilibrium averages, which depend on the spring potential alone; hydrodynamic interaction changes the dynamics and leaves them unchanged.''',
+        "ex1_explain": r'''**Explanation.** For independent Gaussian steps $\langle (\mathbf{R} _ i - \mathbf{R} _ j)^2 \rangle = 3\lvert i - j\rvert$, and the double sum $\frac{1}{2N^2}\sum _ {i,j} 3\lvert i - j\rvert = \frac{N^2 - 1}{2N}$ is the mean-square radius of gyration. The sampled ratio differs from $6N/(N+1)$ by at most 0.5 %: 4.799 against 4.800 for $N = 4$ and 5.922 against 5.908 for $N = 64$. These are equilibrium averages, which depend on the spring potential alone; hydrodynamic interaction changes the dynamics and leaves them unchanged.''',
         "ex2_problem": r'''Compare the Oseen mobility (`oseen_unsafe=True`) with the Rotne–Prager–Yamakawa mobility (`oseen_unsafe=False`) for three beads of radius $a = 1.0$ at the corners of an equilateral triangle of side $s$, $\mathbf{R}(s) = s \times [(0,0,0),\,(1,0,0),\,(0.5, 0.866, 0)]$, for $s$ between 0.20 and 2.50. Count the failures of the Cholesky factorization and plot the smallest eigenvalue against $s/a$.''',
         "ex2_code": r'''heading("Exercise 2: Cholesky factorization of the Oseen and Rotne-Prager-Yamakawa mobilities")
 
@@ -2671,8 +2671,8 @@ axes[1].set_title(r"Outcome of the Cholesky factorization")
 axes[1].legend(fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=1)
 label_panels(fig)
 plt.show()''',
-        "ex2_explain": r'''**Explanation.** The Cholesky factorization of the Oseen mobility fails at 34 of the 47 spacings, and that of the Rotne–Prager–Yamakawa mobility at none. For three beads the Oseen mobility is positive definite only for $s \ge 1.90a$, a larger distance than the limit $1.5a$ for two beads. In a simulation of a chain without excluded volume, beads often come closer than this (with $h^* = 0.25$ the bead radius is $h^*\sqrt{\pi} \approx 0.44$ in units of the spring length), and a simulation with the Oseen mobility stops at the first such configuration. The Rotne–Prager–Yamakawa form for $r < 2a$ accounts for the overlap of the two spheres and is positive definite at all distances.''',
-        "ex3_problem": r'''Write a Brownian dynamics integrator in NumPy for chains with Rotne–Prager–Yamakawa hydrodynamic interaction that generates the correlated random displacements with a Cholesky factor of the diffusion matrix (`np.linalg.cholesky`). Use 6-bead chains with $h^* = 0.24$, $\dot{\gamma} = 1.0$ and $\Delta t = 0.01$, and compare $\langle R_g^2\rangle$ and the shear stress $\tau_{xy}$ with `brownian_chains.simulate_rouse_zimm_chain_bd`.''',
+        "ex2_explain": r'''**Explanation.** The Cholesky factorization of the Oseen mobility fails at 34 of the 47 spacings, and that of the Rotne–Prager–Yamakawa mobility at none. For three beads the Oseen mobility is positive definite only for $s \ge 1.90a$, a larger distance than the limit $1.5a$ for two beads. In a simulation of a chain without excluded volume, beads often come closer than this (with $h^{\ast} = 0.25$ the bead radius is $h^{\ast}\sqrt{\pi} \approx 0.44$ in units of the spring length), and a simulation with the Oseen mobility stops at the first such configuration. The Rotne–Prager–Yamakawa form for $r < 2a$ accounts for the overlap of the two spheres and is positive definite at all distances.''',
+        "ex3_problem": r'''Write a Brownian dynamics integrator in NumPy for chains with Rotne–Prager–Yamakawa hydrodynamic interaction that generates the correlated random displacements with a Cholesky factor of the diffusion matrix (`np.linalg.cholesky`). Use 6-bead chains with $h^{\ast} = 0.24$, $\dot{\gamma} = 1.0$ and $\Delta t = 0.01$, and compare $\langle R_g^2\rangle$ and the shear stress $\tau _ {xy}$ with `brownian_chains.simulate_rouse_zimm_chain_bd`.''',
         "ex3_code": r'''heading("Exercise 3: a chain integrator with a Cholesky factor of the diffusion matrix")
 
 nb_3, hs_3, sr_3, dt_3, n_steps_3, n_ch_3 = 6, 0.24, 1.0, 0.015, 60, 18
