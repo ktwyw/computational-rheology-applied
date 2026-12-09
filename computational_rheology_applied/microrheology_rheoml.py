@@ -180,8 +180,21 @@ def fit_thermodynamic_tensor_rheoml(C_samples: np.ndarray, tau_p_samples: np.nda
     """Fit a frame-indifferent stress model tau_p(C) = 2 C d(psi)/dC with non-negative weights w_k."""
     C_b = np.asarray(C_samples, dtype=float)
     Y_b = np.asarray(tau_p_samples, dtype=float)
-    if C_b.ndim != 3 or C_b.shape != Y_b.shape or C_b.shape[1] != C_b.shape[2]:
-        raise ValueError("Require matching (N, d, d) conformation C_samples and stress tau_p_samples.")
+    if (
+        C_b.ndim != 3
+        or C_b.shape[0] < 1
+        or C_b.shape != Y_b.shape
+        or C_b.shape[1] < 2
+        or C_b.shape[1] != C_b.shape[2]
+        or not (np.all(np.isfinite(C_b)) and np.all(np.isfinite(Y_b)))
+    ):
+        raise ValueError("Require finite non-empty matching (N, d, d) conformation C_samples and stress tau_p_samples (d >= 2).")
+    sym_err = float(np.max(np.abs(C_b - np.swapaxes(C_b, 1, 2))))
+    c_scale = max(1.0, float(np.max(np.abs(C_b))))
+    C_sym = 0.5 * (C_b + np.swapaxes(C_b, 1, 2))
+    if sym_err > 1e-8 * c_scale or float(np.min(np.linalg.eigvalsh(C_sym))) <= 0.0:
+        raise ValueError("All conformation samples in C_samples must be symmetric positive definite.")
+    C_b = C_sym
 
     _, T_stack = _basis_potentials_and_stresses(C_b)  # (N, K, d, d)
     n_s, n_k, d, _ = T_stack.shape
@@ -225,7 +238,9 @@ def fit_thermodynamic_tensor_rheoml(C_samples: np.ndarray, tau_p_samples: np.nda
     aniso_scores = [float(np.linalg.norm(C_b[i] - (np.trace(C_b[i]) / d) * np.eye(d))) for i in range(n_s)]
     best_idx = int(np.argmax(aniso_scores))
     C0 = C_b[best_idx] if aniso_scores[best_idx] > 1e-8 else np.diag([2.5] + [0.8] * (d - 1))
-    eq_err = float(np.linalg.norm(_predict_fn(Q_rot @ C0 @ Q_rot.T) - Q_rot @ _predict_fn(C0) @ Q_rot.T, ord="fro"))
+    pred_c0 = _predict_fn(C0)
+    stress_scale = max(1.0, float(np.linalg.norm(pred_c0, ord="fro")), float(np.max(np.abs(Y_b))))
+    eq_err = float(np.linalg.norm(_predict_fn(Q_rot @ C0 @ Q_rot.T) - Q_rot @ pred_c0 @ Q_rot.T, ord="fro"))
 
     # Under GENERIC relaxation M(C) ~ C, rate of free-energy dissipation is proportional to tr(tau_p * (I - C^-1)) >= 0:
     diss_vals = []
@@ -241,7 +256,7 @@ def fit_thermodynamic_tensor_rheoml(C_samples: np.ndarray, tau_p_samples: np.nda
         "r2_score": r2,
         "rotation_equivariance_err": eq_err,
         "min_dissipation_rate": min_diss,
-        "is_thermodynamically_admissible": (eq_err < 1e-11) and (min_diss >= -1e-11),
+        "is_thermodynamically_admissible": (eq_err <= 1e-11 * stress_scale) and (min_diss >= -1e-11 * stress_scale),
     }
 
 

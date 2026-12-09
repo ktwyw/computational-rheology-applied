@@ -87,22 +87,22 @@ CAPTIONS = {
         "demo1": '(a) Pressure from the cosine-transform solver for a manufactured right-hand side. (b) Maximum error against the number of cells per side; the fitted order is 2.00.',
         "demo2": 'The two-dimensional log-conformation step in plane Poiseuille flow. (a) Shear stress and first normal stress difference across the channel against the Oldroyd-B values. (b) Determinant of $\\mathbf{C}$ against $1 + (\\mathrm{Wi}\\,\\dot\\gamma)^2$.',
         "demo3": 'Cavity flow at a low solvent viscosity ratio for three values of the DEVSS-G parameter $\\alpha$. (a) Change of the velocity per step: it grows for $\\alpha = 0$ and decays for $\\alpha = 0.35$ and 0.8. (b) Horizontal velocity on the vertical midline at the end of the runs.',
-        "demo4": 'Cavity flow at $\\mathrm{Wi} = 0.9$ on a $25 \\times 25$ grid with a regularized lid. (a) Stream function, with the vortex centre at (0.46, 0.80). (b) Trace of $\\mathbf{C}$, largest under the lid near the downstream corner. (c) Pressure. (d) Change of the velocity per time step.',
+        "demo4": 'Cavity flow at $\\mathrm{Wi} = 0.9$ on a $25 \\times 25$ grid with a regularized lid. (a) Stream function, with the vortex centre at (0.46, 0.80). (b) Trace of $\\mathbf{C}$, largest under the lid near the downstream corner. (c) Pressure. (d) Change of the velocity per coupled step.',
     },
     "14": {
         "demo1": 'Cavity flow at $\\mathrm{Re} = 0.01$. (a) Horizontal position of the vortex centre (left axis) and the largest trace of $\\mathbf{C}$ (right axis) against $\\mathrm{Wi}$. (b) Streamlines of the Newtonian flow (grey) and at $\\mathrm{Wi} = 1.2$ (blue), with the two vortex centres.',
         "demo2": '(a) The regularized lid velocity $16x^2(1-x)^2$ and the uniform one. (b) Trace of $\\mathbf{C}$ in the row of cells under the lid: the uniform lid gives a spike at the downstream corner.',
-        "demo3": 'Oldroyd-B fluid in a periodic channel with wavy walls. (a) First normal stress difference, largest near the walls at the throats. (b) Local Pakdel–McKinley number $M$, largest (0.53) where curved streamlines carry a high tensile stress.',
+        "demo3": 'Oldroyd-B fluid in a periodic channel with wavy walls. (a) First normal stress difference, largest near the walls at the throats. (b) Local Pakdel–McKinley number $\\mathcal{M}$, largest (0.53) where curved streamlines carry a high tensile stress.',
         "demo4": '(a) Largest Pakdel–McKinley number in the channel against $\\mathrm{Wi}$ for four wall amplitudes $\\varepsilon$; the dashed line is the limit 0.38 used here for illustration. (b) The same values as a table.',
     },
     "15": {
         "demo1": '(a) Mean velocity of the particles against height in a sheared box with Lees–Edwards boundaries, with the imposed linear profile. (b) Horizontal component of the minimum-image separation of a pair across the moving boundary against strain.',
         "demo2": 'Dissipative particle dynamics at three friction coefficients, with $\\sigma^2 = 2\\gamma k_BT$. (a) Kinetic temperature against the target 1.2. (b) Shear viscosity from the stress.',
         "demo3": 'Wyart–Cates model with the parameters of `SILICA_DST` (assumed) at four volume fractions. (a) Shear stress against shear rate; the curve bends back for $\\phi = 0.54$, and for $\\phi = 0.565 > \\phi_m$ the rate returns to zero at high stress. (b) Viscosity against shear rate.',
-        "demo4": 'Two-dimensional dense particle simulation ($\\phi = 0.80$) at four shear rates. (a) Relative viscosity with friction ($\\mu = 1$), which rises by a factor 1.90, and without ($\\mu = 0$, constant at 1.00). (b) Fraction of contacts that carry friction.',
+        "demo4": 'Two-dimensional dense particle simulation ($\\phi = 0.80$) at four shear rates. (a) Relative viscosity with friction ($\\mu = 1$), which rises by a factor 1.90, and without ($\\mu = 0$, constant at 18.14). (b) Fraction of contacts that carry friction.',
     },
     "16": {
-        "demo1": 'A probe in a viscoelastic medium. (a) Mean-square displacement of 1800 simulated probes against the exact result. (b) Logarithmic slope of the exact result: near 1 at short times, 0.03 at its minimum, rising again at long times.',
+        "demo1": 'A probe in a viscoelastic medium. (a) Mean-square displacement of 1200 simulated probes against the exact result. (b) Logarithmic slope of the exact result: near 1 at short times, 0.03 at its minimum, rising again at long times.',
         "demo2": "Moduli from the generalized Stokes–Einstein relation in Mason's form. (a) From the exact mean-square displacement, against the moduli of the medium; the method is approximate where the slope changes quickly. (b) From the simulated probes, where the noise is amplified.",
         "demo3": 'Fit of four non-negative weights of a tensor basis to synthetic stress data with noise. (a) Fitted against given stress components. (b) Recovered weights against the weights used to make the data.',
         "demo4": '(a) Norm of $\\boldsymbol\\tau(\\mathbf{Q}\\mathbf{C}\\mathbf{Q}^\\top) - \\mathbf{Q}\\boldsymbol\\tau(\\mathbf{C})\\mathbf{Q}^\\top$ against the rotation angle for the component-wise network and for the tensor-basis model. (b) Principal stress difference in uniaxial extension rotated by 42°: the tensor-basis model follows the exact curve, the network does not.',
@@ -138,7 +138,7 @@ SOLUTION_CAPTIONS = {
     },
     "04": {
         "ex1": 'Equilibrium averages of the FENE dumbbell against $b$, by quadrature: $\\langle\\mathbf{Q}\\cdot\\mathbf{F}\\rangle _ {\\mathrm{eq}} = 3$ for every $b$, while $\\langle Q^2\\rangle _ {\\mathrm{eq}} = 3b/(b+5)$ is below 3.',
-        "ex2": '(a) Shear stress from the raw estimate, from a control variate driven by the same random numbers, and from one driven by independent random numbers. (b) Variance reduction factor: 89 with the same random numbers, 0.53 with independent ones.',
+        "ex2": '(a) Shear stress from the raw estimate, from a control variate driven by the same random numbers, and from one driven by independent random numbers. (b) Variance reduction factor: 96 with the same random numbers, 0.53 with independent ones.',
         "ex3": "Storage and loss moduli of FENE dumbbells ($b = 80$) from oscillatory shear of amplitude 0.08 with the control variate (filled symbols), against the single-mode Maxwell curves; crosses are the raw estimate of $G'$.",
     },
     "05": {
@@ -187,8 +187,8 @@ SOLUTION_CAPTIONS = {
         "ex3": '(a) Divergence of a test velocity field on the staggered grid. (b) Streamlines of the projected field, whose discrete divergence is $1.5 \\times 10^{-13}$ at most.',
     },
     "14": {
-        "ex1": 'Critical Weissenberg number of the Pakdel–McKinley criterion with $M _ {\\mathrm{crit}} = 5.92$ against the ratio of gap to radius of curvature, for two solvent viscosity ratios. The shaded region is above the criterion for $\\beta_s = 0.40$.',
-        "ex2": '(a) Trace of $\\mathbf{C}$ at the downstream top corner against the grid size: it grows without limit for the uniform lid and stays bounded for the regularized lid. (b) Largest $M$ in a straight channel and in a wavy one ($\\varepsilon = 0.38$).',
+        "ex1": 'Critical Weissenberg number of the Pakdel–McKinley criterion with $\\mathcal{M} _ {\\mathrm{crit}} = 5.92$ against the ratio of gap to radius of curvature, for two solvent viscosity ratios. The shaded region is above the criterion for $\\beta_s = 0.40$.',
+        "ex2": '(a) Trace of $\\mathbf{C}$ at the downstream top corner against the grid size: it grows without limit for the uniform lid and stays bounded for the regularized lid. (b) Largest $\\mathcal{M}$ in a straight channel and in a wavy one ($\\varepsilon = 0.38$).',
         "ex3": '(a) Position of the vortex centre from a parabolic fit around the minimum of the stream function. (b) Vorticity from the discrete Laplacian of the stream function, with the vortex centre.',
     },
     "15": {
@@ -204,7 +204,7 @@ SOLUTION_CAPTIONS = {
     "17": {
         "ex1": '(a) Lubrication pressure drop of a channel with wall amplitude $\\varepsilon$ divided by that of a straight channel: quadrature against $(2+\\varepsilon^2)/[2(1-\\varepsilon^2)^{5/2}]$. (b) Smallest pressure gradient that moves `CARBOPOL_EVP` (assumed parameters): 9.0 kPa/m from the plane-channel formula, 17.0 kPa/m in a square duct.',
         "ex2": 'A Newtonian calculation against the viscoelastic and viscoplastic ones. (a) Largest Pakdel–McKinley number: zero for the Newtonian fluid, 0.60 for the Oldroyd-B fluid, above the assumed limit. (b) Flow rate in the square duct: 0.56 for the Newtonian fluid, zero for the Bingham fluid at $\\mathrm{Bn} = 0.56$.',
-        "ex3": '(a) Largest Weissenberg number that keeps $M$ below 0.28, found by bisection, against the wall amplitude. (b) Dimensionless pressure drop at that rate.',
+        "ex3": '(a) Largest Weissenberg number that keeps $\\mathcal{M}$ below 0.28, found by bisection, against the wall amplitude. (b) Dimensionless pressure drop at that rate.',
     },
 }
 

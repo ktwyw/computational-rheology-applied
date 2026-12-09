@@ -39,8 +39,8 @@ BENCHMARK_FLUIDS_DB: dict[str, dict] = {
         "q_arms": 5,
     },
     "WLM_CPYCL": {
-        "description": "Wormlike micellar CPyCl/NaSal (100/60 mM) shear-banding solution at 25 C",
-        "model": "dJS / VCM",
+        "description": "Wormlike micellar CPyCl/NaSal (100/60 mM) shear-banding solution at 25 C (dJS / two-species scission)",
+        "model": "dJS / two-species scission",
         "G0_Pa": 32.0,
         "lam_s": 0.65,
         "eta_s_Pas": 0.04,
@@ -94,7 +94,7 @@ RHEO_ATLAS_DB: list[dict] = [
         "lecture": "01",
         "module_fn": "tensors_kinematics.check_spd_conformation",
         "groups": "Wi",
-        "invariant": "det(C) > 0 and psi(C) = (G/2)(tr C - ln det C - d) >= 0",
+        "invariant": "det(C) > 0 and psi(C) = (G_0/2)(tr C - ln det C - d) >= 0",
     },
     {
         "id": 4,
@@ -201,7 +201,7 @@ RHEO_ATLAS_DB: list[dict] = [
         "name": "Regularized Bingham flow",
         "lecture": "09",
         "module_fn": "viscoplastic_admm.papanastasiou_1d_channel",
-        "groups": "Bn = tau_y H / (eta_p U), m_reg",
+        "groups": "Bn = tau_y / (G H), m tau_y / eta_p",
         "invariant": "Regularized viscosity creeps at O(1/m) below yield; exact Bn plug has d=0",
     },
     {
@@ -210,7 +210,7 @@ RHEO_ATLAS_DB: list[dict] = [
         "name": "Augmented Lagrangian for Bingham flow",
         "lecture": "10",
         "module_fn": "viscoplastic_admm.solve_2d_duct_bingham_admm",
-        "groups": "Bn = tau_y / (G_p H)",
+        "groups": "Bn = tau_y / (G H)",
         "invariant": "Exact arrest at Bn_crit = 2/(2 + sqrt(pi)) with dead corners + core plug",
     },
     {
@@ -246,8 +246,8 @@ RHEO_ATLAS_DB: list[dict] = [
         "name": "DEVSS-G with log-conformation",
         "lecture": "13",
         "module_fn": "viscoelastic_fvm_2d.solve_2d_viscoelastic_cavity",
-        "groups": "Wi, Re, beta",
-        "invariant": "Elliptic velocity-gradient split stabilizes beta -> 0 collocated FVM",
+        "groups": "Wi, Re, beta_s",
+        "invariant": "Elliptic velocity-gradient split stabilizes coupled 2-D streamfunction-biharmonic flow at small beta_s",
     },
     {
         "id": 21,
@@ -255,8 +255,8 @@ RHEO_ATLAS_DB: list[dict] = [
         "name": "Pakdel-McKinley criterion",
         "lecture": "14",
         "module_fn": "shear_banding_instabilities.pakdel_mckinley_criterion",
-        "groups": "M_PM = sqrt((lam U / R) * (tau_11 / (eta0 * rate)))",
-        "invariant": "Purely elastic instability at Re -> 0 when M_PM >= M_crit",
+        "groups": "M = sqrt((lam U / R) * (tau_11 / (eta_0 * rate)))",
+        "invariant": "Purely elastic instability at Re -> 0 when M >= M_crit",
     },
     {
         "id": 22,
@@ -366,6 +366,10 @@ def waters_king_startup_poiseuille(
     u_yt[t == 0.0, :] = 0.0
     u_yt[:, np.isclose(np.abs(y), H_half)] = 0.0
 
+    u_steady_0 = float(dpdx_neg * (H_half**2) / (2.0 * eta_0))
+    u_center = u_steady_0 - np.sum(w_modes, axis=1)
+    u_center[t == 0.0] = 0.0
+
     el_num = float(lam * eta_0 / (rho * (H_half**2)))
     beta_ratio = float(eta_s / eta_0)
     return {
@@ -373,8 +377,8 @@ def waters_king_startup_poiseuille(
         "t": t,
         "u_yt": u_yt,
         "u_steady": u_steady,
-        "u_centerline": u_yt[:, int(np.argmin(np.abs(y)))],
-        "u_centerline_steady": float(dpdx_neg * (H_half**2) / (2.0 * eta_0)),
+        "u_centerline": u_center,
+        "u_centerline_steady": u_steady_0,
         "elasticity_number": el_num,
         "beta_viscosity_ratio": beta_ratio,
     }

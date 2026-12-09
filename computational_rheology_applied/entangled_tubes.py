@@ -79,19 +79,24 @@ def solve_fenep_fenecr(
         while t_cur < t_target - 1e-14:
             h = min(dt_sub, t_target - t_cur)
             k1, js1 = _rhs_psi(Psi, t_cur)
-            if js1 * h > 0.6 and h > 1e-7:
-                dt_sub = max(1e-7, 0.45 / js1)
+            if js1 * h > 0.6 and h > 1e-12:
+                dt_sub = max(1e-12, 0.45 / js1)
                 continue
             Psi_mid = Psi + 0.5 * h * k1
-            if float(np.trace(exp_conformation(Psi_mid))) >= b - 1e-7 and h > 1e-7:
-                dt_sub = 0.5 * h
+            if float(np.trace(exp_conformation(Psi_mid))) >= b - 1e-9 and h > 1e-12:
+                dt_sub = max(1e-12, 0.5 * h)
                 continue
             k2, js2 = _rhs_psi(Psi_mid, t_cur + 0.5 * h)
             Psi_next = Psi + h * k2
-            if (float(np.trace(exp_conformation(Psi_next))) >= b - 1e-7 or js2 * h > 0.8) and h > 1e-7:
-                dt_sub = 0.5 * h
+            if (float(np.trace(exp_conformation(Psi_next))) >= b - 1e-9 or js2 * h > 0.8) and h > 1e-12:
+                dt_sub = max(1e-12, 0.5 * h)
                 continue
-            Psi = Psi_next
+            C_cand = exp_conformation(Psi_next)
+            if float(np.trace(C_cand)) >= b:
+                C_cand = C_cand * ((b - 1e-7) / float(np.trace(C_cand)))
+                ev_c, R_c = np.linalg.eigh(C_cand)
+                Psi_next = (R_c * np.log(np.maximum(ev_c, 1e-30))[None, :]) @ R_c.T
+            Psi = 0.5 * (Psi_next + Psi_next.T)
             t_cur += h
             if js2 * h < 0.2:
                 dt_sub = min(dt_tot, 1.5 * h)
@@ -114,39 +119,47 @@ def fenep_planar_extension_hysteresis(
     b_ext: float = 120.0,
     include_conformation_dependent_drag: bool = True,
 ) -> dict:
-    """Coil-stretch hysteresis in planar extension using de Gennes's deterministic (b >> 1) reduced equation with conformation-dependent drag."""
+    """Coil-stretch hysteresis in planar extension from de Gennes's deterministic (b >> 1) reduced equation with conformation-dependent drag (kappa = 4.5).
+
+    Returns the scaled excess square stretch ``b_ext * x^2`` along an increasing rate sweep starting from the
+    coiled state (``trC_up``) and a decreasing rate sweep starting from the state reached at ``max(wi_grid)``
+    (``trC_down``).
+    """
     wi = np.asarray(wi_grid, dtype=float).ravel()
     if wi.size < 3 or not np.all(np.isfinite(wi)) or np.any(wi <= 0.0) or not math.isfinite(b_ext) or b_ext <= 10.0:
         raise ValueError("Require finite positive wi_grid (len >= 3) and b_ext > 10.")
 
-    # De Gennes hydrodynamic drag boost zeta(x)/zeta_0 = 1 + kappa * x^2 creates classic S-curve bistability
-    # in the deterministic reduced ODE dx/dt = 2*Wi*x - x / [(1 - x^2)*(1 + kappa*x^2)]:
     kappa_drag = 4.5 if include_conformation_dependent_drag else 0.0
-
-    def _solve_branch(wi_seq: np.ndarray, x_init: float) -> np.ndarray:
-        out = np.zeros_like(wi_seq)
-        x = x_init
-        dt = 0.05
-        x_floor = 0.02 / math.sqrt(b_ext)
-        for idx, w_val in enumerate(wi_seq):
-            w_f = float(w_val)
-            # Converge dx/dt = 2 * Wi * x - x / [(1 - x^2)*(1 + kappa*x^2)] tightly to steady attractor:
-            for _ in range(5000):
-                f_p = 1.0 / max(1e-7, 1.0 - x * x)
-                drag_boost = 1.0 + kappa_drag * (x * x)
-                dx = 2.0 * w_f * x - (f_p * x) / drag_boost
-                step = dt * dx / (1.0 + abs(dx) * dt * 2.0)
-                x_next = float(np.clip(x + step, x_floor, 0.998))
-                if abs(x_next - x) < 1e-12:
-                    x = x_next
-                    break
-                x = x_next
-            out[idx] = b_ext * (x * x)
-        return out
-
     wi_sorted = np.sort(wi)
-    tr_up = _solve_branch(wi_sorted, x_init=1.0 / math.sqrt(b_ext))
-    tr_down = _solve_branch(wi_sorted[::-1], x_init=0.96)[::-1]
+
+    def _upper_stretched_x2(w_f: float) -> float:
+        # Exact upper stable root u = x^2 in (0, 1) of (1 - u)*(1 + kappa*u) = 1 / (2*Wi):
+        if kappa_drag <= 0.0:
+            return max(0.0, 1.0 - 0.5 / w_f) if w_f > 0.5 else 0.0
+        # kappa * u^2 - (kappa - 1) * u + (1/(2*Wi) - 1) = 0
+        c_term = (0.5 / w_f) - 1.0
+        disc = (kappa_drag - 1.0) ** 2 - 4.0 * kappa_drag * c_term
+        if disc < 0.0:
+            return 0.0
+        u_plus = 0.5 * ((kappa_drag - 1.0) + math.sqrt(disc)) / kappa_drag
+        u_fold = max(0.0, (kappa_drag - 1.0) / (2.0 * kappa_drag))
+        return float(min(u_plus, 1.0 - 1e-12)) if u_plus >= u_fold - 1e-14 and u_plus > 0.0 else 0.0
+
+    # Up-sweep from coil (x = 0): coil x = 0 is linearly stable for Wi <= 0.5, jumps to upper branch for Wi > 0.5:
+    x2_up = np.array([0.0 if float(w) <= 0.5 else _upper_stretched_x2(float(w)) for w in wi_sorted], dtype=float)
+
+    # Down-sweep starts from the state x2_up[-1] actually reached at max(wi_sorted):
+    if x2_up[-1] <= 0.0 or kappa_drag <= 1.0:
+        x2_down = x2_up.copy()
+    else:
+        wi_fold_min = (2.0 * kappa_drag) / ((1.0 + kappa_drag) ** 2)
+        x2_down = np.array(
+            [_upper_stretched_x2(float(w)) if float(w) >= wi_fold_min else 0.0 for w in wi_sorted],
+            dtype=float,
+        )
+
+    tr_up = float(b_ext) * x2_up
+    tr_down = float(b_ext) * x2_down
     area = float(_trapezoid(np.abs(tr_down - tr_up), wi_sorted))
     return {
         "wi": wi_sorted,

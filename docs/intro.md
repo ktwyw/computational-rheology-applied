@@ -82,7 +82,7 @@ for a semester in the [syllabus](syllabus.md), the checks of the package in the
 | Lecture | Topics |
 |---|---|
 | [12. Start-up of viscoelastic channel flow: the Waters–King solution and Brownian configuration fields](../notebooks/part5_viscoelastic_flow/12_channel_startup_configuration_fields.ipynb) | start-up of plane Poiseuille flow of an Oldroyd-B fluid; Brownian configuration fields and independent ensembles |
-| [13. DEVSS-G stabilization and a coupled two-dimensional log-conformation solver](../notebooks/part5_viscoelastic_flow/13_devss_g_two_dimensional_solver.ipynb) | projection and a cosine-transform Poisson solver; the two-dimensional log-conformation step; DEVSS-G; cavity flow |
+| [13. DEVSS-G stabilization and a coupled two-dimensional log-conformation solver](../notebooks/part5_viscoelastic_flow/13_devss_g_two_dimensional_solver.ipynb) | streamfunction–biharmonic capacitance and cosine-transform Poisson solvers; the two-dimensional log-conformation step; DEVSS-G; cavity flow (and Chorin projection in Exercise 3) |
 | [14. Viscoelastic cavity flow, constricted channels and the Pakdel–McKinley criterion](../notebooks/part5_viscoelastic_flow/14_cavity_flow_pakdel_mckinley.ipynb) | vortex shift in cavity flow; regularized lid; a channel with wavy walls; the Pakdel–McKinley criterion |
 
 ## Part VI. Suspensions, microrheology and data-driven stress models

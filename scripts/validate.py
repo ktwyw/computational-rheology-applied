@@ -45,7 +45,7 @@ def check_true(sec: str, desc: str, cond: bool, computed_str: str, expected_str:
 # 1. Benchmarks, Waters-King Shear Waves & list of 24 models and methods (20 checks)
 # ==============================================================================
 SEC1 = "Parameter sets, the Waters–King solution and the list of models and methods"
-check_true(SEC1, "Package version is 1.1.0", computational_rheology_applied.__version__ == "1.1.0", computational_rheology_applied.__version__, "1.1.0")
+check_true(SEC1, "Package version is 1.2.0", computational_rheology_applied.__version__ == "1.2.0", computational_rheology_applied.__version__, "1.2.0")
 check_close(SEC1, "Six parameter sets are defined", float(len(constants_benchmarks.BENCHMARK_FLUIDS_DB)), 6.0)
 check_close(SEC1, r"Critical Bingham number of the square duct equals $2/(2+\sqrt{\pi})$ (Mosolov and Miasnikov)", constants_benchmarks.MOSOLOV_SQUARE_DUCT_BN_CRIT, 2.0 / (2.0 + math.sqrt(math.pi)))
 check_true(SEC1, "Critical Bingham number of the square duct lies below that of the plane channel, 1", 0.53 < constants_benchmarks.MOSOLOV_SQUARE_DUCT_BN_CRIT < 0.531, f"{constants_benchmarks.MOSOLOV_SQUARE_DUCT_BN_CRIT:.6f}", "In (0.530, 0.531)")
@@ -454,10 +454,10 @@ wavy_0 = viscoelastic_fvm_2d.solve_2d_wavy_contraction_channel(nx=36, ny=20, con
 wavy_wi = viscoelastic_fvm_2d.solve_2d_wavy_contraction_channel(nx=36, ny=20, constriction_eps=0.30, wi=1.2, beta_s=0.4, n_steps=260, dt=0.005)
 wavy_flat = viscoelastic_fvm_2d.solve_2d_wavy_contraction_channel(nx=36, ny=20, constriction_eps=0.0, wi=1.2, beta_s=0.4, n_steps=200, dt=0.005)
 
-check_close(SEC7, "Newtonian wavy channel has $N_1 = 0$ and $M = 0$", float(np.max(np.abs(wavy_0["N1_field"])) + np.max(wavy_0["pakdel_M_field"])), 0.0)
+check_close(SEC7, r"Newtonian wavy channel has $N_1 = 0$ and $\mathcal{M} = 0$", float(np.max(np.abs(wavy_0["N1_field"])) + np.max(wavy_0["pakdel_M_field"])), 0.0)
 check_true(SEC7, r"Viscoelastic wavy channel has $N_1 > 0.5$ and $\operatorname{tr}\mathbf{C} > 2.5$", float(np.max(wavy_wi["trC_field"])) > 2.5 and float(np.max(wavy_wi["N1_field"])) > 0.5, f"max_trC={np.max(wavy_wi['trC_field']):.2f}", "> 2.5")
 check_true(SEC7, r"Viscoelastic wavy channel keeps $\det\mathbf{C} > 0$", wavy_wi["detC_min"] > 0.0, f"detC_min={wavy_wi['detC_min']:.4f}", "> 0")
-check_true(SEC7, "Wavy walls give a larger $M$ than the straight channel", float(np.max(wavy_wi["pakdel_M_field"])) > 5.0 * float(np.max(wavy_flat["pakdel_M_field"]) + 1e-6), f"wavy={np.max(wavy_wi['pakdel_M_field']):.2f} against flat={np.max(wavy_flat['pakdel_M_field']):.3f}", "Curvature-driven M")
+check_true(SEC7, r"Straight channel ($\varepsilon = 0$) has $\mathcal{M} = 0$, whereas wavy walls give $\mathcal{M} > 0.2$", float(np.max(wavy_flat["pakdel_M_field"])) == 0.0 and float(np.max(wavy_wi["pakdel_M_field"])) > 0.2, f"wavy={np.max(wavy_wi['pakdel_M_field']):.2f} against flat={np.max(wavy_flat['pakdel_M_field']):.3f}", "Curvature-driven M")
 # Mass flux conservation int_{-H(x)}^{H(x)} u(x, y) dy across constriction throat against expansion:
 flux_x = np.mean(wavy_wi["u"], axis=1) * (2.0 * wavy_wi["H_wall"])
 check_close(SEC7, "Flow rate is the same at the throat and in the expansion", float(np.max(flux_x) - np.min(flux_x)), 0.0, atol=0.05)

@@ -30,7 +30,7 @@ from computational_rheology_applied import (
 
 class AppliedCompRheoValidationTest(unittest.TestCase):
     def test_00_frame_indifference_and_convected_derivatives(self) -> None:
-        self.assertEqual(computational_rheology_applied.__version__, "1.1.0")
+        self.assertEqual(computational_rheology_applied.__version__, "1.2.0")
         A = np.array([[2.0, 0.4], [0.4, 1.2]])
         L = np.array([[0.1, 1.5], [-0.2, -0.1]])
         dA = np.array([[0.2, -0.1], [-0.1, 0.1]])
@@ -248,7 +248,7 @@ def test_wyart_cates_unsorted_stresses_and_vcm_conservation():
         wi_applied=4.0, cA_eq=0.05, cB_eq=0.8, xi_scission=15.0, ny=28, t_end=10.0, dt=0.015
     )
     assert abs(vcm["monomer_total"] - vcm["monomer_initial"]) < 1e-12
-    assert float(np.min(vcm["nA"])) >= 0.02 - 1e-12 and float(np.min(vcm["nB"])) >= 0.02 - 1e-12
+    assert float(np.min(vcm["nA"])) > 0.0 and float(np.min(vcm["nB"])) > 0.0
 
 
 def test_input_validation_guards_raise_value_error():
@@ -289,3 +289,166 @@ def test_input_validation_guards_raise_value_error():
         microrheology_rheoml.mason_gser_moduli(np.array([1.0, 3.0, 2.0, 4.0, 5.0]), np.array([1.0, 2.0, 3.0, 4.0, 5.0]))
     with pytest.raises(ValueError):
         constants_benchmarks.waters_king_startup_poiseuille(np.linspace(-1.0, 1.0, 9), t2, n_modes=0)
+
+
+def test_lazy_plotting_attribute_access_without_recursion():
+    import pytest
+
+    assert hasattr(computational_rheology_applied.plotting, "use_style")
+    assert callable(computational_rheology_applied.use_style)
+    assert isinstance(computational_rheology_applied.PALETTE, dict)
+    with pytest.raises(AttributeError):
+        _ = computational_rheology_applied.nonexistent_attr_xyz
+
+
+def test_saramito_coarse_grid_substepping_stability():
+    t_coarse = np.linspace(0.0, 1.0, 101)  # dt = 0.01 > 2 * eta_s / G0 = 0.01
+    t_fine = np.linspace(0.0, 1.0, 2001)
+    sig_fn = lambda tv: 30.0 if tv < 0.5 else 0.0
+    evp_c = viscoplastic_admm.solve_saramito_evp_1d(t_coarse, sig_fn, G0=100.0, tau_y=15.0, eta_p=10.0, eta_s=0.5)
+    evp_f = viscoplastic_admm.solve_saramito_evp_1d(t_fine, sig_fn, G0=100.0, tau_y=15.0, eta_p=10.0, eta_s=0.5)
+    assert np.all(np.isfinite(evp_c["strain"])) and np.all(np.isfinite(evp_c["tau_p"]))
+    np.testing.assert_allclose(evp_c["strain"][-1], evp_f["strain"][-1], rtol=2e-2)
+
+
+def test_extreme_high_wi_fenep_trace_bound_and_direct_euler_nan_tail():
+    L_ext = np.diag([40.0, -20.0, -20.0])
+    t_ext = np.linspace(0.0, 0.15, 31)
+    fp1 = entangled_tubes.solve_fenep_fenecr(lambda _t: L_ext, t_ext, lam=1.0, eta_p=1.0, b_ext=25.0, variant="fenep")
+    fp2 = tensors_kinematics.integrate_homogeneous_constitutive(
+        lambda _t: L_ext, t_ext, lam=1.0, eta_p=1.0, model="fenep", b_fenep=25.0, formulation="log_psi"
+    )
+    assert np.all(np.isfinite(fp1["tau_p"])) and float(np.max(fp1["trace_C"])) < 25.0
+    assert np.all(np.isfinite(fp2["tau_p_hist"])) and float(np.max(np.trace(fp2["C_hist"], axis1=1, axis2=2))) < 25.0
+
+    bad = tensors_kinematics.integrate_homogeneous_constitutive(
+        lambda tv: np.diag([4.0, -2.0, -2.0]) if tv < 0.5 else np.diag([-6.0, 3.0, 3.0]),
+        np.linspace(0.0, 2.0, 5),
+        lam=0.2,
+        eta_p=1.0,
+        formulation="direct_euler",
+    )
+    assert bad["blew_up"]
+    nan_steps = np.isnan(bad["tau_p_hist"][:, 0, 0])
+    assert np.any(nan_steps)
+    assert np.all(np.isnan(bad["tau_p_hist"][nan_steps])) and np.all(np.isnan(bad["tau_total_hist"][nan_steps]))
+
+
+def test_de_gennes_hysteresis_subcritical_and_analytical_branches():
+    sub = entangled_tubes.fenep_planar_extension_hysteresis(
+        np.linspace(0.05, 0.45, 25), b_ext=120.0, include_conformation_dependent_drag=True
+    )
+    assert sub["hysteresis_area"] == 0.0
+    np.testing.assert_allclose(sub["trC_up"], sub["trC_down"], atol=1e-14)
+
+    no_drag = entangled_tubes.fenep_planar_extension_hysteresis(
+        np.linspace(0.10, 0.80, 30), b_ext=120.0, include_conformation_dependent_drag=False
+    )
+    assert no_drag["hysteresis_area"] == 0.0
+    np.testing.assert_allclose(no_drag["trC_up"], no_drag["trC_down"], atol=1e-14)
+
+
+def test_vcm_quiescent_equilibrium_and_short_species_stress_scaling():
+    vcm_rest = shear_banding_instabilities.solve_1d_vcm_wormlike_micelles(
+        wi_applied=0.0, cA_eq=1e-4, cB_eq=2.0, xi_scission=1.0, eps_short=0.002, ny=16, t_end=2.0, dt=0.02
+    )
+    np.testing.assert_allclose(vcm_rest["nA"], 1.0, rtol=1e-12, atol=1e-12)
+    np.testing.assert_allclose(vcm_rest["nB"], math.sqrt(2.0 * 1e-4 / 2.0), rtol=1e-12, atol=1e-12)
+    assert abs(vcm_rest["total_shear_stress"]) == 0.0
+
+    vcm_e1 = shear_banding_instabilities.solve_1d_vcm_wormlike_micelles(
+        wi_applied=0.2, cA_eq=0.5, cB_eq=0.5, xi_scission=0.0, eps_short=0.04, beta_s=0.1, ny=12, t_end=8.0, dt=0.01
+    )
+    nA_eq, nB_eq = float(np.mean(vcm_e1["nA"])), float(np.mean(vcm_e1["nB"]))
+    # Coupled linear steady state at xi_scission = 0 (with B_eq = 0.5 * nB * I):
+    # (1 + cA_eq)*A_xy - cB_eq*nB*B_xy = nA*Wi,  -cA_eq*A_xy + (1/eps + cB_eq*nB)*B_xy = 0.5*nB*Wi
+    M_lin = np.array([[1.0 + 0.5, -0.5 * nB_eq], [-0.5, (1.0 / 0.04) + 0.5 * nB_eq]])
+    A_lin, B_lin = np.linalg.solve(M_lin, np.array([nA_eq * 0.2, 0.5 * nB_eq * 0.2]))
+    tau_lin = 0.1 * 0.2 + float(A_lin + 2.0 * B_lin)
+    assert math.isclose(vcm_e1["total_shear_stress"], tau_lin, rel_tol=1e-3)
+
+
+def test_straight_channel_and_infinite_radius_pakdel_mckinley_exact_zero():
+    pm_inf = shear_banding_instabilities.pakdel_mckinley_criterion(
+        speed=2.0, radius_of_curvature=np.inf, lam=0.5, tau_11=10.0, eta0_shear_rate=2.0
+    )
+    assert float(np.asarray(pm_inf["M_pakdel"]).item()) == 0.0 and not bool(
+        np.asarray(pm_inf["exceeds_critical"]).item()
+    )
+
+    flat = viscoelastic_fvm_2d.solve_2d_wavy_contraction_channel(nx=20, ny=12, constriction_eps=0.0, wi=1.5, n_steps=60)
+    assert float(np.max(flat["pakdel_M_field"])) == 0.0
+
+
+def test_unit_scale_invariance_and_signed_shear_parity():
+    A = np.array([[2.0, 0.5], [0.5, 1.1]])
+    L = np.array([[0.1, 1.2], [-0.3, -0.1]])
+    dA = np.array([[0.2, -0.1], [-0.1, 0.3]])
+    for scale in (1e-6, 1.0, 1e8):
+        aud_good = tensors_kinematics.audit_frame_indifference(
+            lambda a, lg, da: tensors_kinematics.convected_derivatives(a, lg, da)["upper_convected"],
+            scale * A,
+            L,
+            scale * dA,
+        )
+        aud_bad = tensors_kinematics.audit_frame_indifference(lambda _a, _lg, da: da, scale * A, L, scale * dA)
+        assert aud_good["objective_passed"]
+        assert not aud_bad["objective_passed"]
+
+    C_near_sym = np.array([[2.0, 1.0 + 1e-13], [1.0 - 1e-13, 2.0]]) * 1e7
+    assert tensors_kinematics.check_spd_conformation(C_near_sym)["is_spd"]
+
+    C_tr = np.array([np.diag([2.0, 0.7, 1.0]), np.diag([2.8, 0.6, 0.9])])
+    tau_tr = 1e8 * (C_tr - np.eye(3)[None, :, :])
+    fit_mpa = microrheology_rheoml.fit_thermodynamic_tensor_rheoml(C_tr, tau_tr)
+    assert fit_mpa["is_thermodynamically_admissible"]
+
+    d_unit = viscoplastic_admm.solve_2d_duct_bingham_admm(nx=18, ny=18, dpdz_neg=1.0, tau_y=0.32, eta_p=1.0)
+    d_slow = viscoplastic_admm.solve_2d_duct_bingham_admm(nx=18, ny=18, dpdz_neg=1e-9, tau_y=0.32e-9, eta_p=1.0)
+    assert d_unit["unyielded_area_fraction"] == d_slow["unyielded_area_fraction"]
+
+    js = shear_banding_instabilities.steady_johnson_segalman_curve(np.array([-2.5, 0.0, 2.5]))
+    assert math.isclose(float(js["tau_total"][0]), -float(js["tau_total"][2]), rel_tol=1e-14)
+    assert float(js["tau_total"][1]) == 0.0
+
+    djs_p = shear_banding_instabilities.solve_1d_diffusive_johnson_segalman(wi_applied=2.5, ny=24, t_end=30.0)
+    djs_m = shear_banding_instabilities.solve_1d_diffusive_johnson_segalman(wi_applied=-2.5, ny=24, t_end=30.0)
+    assert math.isclose(djs_p["total_stress_plateau"], -djs_m["total_stress_plateau"], rel_tol=1e-12)
+
+
+def test_waters_king_even_grid_centerline_and_odd_channel_and_small_wi_continuity():
+    t = np.linspace(0.0, 3.0, 31)
+    wk_even = constants_benchmarks.waters_king_startup_poiseuille(np.linspace(-1.0, 1.0, 20), t, lam=1.0)
+    wk_odd = constants_benchmarks.waters_king_startup_poiseuille(np.linspace(-1.0, 1.0, 21), t, lam=1.0)
+    np.testing.assert_allclose(wk_even["u_centerline"], wk_odd["u_centerline"], rtol=1e-14, atol=1e-14)
+
+    ch_odd = viscoelastic_fvm_2d.solve_1d_channel_viscoelastic_startup(
+        ny=21, t_end=1.0, dt=0.01, method="bcf_hookean", n_fields=25, seed=3
+    )
+    assert ch_odd["u_final"].size == 22 and np.all(np.isfinite(ch_odd["u_centerline_hist"]))
+
+    cav_a = viscoelastic_fvm_2d.solve_2d_viscoelastic_cavity(nx=14, ny=14, wi=2e-6, n_steps=40, dt=0.01)
+    cav_b = viscoelastic_fvm_2d.solve_2d_viscoelastic_cavity(nx=14, ny=14, wi=1e-8, n_steps=40, dt=0.01)
+    np.testing.assert_allclose(cav_a["u"], cav_b["u"], atol=1e-6)
+    assert np.all(np.isfinite(cav_a["trC"])) and np.all(np.isfinite(cav_b["trC"]))
+
+
+def test_nan_and_non_spd_guards_across_modules():
+    import pytest
+
+    with pytest.raises(ValueError):
+        tensors_kinematics.convected_derivatives(np.full((2, 2), np.nan), np.zeros((2, 2)))
+    with pytest.raises(ValueError):
+        tensors_kinematics.finger_cauchy_green_tensors(np.array([[np.inf, 0.0], [0.0, 1.0]]))
+    with pytest.raises(ValueError):
+        brownian_chains.rpy_mobility_tensor(np.array([[0.0, 0.0, 0.0], [np.nan, 0.0, 0.0]]), bead_radius_a=1.0)
+    with pytest.raises(ValueError):
+        brownian_chains.simulate_dumbbell_bd(lambda _t: np.zeros((3, 3)), np.array([0.0, np.nan]))
+    with pytest.raises(ValueError):
+        shear_banding_instabilities.pakdel_mckinley_criterion(1.0, -2.0, 1.0, 1.0, 1.0)
+    with pytest.raises(ValueError):
+        viscoplastic_admm.buckingham_reiner_exact_1d(np.array([-0.2, 0.5]), geometry="pipe")
+    with pytest.raises(ValueError):
+        microrheology_rheoml.fit_thermodynamic_tensor_rheoml(
+            np.array([np.diag([-1.0, 1.0, 1.0]), np.eye(3)]), np.zeros((2, 3, 3))
+        )

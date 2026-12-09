@@ -67,10 +67,17 @@ assert max(err_curves["Lower-convected (xi=2)"]) < 1e-12
 assert err_curves["Partial dA/dt"][-1] > 5.0
 
 fig, axes = plt.subplots(1, 2, figsize=(10.5, 3.8))
+plot_labels = {
+    "Upper-convected (xi=0)": r"Upper-convected ($\xi = 0$)",
+    "Gordon-Schowalter (xi=0.35)": r"Gordon–Schowalter ($\xi = 0.35$)",
+    "Corotational (xi=1)": r"Corotational ($\xi = 1$)",
+    "Lower-convected (xi=2)": r"Lower-convected ($\xi = 2$)",
+    "Partial dA/dt": r"Partial $\partial_t\mathbf{A}$",
+}
 for name, vals in err_curves.items():
     ls = "--" if "Partial" in name else "-"
     lw = 2.2 if "Partial" in name else 1.8
-    axes[0].semilogy(omega_vals, vals, linestyle=ls, linewidth=lw, label=name)
+    axes[0].semilogy(omega_vals, vals, linestyle=ls, linewidth=lw, label=plot_labels[name])
 axes[0].set_xlabel(r"Rate of rotation of the frame $\omega_{\mathrm{spin}}$ [rad/s]")
 axes[0].set_ylabel(r"Departure from frame indifference $\|\mathcal{D}_t^* - \mathbf{Q}\mathcal{D}_t\mathbf{Q}^\top\|_F$")
 axes[0].set_title(r"Objectivity error against observer spin")
@@ -742,7 +749,7 @@ assert 7.5 < tr_gies_02[-1] < 10.0  # Approaches 2 / alpha = 10 from below
 
 wi_fine = np.linspace(0.0, 0.485, 200)
 fig, ax = plt.subplots(figsize=(7.6, 4.0))
-ax.semilogy(wi_fine, 3.0 / ((1.0 - 2.0 * wi_fine) * (1.0 + wi_fine)), "k-", lw=2.0, label="Exact Oldroyd-B $3/[(1-2\\mathrm{Wi})(1+\\mathrm{Wi})]$")
+ax.semilogy(wi_fine, 3.0 / ((1.0 - 2.0 * wi_fine) * (1.0 + wi_fine)), "k-", lw=2.0, label=r"Exact Oldroyd-B $3/[(1-2\mathrm{Wi})(1+\mathrm{Wi})]$")
 ax.semilogy(wi_ext_ob, tr_ob_num, "ko", ms=5, label="Oldroyd-B numerical")
 ax.semilogy(wi_ext_nl, tr_fenep_120, "-s", color="#2166AC", ms=4.5, lw=1.9, label="FENE-P ($b = 120$)")
 ax.semilogy(wi_ext_nl, tr_fenep_50, "-^", color="#2E8B57", ms=4.5, lw=1.9, label="FENE-P ($b = 50$)")
@@ -782,7 +789,7 @@ assert n2n1_gk[0] < -0.10 and eta_gk[-1] < 0.25 and eta_fp[-1] < 0.55
 fig, axes = plt.subplots(1, 2, figsize=(10.5, 3.8))
 axes[0].loglog(wi_sh_grid, eta_fp, "-o", color="#2166AC", lw=2.0, ms=4.5, label="FENE-P ($b=40$)")
 axes[0].loglog(wi_sh_grid, eta_gk, "-s", color="#C0392B", lw=2.0, ms=4.5, label=r"Giesekus ($\alpha=0.25$)")
-axes[0].axhline(1.0, color="gray", ls=":", label="Oldroyd-B constant $\\eta_p$")
+axes[0].axhline(1.0, color="gray", ls=":", label=r"Oldroyd-B constant $\eta_p$")
 axes[0].set_xlabel(r"Shear Weissenberg number $\mathrm{Wi} = \lambda\dot{\gamma}$")
 axes[0].set_ylabel(r"Normalized shear viscosity $\eta_p(\mathrm{Wi}) / \eta_{p,0}$")
 axes[0].set_title(r"Shear viscosity")
@@ -865,9 +872,9 @@ assert err_u < 5e-3 and err_p < 5e-3
 
 fig, ax = plt.subplots(figsize=(7.2, 3.8))
 w_curve = np.linspace(0.0, 0.48, 200)
-ax.semilogy(w_curve, 3.0 / ((1.0 - 2.0 * w_curve) * (1.0 + w_curve)), "-", color="#2166AC", lw=2.0, label="Exact uniaxial $3/[(1-2\\mathrm{Wi})(1+\\mathrm{Wi})]$")
+ax.semilogy(w_curve, 3.0 / ((1.0 - 2.0 * w_curve) * (1.0 + w_curve)), "-", color="#2166AC", lw=2.0, label=r"Exact uniaxial $3/[(1-2\mathrm{Wi})(1+\mathrm{Wi})]$")
 ax.semilogy(wi_ex1, tr_uni_num, "o", color="#2166AC", ms=5, label="Numerical uniaxial")
-ax.semilogy(w_curve, 4.0 / (1.0 - 4.0 * w_curve**2), "-", color="#C0392B", lw=2.0, label="Exact planar $4/(1 - 4\\mathrm{Wi}^2)$")
+ax.semilogy(w_curve, 4.0 / (1.0 - 4.0 * w_curve**2), "-", color="#C0392B", lw=2.0, label=r"Exact planar $4/(1 - 4\mathrm{Wi}^2)$")
 ax.semilogy(wi_ex1, tr_pl_num, "s", color="#C0392B", ms=5, label="Numerical planar")
 ax.axvline(0.5, color="gray", ls=":", label=r"Divergence at $\mathrm{Wi} = 0.5$")
 ax.set_xlabel(r"Extensional Weissenberg number $\mathrm{Wi} = \lambda\dot{\varepsilon}$")
@@ -982,7 +989,7 @@ assert np.all(phi_gies >= -1e-14)
 
 fig, axes = plt.subplots(1, 2, figsize=(10.2, 3.7))
 axes[0].plot(t_g, pkg_g["tau_p_hist"][:, 0, 1], "k-", lw=2.2, label="Package solver (log-conformation)")
-axes[0].plot(t_g[::10], tau_rk4[::10, 0, 1], "o", color="#2166AC", ms=4.5, label="This solver, RK4 $\\tau_{xy}$")
+axes[0].plot(t_g[::10], tau_rk4[::10, 0, 1], "o", color="#2166AC", ms=4.5, label=r"This solver, RK4 $\tau_{xy}$")
 axes[0].plot(t_g, tau_rk4[:, 1, 1] - tau_rk4[:, 2, 2], "--", color="#C0392B", lw=1.8, label="This solver, RK4 $N_2(t) < 0$")
 axes[0].set_xlabel("Time $t$ [s]")
 axes[0].set_ylabel("Stress [Pa]")
@@ -1014,7 +1021,7 @@ Fattal and Kupferman (2004) proposed to evolve the logarithm $\boldsymbol{\Psi} 
         ],
         "sec1_md": r'''## 1. Why direct integration fails: exponential profiles and polynomial approximations
 
-Near a stagnation point or a re-entrant corner, where the local rate of extension is $\dot{\varepsilon}$, the conformation tensor grows exponentially along a streamline, $\mathbf{C}(x) \propto \exp[(2\dot{\varepsilon} - 1/\lambda)x/U]$. Finite-volume and finite-element schemes and explicit time steps approximate fields by polynomials. When a polynomial represents an exponential profile on a step $\Delta x$ or $\Delta t$ that is not small, it undershoots. The undershoot is largest relative to the smallest eigenvalue, which decays as $\lambda _ {\min}(\mathbf{C}) \sim e^{-\dot{\varepsilon}t}$, and it can make this eigenvalue zero or negative (`det C <= 0`); the calculation then diverges.
+Near a stagnation point or a re-entrant corner, where the local rate of extension is $\dot{\varepsilon}$, the conformation tensor grows exponentially along a streamline, $\mathbf{C}(x) \propto \exp[(2\dot{\varepsilon} - 1/\lambda)x/U]$. Finite-volume and finite-element schemes and explicit time steps approximate fields by polynomials. When a polynomial represents an exponential profile on a step $\Delta x$ or $\Delta t$ that is not small, it undershoots. The undershoot is largest relative to the smallest eigenvalue, which decays as $\lambda _ {\min}(\mathbf{C}) \sim e^{-\dot{\varepsilon}t}$, and it can make this eigenvalue zero or negative ($\det\mathbf{C} \le 0$); the calculation then diverges.
 
 Fattal and Kupferman (2004) removed both difficulties with the one-to-one map between positive definite matrices and symmetric matrices:
 
@@ -1060,7 +1067,7 @@ fig, axes = plt.subplots(1, 2, figsize=(10.5, 3.8))
 axes[0].plot(t_exp, c_xx, color="#C0392B", lw=2.0, label=r"Exponential $C_{xx}(t)$")
 axes[0].plot(t_exp, psi_xx, "--", color="#2166AC", lw=2.2, label=r"Quasi-linear $\Psi_{xx}(t) = \ln C_{xx}$")
 axes[0].plot(t_exp, np.abs(psi_yy), ":", color="#2E8B57", lw=2.0, label=r"$|\Psi_{yy}(t)| = |\ln C_{yy}|$")
-axes[0].set_xlabel("Dimensionless time $t / \\lambda$")
+axes[0].set_xlabel(r"Dimensionless time $t / \lambda$")
 axes[0].set_ylabel("Component magnitude")
 axes[0].set_title(r"A growing component and its logarithm")
 axes[0].legend(fontsize=8)
@@ -1241,7 +1248,7 @@ assert float(np.min(chi_deg)) < 12.0  # Strong chain alignment toward x-axis dur
 fig, axes = plt.subplots(1, 2, figsize=(10.5, 3.8))
 axes[0].plot(t_pulse, tr_C_hi, color="#2166AC", lw=2.1, label=r"Stretch trace $\mathrm{tr}\,\mathbf{C}(t)$")
 axes[0].axhline(60.0, color="#C0392B", ls="--", label="Limit $b = 60$")
-axes[0].set_xlabel("Dimensionless time $t / \\lambda$")
+axes[0].set_xlabel(r"Dimensionless time $t / \lambda$")
 axes[0].set_ylabel(r"Conformation trace $\mathrm{tr}\,\mathbf{C}$")
 axes[0].set_title(r"Trace of $\mathbf{C}$")
 axes[0].legend(fontsize=8)
@@ -1250,7 +1257,7 @@ ax2_twin = axes[1].twinx()
 ax2_twin.spines["right"].set_visible(True)
 l1 = axes[1].plot(t_pulse, delta_tau, color="#2E8B57", lw=2.1, label=r"Principal stress $\Delta\tau$")
 l2 = ax2_twin.plot(t_pulse[8:], chi_deg[8:], "--", color="#7B4FA3", lw=2.0, label=r"Extinction angle $\chi$ [degrees]")
-axes[1].set_xlabel("Dimensionless time $t / \\lambda$")
+axes[1].set_xlabel(r"Dimensionless time $t / \lambda$")
 axes[1].set_ylabel(r"Stress anisotropy $\Delta\tau$", color="#2E8B57")
 ax2_twin.set_ylabel(r"Extinction angle $\chi$ [degrees]", color="#7B4FA3")
 axes[1].set_title(r"Stress difference and extinction angle")
@@ -1260,7 +1267,7 @@ label_panels(fig)
 plt.show()''',
         "post4_inside_md": r'''## Inside the algorithm
 
-The cell below prints the source of `tensors_kinematics.log_conformation_decompose` and `tensors_kinematics.exp_conformation`. The function `log_conformation_decompose` computes `comm_tilde[i, j] = om_ij * (log_lam[j] - log_lam[i])` when the relative difference of two eigenvalues exceeds 1e-7, and uses the limit `m_ij + m_ji` when the eigenvalues are closer.
+The cell below prints the source of `tensors_kinematics.log_conformation_decompose` and `tensors_kinematics.exp_conformation`. The function `log_conformation_decompose` computes `comm_tilde[i, j] = om_ij * (log_lam[j] - log_lam[i])` when the relative difference of two eigenvalues exceeds $10^{-7}$, and uses the limit `m_ij + m_ji` when the eigenvalues are closer.
 
 ### Check against the package
 
@@ -1382,9 +1389,9 @@ assert min(min_eig_log) > 0.0 and not log_c2["blew_up"]
 assert all(d > 0.0 for d in min_det_vs_dt_log)
 
 fig, axes = plt.subplots(1, 2, figsize=(10.2, 3.7))
-axes[0].plot(np.linspace(0.0, 3.0, 601), min_eig_ref, "k-", lw=1.8, label="Fine reference $\\lambda_{\\min}(t)$")
-axes[0].plot(t_c2, min_eig_log, "-o", color="#2E8B57", lw=2.0, label="Log-conformation ($\\Delta t=0.5$)")
-axes[0].plot(t_c2, min_eig_eul, "--s", color="#C0392B", lw=2.0, label="Direct Euler update ($\\Delta t=0.5$)")
+axes[0].plot(np.linspace(0.0, 3.0, 601), min_eig_ref, "k-", lw=1.8, label=r"Fine reference $\lambda_{\min}(t)$")
+axes[0].plot(t_c2, min_eig_log, "-o", color="#2E8B57", lw=2.0, label=r"Log-conformation ($\Delta t=0.5$)")
+axes[0].plot(t_c2, min_eig_eul, "--s", color="#C0392B", lw=2.0, label=r"Direct Euler update ($\Delta t=0.5$)")
 axes[0].axhline(0.0, color="k", ls=":")
 axes[0].set_xlabel("Time $t$ [s]")
 axes[0].set_ylabel(r"Minimum conformation eigenvalue $\lambda_{\min}$")
@@ -1514,7 +1521,13 @@ $$
 
 The Hookean spring has no maximum length. The FENE spring describes flexible polymers, and the wormlike-chain (WLC) spring describes semiflexible ones such as DNA; its force diverges more steeply at full extension.
 
-The semi-implicit scheme of Öttinger is a predictor–corrector method. The predictor gives a vector $\mathbf{Y}$. In the corrector the spring force is evaluated at the new time, which makes the new connector parallel to the predictor, $\mathbf{Q}^{n+1} = R\,\mathbf{Y}/\lVert\mathbf{Y}\rVert$, and leaves one scalar equation for the new length $R = \lVert\mathbf{Q}^{n+1}\rVert$, with $\alpha = \Delta t / 4$:
+The semi-implicit scheme of Öttinger (1996) is a trapezoidal predictor–corrector method. An explicit Euler–Maruyama predictor $\mathbf{Q} _ {\mathrm{pred}} = \mathbf{Q}^n + [\mathbf{L}^n\mathbf{Q}^n - \tfrac{1}{2}\mathbf{F}(\mathbf{Q}^n)]\Delta t + \Delta\mathbf{W}^n$ defines the known right-hand-side vector
+
+$$
+\mathbf{Y} = \mathbf{Q}^n + \frac{\Delta t}{2}\left(\mathbf{L}^n\mathbf{Q}^n + \mathbf{L}^{n+1}\mathbf{Q}_{\mathrm{pred}}\right) - \frac{\Delta t}{4}\mathbf{F}(\mathbf{Q}^n) + \Delta\mathbf{W}^n.
+$$
+
+In the corrector $\mathbf{Q}^{n+1} + \tfrac{\Delta t}{4}\mathbf{F}(\mathbf{Q}^{n+1}) = \mathbf{Y}$ the spring force is evaluated implicitly at the new time, which makes the new connector parallel to $\mathbf{Y}$, $\mathbf{Q}^{n+1} = R\,\mathbf{Y}/\lVert\mathbf{Y}\rVert$, and leaves one scalar equation for the new length $R = \lVert\mathbf{Q}^{n+1}\rVert$, with $\alpha = \Delta t / 4$:
 
 $$
 R\left(1 + \frac{\alpha}{1 - R^2 / b}\right) = \lVert\mathbf{Y}\rVert \iff P(R) \equiv R^3 - \lVert\mathbf{Y}\rVert R^2 - b(1 + \alpha)R + b\lVert\mathbf{Y}\rVert = 0.
@@ -1543,8 +1556,8 @@ assert brownian_chains.solve_fene_cubic_radial(np.array([0.0]), b_ext=b_demo, co
 fig, axes = plt.subplots(1, 2, figsize=(10.5, 3.8))
 axes[0].semilogy(x_rel[1:], f_hook[1:], "--", color="gray", lw=1.8, label="Hookean $Q$")
 axes[0].semilogy(x_rel[1:], f_fene[1:], "-", color="#2166AC", lw=2.1, label="FENE $(1 - Q^2/b)^{-1}$")
-axes[0].semilogy(x_rel[1:], f_wlc[1:], "-", color="#C0392B", lw=2.1, label="Wormlike chain $(1 - Q/\\sqrt{b})^{-2}$")
-axes[0].axvline(1.0, color="k", ls=":", label="Maximum length $Q / \\sqrt{b} = 1$")
+axes[0].semilogy(x_rel[1:], f_wlc[1:], "-", color="#C0392B", lw=2.1, label=r"Wormlike chain $(1 - Q/\sqrt{b})^{-2}$")
+axes[0].axvline(1.0, color="k", ls=":", label=r"Maximum length $Q / \sqrt{b} = 1$")
 axes[0].set_xlabel(r"Fractional extension $Q / \sqrt{b}$")
 axes[0].set_ylabel(r"Dimensionless spring force $|\mathbf{F}(Q)|$")
 axes[0].set_title(r"Spring forces")
@@ -1597,8 +1610,8 @@ axes[0].set_ylabel(r"Mean-square extension $\langle Q^2 \rangle$")
 axes[0].set_title(r"Mean-square extension ($\mathrm{Wi} = 8$, $\Delta t = 0.1$)")
 axes[0].legend(fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=2)
 
-axes[1].plot(t_fine_bd, bd_ref_8["tau_xy"], "k-", lw=2.0, label="Fine reference $\\tau_{xy}$")
-axes[1].plot(t_coarse_bd, bd_safe_8["tau_xy"], "-o", color="#2166AC", lw=2.0, ms=4.5, label="Semi-implicit $\\tau_{xy}$")
+axes[1].plot(t_fine_bd, bd_ref_8["tau_xy"], "k-", lw=2.0, label=r"Fine reference $\tau_{xy}$")
+axes[1].plot(t_coarse_bd, bd_safe_8["tau_xy"], "-o", color="#2166AC", lw=2.0, ms=4.5, label=r"Semi-implicit $\tau_{xy}$")
 axes[1].set_xlabel(r"Dimensionless time $t / \lambda_H$")
 axes[1].set_ylabel(r"Dimensionless shear stress $\tau_{xy} / (n_p k_B T)$")
 axes[1].set_title(r"Shear stress")
@@ -1632,7 +1645,7 @@ assert psi1_fene_20[-1] < 0.45 * psi1_fene_20[0]
 fig, axes = plt.subplots(1, 2, figsize=(10.5, 3.8))
 axes[0].loglog(wi_list, eta_fene_60, "-s", color="#2166AC", lw=2.0, ms=5, label="FENE BD ($b = 60$)")
 axes[0].loglog(wi_list, eta_fene_20, "-o", color="#C0392B", lw=2.0, ms=5, label="FENE BD ($b = 20$)")
-axes[0].axhline(1.0, color="gray", ls=":", label="Hookean limit $\\eta_p = 1$")
+axes[0].axhline(1.0, color="gray", ls=":", label=r"Hookean limit $\eta_p = 1$")
 axes[0].set_xlabel(r"Weissenberg number $\mathrm{Wi} = \lambda_H\dot{\gamma}$")
 axes[0].set_ylabel(r"Dimensionless viscosity $\eta_p(\mathrm{Wi})$")
 axes[0].set_title(r"Polymer viscosity")
@@ -1765,15 +1778,15 @@ for bv, col in [(8.0, "#C0392B"), (25.0, "#2166AC"), (120.0, "#2E8B57")]:
     axes[0].plot(rq, pdf, lw=2.0, color=col, label=rf"FENE $b = {bv:.0f}$ ($\sqrt{{b}}={math.sqrt(bv):.2f}$)")
 rq_h = np.linspace(0.0, 5.0, 400)
 pdf_h = (rq_h**2) * np.exp(-0.5 * rq_h**2); pdf_h /= float(trapezoid(pdf_h, rq_h))
-axes[0].plot(rq_h, pdf_h, "k--", lw=1.7, label="Hookean ($b\\to\\infty$)")
+axes[0].plot(rq_h, pdf_h, "k--", lw=1.7, label=r"Hookean ($b\to\infty$)")
 axes[0].set_xlabel("Dimensionless connector length $Q$")
-axes[0].set_ylabel("Radial PDF $p_{\\mathrm{eq}}(Q)$")
+axes[0].set_ylabel(r"Radial PDF $p_{\mathrm{eq}}(Q)$")
 axes[0].set_title(r"Equilibrium distribution of the extension")
 axes[0].legend(fontsize=8)
 
 axes[1].semilogx(b_grid_ex1, q2_exact, "k-", lw=2.0, label="Exact $3b / (b + 5)$")
 axes[1].semilogx(b_grid_ex1, q2_quad, "o", color="#2166AC", ms=5.5, label="Quadrature")
-axes[1].axhline(3.0, color="gray", ls=":", label="Hookean, $\\langle Q^2\\rangle = 3$")
+axes[1].axhline(3.0, color="gray", ls=":", label=r"Hookean, $\langle Q^2\rangle = 3$")
 axes[1].set_xlabel("Extensibility parameter $b$")
 axes[1].set_ylabel(r"Equilibrium $\langle Q^2 \rangle_{\mathrm{eq}}$")
 axes[1].set_title(r"Equilibrium $\langle Q^2\rangle$ against $b$")
@@ -1826,8 +1839,8 @@ axes[1].set_title(r"FENE force coefficient on both sides of $\sqrt{b}$")
 axes[1].legend(fontsize=8)
 label_panels(fig)
 plt.show()''',
-        "ex2_explain": r'''**Explanation.** A Gaussian random displacement is unbounded, so an explicit step of any size moves a strongly stretched dumbbell beyond $Q = \sqrt{b}$ with a non-zero probability. Beyond that length $1 - Q^2/b$ is negative and the spring force points outwards. The explicit scheme produces 5835 such events in the 16 runs, 541 of them at $\mathrm{Wi} = 8$ and $\Delta t = 0.10$. The semi-implicit scheme produces none: it evaluates the spring force at the new length, and the cubic equation for that length has exactly one root between 0 and $\sqrt{b}$. No rejection or reflection of steps is needed.''',
-        "ex3_problem": r'''Write a vectorized semi-implicit Brownian dynamics solver for FENE dumbbells in NumPy ($b = 36$, $\mathrm{Wi} = 5.0$, 3000 trajectories, $0 \le t \le 3.0$), and compare $\langle Q^2\rangle(t)$, $\tau _ {xy}(t)$ and $N_1(t)$ with `brownian_chains.simulate_dumbbell_bd`; the two should agree within 3 %.''',
+        "ex2_explain": r'''**Explanation.** A Gaussian random displacement is unbounded, so an explicit step of any size moves a strongly stretched dumbbell beyond $Q = \sqrt{b}$ with a non-zero probability. Beyond that length $1 - Q^2/b$ is negative and the spring force points outwards. The explicit scheme produces 5848 such events in the 16 runs, 486 of them at $\mathrm{Wi} = 8$ and $\Delta t = 0.10$. The semi-implicit scheme produces none: it evaluates the spring force at the new length, and the cubic equation for that length has exactly one root between 0 and $\sqrt{b}$. No rejection or reflection of steps is needed.''',
+        "ex3_problem": r'''Write a vectorized semi-implicit Brownian dynamics solver for FENE dumbbells in NumPy ($b = 36$, $\mathrm{Wi} = 5.0$, 3500 trajectories, $0 \le t \le 3.0$), and compare $\langle Q^2\rangle(t)$, $\tau _ {xy}(t)$ and $N_1(t)$ with `brownian_chains.simulate_dumbbell_bd`; the two should agree within 3 %.''',
         "ex3_code": r'''heading("Exercise 3: a vectorized semi-implicit solver for FENE dumbbells")
 
 b_s3, wi_s3, n_s3 = 36.0, 5.0, 3500
@@ -1888,8 +1901,8 @@ assert rel_q2 < 0.03 and rel_txy < 0.04
 assert float(np.max(q2_sc)) < b_s3
 
 fig, axes = plt.subplots(1, 2, figsize=(10.2, 3.7))
-axes[0].plot(t_s3, pkg_s3["tau_xy"], "k-", lw=2.0, label="Package solver, $\\tau_{xy}$")
-axes[0].plot(t_s3, txy_sc, "--", color="#2166AC", lw=2.0, label="This solver, $\\tau_{xy}$")
+axes[0].plot(t_s3, pkg_s3["tau_xy"], "k-", lw=2.0, label=r"Package solver, $\tau_{xy}$")
+axes[0].plot(t_s3, txy_sc, "--", color="#2166AC", lw=2.0, label=r"This solver, $\tau_{xy}$")
 axes[0].set_xlabel(r"Dimensionless time $t / \lambda_H$")
 axes[0].set_ylabel(r"Shear stress $\tau_{xy}$")
 axes[0].set_title(r"Shear stress ($\mathrm{Wi} = 5$, $b = 36$)")
@@ -1903,7 +1916,7 @@ axes[1].set_title(r"First normal stress difference")
 axes[1].legend(fontsize=8.5)
 label_panels(fig)
 plt.show()''',
-        "ex3_takeaway": r'''**Explanation.** All trajectories are advanced together with array operations, and the cubic equation is solved in closed form at a fixed cost for each step. The steady values of $\langle Q^2\rangle$ (9.445 against 9.477) and of the shear stress (3.009 against 3.019) agree to 0.3 %. The fluctuations that remain on the curves are the statistical error of 3000 trajectories. At low Weissenberg number this error is larger than the stress itself, which is the reason for the control variate of Lecture 4.''',
+        "ex3_takeaway": r'''**Explanation.** All trajectories are advanced together with array operations, and the cubic equation is solved in closed form at a fixed cost for each step. The steady values of $\langle Q^2\rangle$ and of the shear stress agree within a fraction of 1 %. The fluctuations that remain on the curves are the statistical error of 3500 trajectories. At low Weissenberg number this error is larger than the stress itself, which is the reason for the control variate of Lecture 4.''',
     },
     {
         "num": r'''04''',
@@ -2008,7 +2021,7 @@ assert se_cv_n[-1] < 0.22 * se_raw_n[-1]
 
 fig, axes = plt.subplots(1, 2, figsize=(10.5, 3.8))
 axes[0].plot(t_cv, exact_hook_low, "k-", lw=2.2, label=r"Exact $0.08(1 - e^{-t})$")
-axes[0].plot(t_cv[::3], bd_hook_cv["tau_xy"][::3], "o", color="#2E8B57", ms=5, label="Hookean, with control variate ($N_{\\mathrm{tr}}=600$)")
+axes[0].plot(t_cv[::3], bd_hook_cv["tau_xy"][::3], "o", color="#2E8B57", ms=5, label=r"Hookean, with control variate ($N_{\mathrm{tr}}=600$)")
 axes[0].set_xlabel(r"Dimensionless time $t / \lambda_H$")
 axes[0].set_ylabel(r"Shear stress $\tau_{xy}(t)$")
 axes[0].set_title(r"Hookean dumbbells with the control variate")
@@ -2086,7 +2099,7 @@ assert se_f_cv[0] < 0.25 * se_f_raw[0]
 assert eta_f[-1] < eta_f[0] and eta_w[-1] < eta_w[0]
 
 fig, axes = plt.subplots(1, 2, figsize=(10.5, 3.8))
-axes[0].semilogx(wi_fc, eta_h, "-k", lw=2.0, label="Hookean ($\\eta_p = 1$)")
+axes[0].semilogx(wi_fc, eta_h, "-k", lw=2.0, label=r"Hookean ($\eta_p = 1$)")
 axes[0].errorbar(wi_fc, eta_f, yerr=1.96 * np.array(se_f_cv), fmt="-o", color="#2166AC", lw=2.0, capsize=3, label="FENE ($b=30$, CV 95% CI)")
 axes[0].semilogx(wi_fc, eta_w, "-s", color="#C0392B", lw=2.0, label="Wormlike chain ($b=30$, CV)")
 axes[0].set_xlabel(r"Weissenberg number $\mathrm{Wi}$")
@@ -2094,7 +2107,7 @@ axes[0].set_ylabel(r"Dimensionless polymer viscosity $\eta_p(\mathrm{Wi})$")
 axes[0].set_title(r"Polymer viscosity")
 axes[0].legend(fontsize=8)
 
-axes[1].loglog(wi_fc, se_f_raw, "--o", color="#2166AC", lw=1.9, label="Without control variate, $\\mathrm{SE}(\\tau_{xy})/\\mathrm{Wi}$")
+axes[1].loglog(wi_fc, se_f_raw, "--o", color="#2166AC", lw=1.9, label=r"Without control variate, $\mathrm{SE}(\tau_{xy})/\mathrm{Wi}$")
 axes[1].loglog(wi_fc, se_f_cv, "-s", color="#2E8B57", lw=2.1, label="With control variate")
 axes[1].set_xlabel(r"Weissenberg number $\mathrm{Wi}$")
 axes[1].set_ylabel(r"Viscosity standard error $\mathrm{SE}(\eta_p)$")
@@ -2108,7 +2121,7 @@ plt.show()''',
 The cell below prints the source of `brownian_chains.simulate_dumbbell_bd`. The relevant parts are the function `_record` and the block `if control_variate:`.
 1. `Q` and `Q_cv` are advanced with the same array `dW`, drawn once in each step.
 2. `C_det` is advanced with a midpoint scheme, so that `cv_xy = Q_cv[:, 0] * Q_cv[:, 1] - C_det[0, 1]` has zero expectation.
-3. The weight `beta_opt = Cov(raw_xy, cv_xy) / Var(cv_xy)` is computed from the ensemble. It is close to 1 at low Wi and smaller when finite extensibility reduces the correlation.
+3. The weight `beta_opt = Cov(raw_xy, cv_xy) / Var(cv_xy)` is computed from the ensemble. It is close to 1 at low $\mathrm{Wi}$ and smaller when finite extensibility reduces the correlation.
 
 ### Check against the package
 
@@ -2234,8 +2247,8 @@ axes[1].set_ylabel("Variance reduction factor (VRF)")
 axes[1].set_title(r"Variance reduction factor")
 label_panels(fig)
 plt.show()''',
-        "ex2_explain": r'''**Explanation.** For a weight of 1, $\operatorname{Var}(X - Y) = \operatorname{Var}(X) + \operatorname{Var}(Y) - 2\operatorname{Cov}(X, Y)$. With independent random numbers the covariance is zero and the variances add: the variance is 1.9 times that of the simulation alone (a reduction factor of 0.53), at twice the cost. With the same random numbers the variance falls by a factor of 89. The function `simulate_dumbbell_bd` computes the weight as `Cov(raw, cv) / Var(cv)`, which tends to zero when the two simulations are uncorrelated, so the estimator of the package does not increase the variance in that case.''',
-        "ex3_problem": r'''Use the control variate (`model="fene"`, `b_ext=80`, `n_trajectories=1600`) to simulate small-amplitude oscillatory shear, $\dot{\gamma}(t) = \gamma_0\omega\cos(\omega t)$ with $\gamma_0 = 0.08$ and $\omega \in \lbrace 0.4, 1.0, 2.5 \rbrace$. Obtain $G'(\omega)$ and $G''(\omega)$ by projecting the stress of the steady cycles on $\sin(\omega t)$ and $\cos(\omega t)$, and compare them with the Maxwell moduli $G _ {\mathrm{eff}}\frac{(\omega\lambda _ {\mathrm{eff}})^2}{1 + (\omega\lambda _ {\mathrm{eff}})^2}$ and $G _ {\mathrm{eff}}\frac{\omega\lambda _ {\mathrm{eff}}}{1 + (\omega\lambda _ {\mathrm{eff}})^2}$ of a Hookean dumbbell with effective constants.''',
+        "ex2_explain": r'''**Explanation.** For a weight of 1, $\operatorname{Var}(X - Y) = \operatorname{Var}(X) + \operatorname{Var}(Y) - 2\operatorname{Cov}(X, Y)$. With independent random numbers the covariance is zero and the variances add: the variance is 1.9 times that of the simulation alone (a reduction factor of 0.53), at twice the cost. With the same random numbers the variance falls by a factor of 96. The function `simulate_dumbbell_bd` computes the weight as `Cov(raw, cv) / Var(cv)`, which tends to zero when the two simulations are uncorrelated, so the estimator of the package does not increase the variance in that case.''',
+        "ex3_problem": r'''Use the control variate (`model="fene"`, `b_ext=80`, `n_trajectories=1000`) to simulate small-amplitude oscillatory shear, $\dot{\gamma}(t) = \gamma_0\omega\cos(\omega t)$ with $\gamma_0 = 0.08$ and $\omega \in \lbrace 0.4, 1.0, 2.5 \rbrace$. Obtain $G'(\omega)$ and $G''(\omega)$ by projecting the stress of the steady cycles on $\sin(\omega t)$ and $\cos(\omega t)$, and compare them with the Maxwell moduli $G _ {\mathrm{eff}}\frac{(\omega\lambda _ {\mathrm{eff}})^2}{1 + (\omega\lambda _ {\mathrm{eff}})^2}$ and $G _ {\mathrm{eff}}\frac{\omega\lambda _ {\mathrm{eff}}}{1 + (\omega\lambda _ {\mathrm{eff}})^2}$ of a Hookean dumbbell with effective constants.''',
         "ex3_code": r'''heading("Exercise 3: storage and loss moduli from oscillatory shear with a control variate")
 
 gam0 = 0.08
@@ -2469,8 +2482,8 @@ plt.show()''',
         "post3_sec4_md": r'''## 4. Dynamic moduli: the slopes 1/2 and 2/3
 
 Each mode contributes a Maxwell element to the moduli, $G'(\omega) = n_c k_B T \sum _ {p=1}^{N-1} \frac{(\omega\tau_p)^2}{1 + (\omega\tau_p)^2}$ and $G''(\omega) = n_c k_B T \sum _ {p=1}^{N-1} \frac{\omega\tau_p}{1 + (\omega\tau_p)^2}$. At frequencies between the inverse of the longest and of the shortest relaxation time ($\tau _ {N-1} \ll \omega^{-1} \ll \tau_1$) the sums give power laws in the limit of long chains:
-- Rouse (`h* = 0`): $\tau_p \propto p^{-2}$ gives $G'(\omega) \approx G''(\omega) \propto \omega^{1/2}$, with a phase angle of $45^\circ$.
-- Zimm (`h* > 0`): $\tau_p \propto p^{-3/2}$ gives $G'(\omega)$ and $G''(\omega) \propto \omega^{2/3}$, with a phase angle of $60^\circ$.
+- Rouse ($h^{\ast} = 0$): $\tau_p \propto p^{-2}$ gives $G'(\omega) \approx G''(\omega) \propto \omega^{1/2}$, with a phase angle of $45^\circ$.
+- Zimm ($h^{\ast} > 0$): $\tau_p \propto p^{-3/2}$ gives $G'(\omega)$ and $G''(\omega) \propto \omega^{2/3}$, with a phase angle of $60^\circ$.
 
 A chain of 100 beads is still some way from this limit: the fitted slopes of $G'$ and $G''$ lie on either side of the limiting value, so the demonstration fits the slope of $|G^{\ast}| = \sqrt{G'^2 + G''^2}$.''',
         "demo4_code": r'''heading("Demonstration 4: dynamic moduli of 100-bead Rouse and Zimm chains")
@@ -2598,9 +2611,9 @@ assert max_rel_err < 1.5e-2
 
 fig, axes = plt.subplots(1, 2, figsize=(10.2, 3.7))
 axes[0].loglog(n_vals_g, ree2_ex, "-k", lw=2.0, label=r"Exact $\langle R_{ee}^2\rangle = 3(N-1)$")
-axes[0].loglog(n_vals_g, ree2_emp, "o", color="#2166AC", ms=5.5, label="Monte Carlo $\\langle R_{ee}^2\\rangle$")
+axes[0].loglog(n_vals_g, ree2_emp, "o", color="#2166AC", ms=5.5, label=r"Monte Carlo $\langle R_{ee}^2\rangle$")
 axes[0].loglog(n_vals_g, rg2_ex, "--k", lw=2.0, label=r"Exact $\langle R_g^2\rangle = (N^2-1)/(2N)$")
-axes[0].loglog(n_vals_g, rg2_emp, "s", color="#2E8B57", ms=5.5, label="Monte Carlo $\\langle R_g^2\\rangle$")
+axes[0].loglog(n_vals_g, rg2_emp, "s", color="#2E8B57", ms=5.5, label=r"Monte Carlo $\langle R_g^2\rangle$")
 axes[0].set_xlabel("Bead count $N$")
 axes[0].set_ylabel("Mean-square size")
 axes[0].set_title(r"Mean-square end-to-end distance and radius of gyration")
@@ -2655,8 +2668,8 @@ assert n_fail_oseen >= 25
 assert 1.75 <= first_ok_s <= 2.05
 
 fig, axes = plt.subplots(1, 2, figsize=(10.2, 3.7))
-axes[0].plot(s_vals, eig_min_r3, "-", color="#2E8B57", lw=2.2, label="RPY $\\lambda_{\\min}(\\mathbf{D}) > 0$")
-axes[0].plot(s_vals, np.clip(eig_min_o3, -0.15, 0.08), "--", color="#C0392B", lw=2.0, label="Oseen $\\lambda_{\\min}(\\mathbf{D})$")
+axes[0].plot(s_vals, eig_min_r3, "-", color="#2E8B57", lw=2.2, label=r"RPY $\lambda_{\min}(\mathbf{D}) > 0$")
+axes[0].plot(s_vals, np.clip(eig_min_o3, -0.15, 0.08), "--", color="#C0392B", lw=2.0, label=r"Oseen $\lambda_{\min}(\mathbf{D})$")
 axes[0].axhline(0.0, color="k", lw=1.0)
 axes[0].set_xlabel("Inter-bead spacing $s / a$")
 axes[0].set_ylabel(r"Minimum mobility eigenvalue $\lambda_{\min}$")
@@ -2672,7 +2685,7 @@ axes[1].legend(fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol
 label_panels(fig)
 plt.show()''',
         "ex2_explain": r'''**Explanation.** The Cholesky factorization of the Oseen mobility fails at 34 of the 47 spacings, and that of the Rotne–Prager–Yamakawa mobility at none. For three beads the Oseen mobility is positive definite only for $s \ge 1.90a$, a larger distance than the limit $1.5a$ for two beads. In a simulation of a chain without excluded volume, beads often come closer than this (with $h^{\ast} = 0.25$ the bead radius is $h^{\ast}\sqrt{\pi} \approx 0.44$ in units of the spring length), and a simulation with the Oseen mobility stops at the first such configuration. The Rotne–Prager–Yamakawa form for $r < 2a$ accounts for the overlap of the two spheres and is positive definite at all distances.''',
-        "ex3_problem": r'''Write a Brownian dynamics integrator in NumPy for chains with Rotne–Prager–Yamakawa hydrodynamic interaction that generates the correlated random displacements with a Cholesky factor of the diffusion matrix (`np.linalg.cholesky`). Use 6-bead chains with $h^{\ast} = 0.24$, $\dot{\gamma} = 1.0$ and $\Delta t = 0.01$, and compare $\langle R_g^2\rangle$ and the shear stress $\tau _ {xy}$ with `brownian_chains.simulate_rouse_zimm_chain_bd`.''',
+        "ex3_problem": r'''Write a Brownian dynamics integrator in NumPy for chains with Rotne–Prager–Yamakawa hydrodynamic interaction that generates the correlated random displacements with a Cholesky factor of the diffusion matrix (`np.linalg.cholesky`). Use 6-bead chains with $h^{\ast} = 0.24$, $\dot{\gamma} = 1.0$ and $\Delta t = 0.015$, and compare $\langle R_g^2\rangle$ and the shear stress $\tau _ {xy}$ with `brownian_chains.simulate_rouse_zimm_chain_bd`.''',
         "ex3_code": r'''heading("Exercise 3: a chain integrator with a Cholesky factor of the diffusion matrix")
 
 nb_3, hs_3, sr_3, dt_3, n_steps_3, n_ch_3 = 6, 0.24, 1.0, 0.015, 60, 18
@@ -2737,8 +2750,8 @@ assert cov_err < 1e-12
 fig, axes = plt.subplots(1, 2, figsize=(10.2, 3.7))
 axes[0].imshow(D_last, cmap="viridis")
 axes[0].set_title(r"Mobility matrix of a 6-bead chain")
-axes[0].set_xlabel("3N coordinate index")
-axes[0].set_ylabel("3N coordinate index")
+axes[0].set_xlabel(r"$3N$ coordinate index")
+axes[0].set_ylabel(r"$3N$ coordinate index")
 
 axes[1].bar(["Cholesky factor", "Symmetric square root"], [txy_chol, pkg_rz3["intrinsic_stress_xy"]], color=["#2166AC", "#2E8B57"], width=0.45)
 axes[1].set_ylabel(r"Shear stress $\tau_{xy}$")

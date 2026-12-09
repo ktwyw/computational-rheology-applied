@@ -72,9 +72,9 @@ assert np.allclose(eta_fp, eta_fp_exact, rtol=4e-3, atol=4e-3)
 assert eta_fp[-1] < 0.45 * eta_p_d1
 
 fig, axes = plt.subplots(1, 2, figsize=(10.2, 4.0))
-axes[0].semilogx(wi_sweep, eta_fcr, "s-", color="#2166AC", lw=2.0, label="FENE-CR (constant $\\eta_p$)")
-axes[0].semilogx(wi_sweep, eta_fp, "o-", color="#C0392B", lw=2.0, label="FENE-P (log-$\\mathbf{C}$ RK2)")
-axes[0].semilogx(wi_sweep, eta_fp_exact, "k--", lw=1.5, label="Exact cubic $f^3 - f^2 = 2\\mathrm{Wi}^2/b$")
+axes[0].semilogx(wi_sweep, eta_fcr, "s-", color="#2166AC", lw=2.0, label=r"FENE-CR (constant $\eta_p$)")
+axes[0].semilogx(wi_sweep, eta_fp, "o-", color="#C0392B", lw=2.0, label=r"FENE-P (log-$\mathbf{C}$ RK2)")
+axes[0].semilogx(wi_sweep, eta_fp_exact, "k--", lw=1.5, label=r"Exact cubic $f^3 - f^2 = 2\mathrm{Wi}^2/b$")
 axes[0].set_xlabel(r"Weissenberg number $\mathrm{Wi} = \lambda\dot{\gamma}$")
 axes[0].set_ylabel(r"Normalized polymer viscosity $\eta_p / \eta_{p,0}$")
 axes[0].set_title(r"Polymer viscosity ($b = 50$)")
@@ -159,13 +159,13 @@ plt.show()''',
 
 In planar extension, $\mathbf{L} = \operatorname{diag}(\dot{\varepsilon}, -\dot{\varepsilon}, 0)$, the FENE-P model with a constant friction coefficient passes smoothly and reversibly from the coiled to the stretched state near $\mathrm{Wi} _ {\mathrm{ext}} = \lambda\dot{\varepsilon} = 1/2$. Experiments on single DNA molecules (Schroeder, Babcock, Shaqfeh and Chu, 2003) showed hysteresis instead: over a range of $\mathrm{Wi} _ {\mathrm{ext}}$ a molecule can be either coiled or stretched, depending on its history.
 
-De Gennes (1974) had predicted this. In a coil the outer segments shield the inner ones from the flow, and the drag $\zeta_0$ is small. A stretched molecule exposes its whole length, and the drag is larger, $\zeta(x)/\zeta_0 \approx 1 + \kappa x^2$ for the fractional extension $x = Q/Q_0$. The balance between the stretching by the flow and the spring force divided by this drag is
+De Gennes (1974) had predicted this. In a coil the outer segments shield the inner ones from the flow, and the drag $\zeta_0$ is small. A stretched molecule exposes its whole length, and the drag is larger, $\zeta(x)/\zeta_0 \approx 1 + \kappa x^2$ for the fractional extension $x = Q/Q_0$ ($\kappa = 4.5$ in the demonstration below). In the zero-thermal-noise high-extensibility limit ($b \gg 1$, where $\operatorname{tr}\mathbf{C} \approx b\,x^2$), the balance along the stretching axis between the flow and the FENE spring force divided by this drag is
 
 $$
 \frac{dx}{dt} = 2\,\mathrm{Wi}_{\mathrm{ext}}\,x - \frac{x}{(1 - x^2)(1 + \kappa x^2)}
 $$
 
-The steady states are $\mathrm{Wi} _ {\mathrm{ext}}(x) = \frac{1}{2(1 - x^2)(1 + \kappa x^2)}$. For $\kappa > 1$ this function is not monotonic, so that two stable states exist over a range of $\mathrm{Wi} _ {\mathrm{ext}}$ and a cycle of increasing and decreasing rate encloses a loop.''',
+The non-zero steady states satisfy $\mathrm{Wi} _ {\mathrm{ext}}(x) = \frac{1}{2(1 - x^2)(1 + \kappa x^2)}$. For $\kappa > 1$ this function is not monotonic, so that two stable states exist over a range of $\mathrm{Wi} _ {\mathrm{ext}}$ and a cycle of increasing and decreasing rate encloses a loop.''',
         "demo3_code": r'''heading("Demonstration 3: coil-stretch hysteresis with a conformation-dependent drag")
 wi_ext_grid = np.linspace(0.14, 0.72, 32)
 b_d3 = 120.0
@@ -187,8 +187,8 @@ assert hys_const["hysteresis_area"] < 0.5
 assert max_gap_drag > 0.65 * b_d3
 
 fig, axes = plt.subplots(1, 2, figsize=(10.2, 4.0))
-axes[0].plot(hys_drag["wi"], hys_drag["trC_up"] / b_d3, "o-", color="#2166AC", ms=4, lw=2.0, label="Up-sweep (coil $\\to$ stretch)")
-axes[0].plot(hys_drag["wi"], hys_drag["trC_down"] / b_d3, "s--", color="#C0392B", ms=4, lw=2.0, label="Down-sweep (stretch $\\to$ coil)")
+axes[0].plot(hys_drag["wi"], hys_drag["trC_up"] / b_d3, "o-", color="#2166AC", ms=4, lw=2.0, label=r"Up-sweep (coil $\to$ stretch)")
+axes[0].plot(hys_drag["wi"], hys_drag["trC_down"] / b_d3, "s--", color="#C0392B", ms=4, lw=2.0, label=r"Down-sweep (stretch $\to$ coil)")
 axes[0].fill_between(
     hys_drag["wi"], hys_drag["trC_up"] / b_d3, hys_drag["trC_down"] / b_d3, color="#F2B8AE", alpha=0.35, label="Range with two stable states"
 )
@@ -243,7 +243,7 @@ for b_val, col in zip(b_values, colors_b):
     assert tr_max < b_val
     assert abs(tr_plat - tr_theory) / tr_theory < 0.08
 
-    axes[0].semilogy(t_uni, np.maximum(eta_e_t, 1e-2), lw=2.1, color=col, label=f"$b = {b_val:.0f}$ ($\\eta_E/\\eta_{{p,0}} \\to {tr_plat:.0f}$)")
+    axes[0].semilogy(t_uni, np.maximum(eta_e_t, 1e-2), lw=2.1, color=col, label=rf"$b = {b_val:.0f}$ ($\eta_E/\eta_{{p,0}} \to {tr_plat:.0f}$)")
     axes[1].plot(t_uni, sol_u["trace_C"] / b_val, lw=2.1, color=col, label=f"$b = {b_val:.0f}$")
 
 assert trouton_meas[0] < trouton_meas[1] < trouton_meas[2]
@@ -266,13 +266,13 @@ The function `entangled_tubes.solve_fenep_fenecr` keeps $\mathbf{C}$ positive de
 
 ### Check against the package
 
-The cell below prints the source of `entangled_tubes.solve_fenep_fenecr`, repeats its midpoint step of the log-conformation equation in NumPy, and checks that the two agree to rounding error (< 1e-13) in a flow that combines shear and planar extension.''',
+The cell below prints the source of `entangled_tubes.solve_fenep_fenecr`, repeats its midpoint step of the log-conformation equation in NumPy, and checks that the two agree to rounding error ($< 10^{-13}$) in a flow that combines shear and planar extension.''',
         "inside_code": r'''heading("Inside the algorithm: a log-conformation solver for FENE-P and FENE-CR")
 print(show_source(entangled_tubes.solve_fenep_fenecr))
 
 
 def numpy_fenep_log_rk2(L_mat: np.ndarray, t_grid: np.ndarray, lam: float, eta_p: float, b_ext: float) -> np.ndarray:
-    """This solver, NumPy log-conformation RK2 integrator for 3-D FENE-P."""
+    """Standalone NumPy log-conformation RK2 integrator for 3-D FENE-P."""
     G0 = eta_p / lam
     I3 = np.eye(3)
     Psi = np.zeros((3, 3))
@@ -357,16 +357,16 @@ assert abs(slope_eta - (-2.0 / 3.0)) < 0.015
 assert abs(slope_n1 - (2.0 / 3.0)) < 0.015
 
 fig, axes = plt.subplots(1, 2, figsize=(9.8, 3.8))
-axes[0].loglog(wi_dense, eta_cubic, "k-", lw=2.0, label="Exact cubic $\\eta_p = \\eta_{p,0}/f$")
-axes[0].loglog(wi_pts, eta_num, "ro", ms=6, label="Log-$\\mathbf{C}$ ODE steady state")
+axes[0].loglog(wi_dense, eta_cubic, "k-", lw=2.0, label=r"Exact cubic $\eta_p = \eta_{p,0}/f$")
+axes[0].loglog(wi_pts, eta_num, "ro", ms=6, label=r"Log-$\mathbf{C}$ ODE steady state")
 axes[0].loglog(wi_dense[hi_mask], ((b_ex1 / 2.0) ** (1.0 / 3.0)) * (wi_dense[hi_mask] ** (-2.0 / 3.0)), "b--", lw=1.5, label=r"$(b/2)^{1/3}\mathrm{Wi}^{-2/3}$")
 axes[0].set_xlabel(r"$\mathrm{Wi}$")
 axes[0].set_ylabel(r"$\eta_p / \eta_{p,0}$")
 axes[0].set_title(r"Polymer viscosity")
 axes[0].legend(fontsize=8)
 
-axes[1].loglog(wi_dense, n1_cubic, "k-", lw=2.0, label="Exact cubic $N_1 = 2G_0\\mathrm{Wi}^2/f^2$")
-axes[1].loglog(wi_pts, n1_num, "ro", ms=6, label="Log-$\\mathbf{C}$ ODE steady state")
+axes[1].loglog(wi_dense, n1_cubic, "k-", lw=2.0, label=r"Exact cubic $N_1 = 2G_0\mathrm{Wi}^2/f^2$")
+axes[1].loglog(wi_pts, n1_num, "ro", ms=6, label=r"Log-$\mathbf{C}$ ODE steady state")
 axes[1].loglog(wi_dense[hi_mask], 2.0 * ((b_ex1 / 2.0) ** (1.0 / 3.0)) * (wi_dense[hi_mask] ** (2.0 / 3.0)), "b--", lw=1.5, label=r"$2(b/2)^{1/3}\mathrm{Wi}^{2/3}$")
 axes[1].set_xlabel(r"$\mathrm{Wi}$")
 axes[1].set_ylabel(r"$N_1 / G_0$")
@@ -413,12 +413,12 @@ wi_g = np.linspace(0.15, 0.70, 28)
 h_bad = entangled_tubes.fenep_planar_extension_hysteresis(wi_g, b_ext=120.0, include_conformation_dependent_drag=False)
 h_good = entangled_tubes.fenep_planar_extension_hysteresis(wi_g, b_ext=120.0, include_conformation_dependent_drag=True)
 print(f"Hysteresis area with constant drag  : {h_bad['hysteresis_area']:.4f} against, with conformation-dependent drag, {h_good['hysteresis_area']:.4f}")
-assert h_good["hysteresis_area"] > 40.0 * h_bad["hysteresis_area"]
+assert h_bad["hysteresis_area"] == 0.0 and h_good["hysteresis_area"] > 15.0
 
 fig, axes = plt.subplots(1, 2, figsize=(9.8, 3.8))
 axes[0].plot(t_rest, tr_bug_hist, "r--", lw=2.0, label=r"$f = (1-\operatorname{tr}\mathbf{C}/b)^{-1}$")
 axes[0].plot(t_rest, sol_rest_ok["trace_C"], "b-", lw=2.0, label=r"$f = (b-3)/(b-\operatorname{tr}\mathbf{C})$")
-axes[0].set_xlabel("Quiescent time $t / \\lambda$")
+axes[0].set_xlabel(r"Quiescent time $t / \lambda$")
 axes[0].set_ylabel(r"Quiescent trace $\operatorname{tr}\mathbf{C}(t)$")
 axes[0].set_title(r"Trace of $\mathbf{C}$ at rest")
 axes[0].legend(fontsize=8)
@@ -428,7 +428,7 @@ axes[1].set_ylabel("Coil–stretch loop area")
 axes[1].set_title(r"Area of the hysteresis loop")
 label_panels(fig)
 plt.show()''',
-        "ex2_explain": r'''**Explanation.** The function $(1 - \operatorname{tr}\mathbf{C}/b)^{-1}$ belongs to the convention in which the equilibrium conformation is $\frac{b}{b+3}\mathbf{I}$. Used with $\mathbf{C} _ {\mathrm{eq}} = \mathbf{I}$ it gives an isotropic stress of $\frac{3G_0}{b-3} = 11.1$ Pa at rest, and the trace relaxes from 3 to 2.73, the value $3b/(b+3)$ of the other convention. With $f = (b-3)/(b - \operatorname{tr}\mathbf{C})$ the stress at rest is zero. A constitutive function should be tested for zero stress at equilibrium before it is used in a flow. In the second case the hysteresis loop has an area of 16.7 with the conformation-dependent drag and 0.0004 without it: with a constant drag the stretch is a single-valued function of the extension rate.''',
+        "ex2_explain": r'''**Explanation.** The function $(1 - \operatorname{tr}\mathbf{C}/b)^{-1}$ belongs to the convention in which the equilibrium conformation is $\frac{b}{b+3}\mathbf{I}$. Used with $\mathbf{C} _ {\mathrm{eq}} = \mathbf{I}$ it gives an isotropic stress of $\frac{3G_0}{b-3} = 11.1$ Pa at rest, and the trace relaxes from 3 to 2.73, the value $3b/(b+3)$ of the other convention. With $f = (b-3)/(b - \operatorname{tr}\mathbf{C})$ the stress at rest is zero. A constitutive function should be tested for zero stress at equilibrium before it is used in a flow. In the second case the hysteresis loop has an area of 16.7 with the conformation-dependent drag and 0 without it: with a constant drag the stretch is a single-valued function of the extension rate.''',
         "ex3_problem": r'''Write `solve_scurve_all_branches(b_ext=120.0, kappa_drag=4.5)` in NumPy to compute all steady states of the model with conformation-dependent drag as the curve $\bigl(\mathrm{Wi} _ {\mathrm{ext}}(x),\, b\,x^2\bigr)$, with the fractional extension $x$ between 0 and 1. Find the turning points, where $d\mathrm{Wi} _ {\mathrm{ext}}/dx = 0$, determine which states are stable, and plot the unstable branch together with the result of `fenep_planar_extension_hysteresis`.''',
         "ex3_code": r'''heading("Exercise 3: all steady states of the coil-stretch curve")
 
@@ -477,7 +477,7 @@ ax.plot(sc["wi_locus"][~st], sc["trC_locus"][~st], "k:", lw=2.2, label="Analytic
 ax.plot(sc["wi_locus"][st & (sc["x"] > sc["x_fold"])], sc["trC_locus"][st & (sc["x"] > sc["x_fold"])], "r-", lw=2.2, label="Analytical stable stretched branch")
 ax.plot(hys_ref["wi"], hys_ref["trC_up"], "bo", ms=4, alpha=0.7, label="Continuation up-sweep")
 ax.plot(hys_ref["wi"], hys_ref["trC_down"], "rs", ms=4, alpha=0.7, label="Continuation down-sweep")
-ax.scatter([sc["wi_fold_min"]], [120.0 * (sc["x_fold"] ** 2)], color="gold", edgecolor="black", s=70, zorder=5, label=f"Saddle-node fold $\\mathrm{{Wi}}_{{\\min}}={wi_min_exact:.3f}$")
+ax.scatter([sc["wi_fold_min"]], [120.0 * (sc["x_fold"] ** 2)], color="gold", edgecolor="black", s=70, zorder=5, label=rf"Saddle-node fold $\mathrm{{Wi}}_{{\min}}={wi_min_exact:.3f}$")
 ax.set_xlim(0.15, 0.70)
 ax.set_xlabel(r"Extensional Weissenberg number $\mathrm{Wi}_{\mathrm{ext}}$")
 ax.set_ylabel(r"Conformation trace $\operatorname{tr}\mathbf{C}$")
@@ -519,15 +519,15 @@ tau_R_ps = ps_db["tau_R_s"]
 
 # Three canonical shear rates spanning Wi_d < 1, Wi_d > 1 > Wi_R, and Wi_R > 1:
 regimes = [
-    ("Reptation (Wi_d=0.5, Wi_R=0.015)", 0.5 / tau_d_ps, "#2166AC"),
-    ("Orientation/CCR (Wi_d=12, Wi_R=0.35)", 12.0 / tau_d_ps, "#E08214"),
-    ("Rouse stretch (Wi_d=72, Wi_R=2.10)", 2.1 / tau_R_ps, "#C0392B"),
+    ("Reptation (Wi_d=0.5, Wi_R=0.015)", r"Reptation ($\mathrm{Wi}_d=0.5$, $\mathrm{Wi}_R=0.015$)", 0.5 / tau_d_ps, "#2166AC"),
+    ("Orientation/CCR (Wi_d=12, Wi_R=0.35)", r"Orientation/CCR ($\mathrm{Wi}_d=12$, $\mathrm{Wi}_R=0.35$)", 12.0 / tau_d_ps, "#E08214"),
+    ("Rouse stretch (Wi_d=72, Wi_R=2.10)", r"Rouse stretch ($\mathrm{Wi}_d=72$, $\mathrm{Wi}_R=2.10$)", 2.1 / tau_R_ps, "#C0392B"),
 ]
 
 fig, axes = plt.subplots(1, 2, figsize=(10.2, 4.0))
 peak_stretches = []
 
-for label, gdot_val, col in regimes:
+for label_txt, label_plot, gdot_val, col in regimes:
     t_span = np.linspace(0.0, min(28.0, max(2.5, 10.0 / gdot_val)), 75)
     L_fn = lambda _t, g=gdot_val: np.array([[0.0, g, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0]])
     rp = entangled_tubes.solve_rolie_poly(
@@ -537,10 +537,10 @@ for label, gdot_val, col in regimes:
     lam_max = float(np.max(rp["stretch_lambda"]))
     peak_stretches.append(lam_max)
     strain_axis = gdot_val * t_span
-    print(f"{label:38s} | peak stretch lambda = {lam_max:5.3f} | steady eta = {eta_plus[-1]:9.1f} Pa*s")
+    print(f"{label_txt:38s} | peak stretch = {lam_max:5.3f} | steady eta = {eta_plus[-1]:9.1f} Pa*s")
 
-    axes[0].loglog(t_span[1:], eta_plus[1:], lw=2.0, color=col, label=label)
-    axes[1].plot(strain_axis, rp["stretch_lambda"], lw=2.0, color=col, label=label)
+    axes[0].loglog(t_span[1:], eta_plus[1:], lw=2.0, color=col, label=label_plot)
+    axes[1].plot(strain_axis, rp["stretch_lambda"], lw=2.0, color=col, label=label_plot)
 
 # Linear viscoelastic Maxwell envelope G0 * tau_d * (1 - exp(-t / tau_d)):
 t_env = np.geomspace(1e-2, 28.0, 120)
@@ -645,8 +645,8 @@ axes[0].set_ylabel(r"Transient viscosity [Pa$\cdot$s]")
 axes[0].set_title(r"Transient viscosities")
 axes[0].legend(fontsize=8)
 
-axes[1].plot(t_pp, sol_uni["lambda_stretch"], color="#C0392B", lw=2.2, label="Uniaxial backbone stretch $\\bar{\\lambda}(t)$")
-axes[1].plot(t_pp, sol_shr["lambda_stretch"], color="#2166AC", lw=2.2, label="Simple-shear backbone stretch $\\bar{\\lambda}(t)$")
+axes[1].plot(t_pp, sol_uni["lambda_stretch"], color="#C0392B", lw=2.2, label=r"Uniaxial backbone stretch $\bar{\lambda}(t)$")
+axes[1].plot(t_pp, sol_shr["lambda_stretch"], color="#2166AC", lw=2.2, label=r"Simple-shear backbone stretch $\bar{\lambda}(t)$")
 axes[1].axhline(q_pp, color="black", ls=":", lw=1.4, label=f"Limit $q = {q_pp}$")
 axes[1].set_xlabel("Time $t$ [s]")
 axes[1].set_ylabel(r"Backbone stretch $\bar{\lambda}$")
@@ -654,7 +654,7 @@ axes[1].set_title(r"Backbone stretch")
 axes[1].legend(fontsize=8)
 label_panels(fig)
 plt.show()''',
-        "post3_sec4_md": r'''**What Demonstration 3 shows.** At the same rate $2.0\text{ s}^{-1}$ the Pom-Pom model hardens by a factor of more than 2.5 in extension and thins to less than 0.40 of the zero-shear viscosity in shear. In uniaxial extension the orientation aligns with the direction of stretching, $\mathbf{L}:\mathbf{S} = \dot{\varepsilon}(S _ {xx} - S _ {yy}) \to \dot{\varepsilon}$, and the stretch reaches its limit $q = 5$, so that $\bar{\lambda}^2 = 25$. In simple shear the rotation of the flow turns $\mathbf{S}$ away from the axis of extension at $45^\circ$; the stretching term $\mathbf{L}:\mathbf{S} = \dot{\gamma} S _ {xy}$ stays small, and $S _ {xy}$ decreases as $\mathrm{Wi} _ b^{-1}$.
+        "post3_sec4_md": r'''**What Demonstration 3 shows.** At the same rate $2.0\text{ s}^{-1}$ the Pom-Pom model hardens by a factor of more than 2.5 in extension and thins to about 0.042 of the zero-shear viscosity in shear. In uniaxial extension the orientation aligns with the direction of stretching, $\mathbf{L}:\mathbf{S} = \dot{\varepsilon}(S _ {xx} - S _ {yy}) \to \dot{\varepsilon}$, and the stretch reaches its limit $q = 5$, so that $\bar{\lambda}^2 = 25$. In simple shear the rotation of the flow turns $\mathbf{S}$ away from the axis of extension at $45^\circ$; the stretching term $\mathbf{L}:\mathbf{S} = \dot{\gamma} S _ {xy}$ stays small, and $S _ {xy}$ decreases as $\mathrm{Wi} _ b^{-1}$.
 
 ---
 
@@ -683,7 +683,7 @@ for q_v in q_list:
         eta_e_curve.append(float((su["tau_p"][-1, 0, 0] - su["tau_p"][-1, 1, 1]) / (r_val * 3.0 * eta0_pp)))
         eta_s_curve.append(float(ss["tau_xy"][-1] / (r_val * eta0_pp)))
     max_trouton_by_q.append(max(eta_e_curve))
-    print(f"q = {q_v} arms | peak normalized extensional hardening eta_E/(3*eta_0) = {max(eta_e_curve):6.2f} | shear eta/eta_0 at 5 s^-1 = {eta_s_curve[-1]:.3f}")
+    print(f"q = {q_v} arms | peak normalized extensional hardening eta_E/(3*eta_0) = {max(eta_e_curve):6.2f} | shear eta/eta_0 at 4.5 s^-1 = {eta_s_curve[-1]:.3f}")
     axes[0].semilogx(edot_sweep * ts_pp, eta_e_curve, "o-", lw=2.0, label=f"$q = {q_v}$ arms")
     axes[1].loglog(edot_sweep * tb_pp, eta_s_curve, "s-", lw=2.0, label=f"$q = {q_v}$ arms")
 
@@ -711,7 +711,7 @@ The function `entangled_tubes.solve_pom_pom_melt` keeps the orientation tensor p
 
 ### Check against the package
 
-The cell below prints the source of `solve_pom_pom_melt` and compares it with an implementation written in NumPy; the two agree to rounding error (< 1e-12), with $\operatorname{tr}\mathbf{S}(t) = 1$ and $1 \leq \bar{\lambda}(t) \leq q$ at every step.''',
+The cell below prints the source of `solve_pom_pom_melt` and compares it with an implementation written in NumPy; the two agree to rounding error ($< 10^{-12}$), with $\operatorname{tr}\mathbf{S}(t) = 1$ and $1 \leq \bar{\lambda}(t) \leq q$ at every step.''',
         "inside_code": r'''heading("Inside the algorithm: orientation and stretch in the Pom-Pom solver")
 print(show_source(entangled_tubes.solve_pom_pom_melt))
 
@@ -869,7 +869,7 @@ assert min(np.diff(txy_bad)) < 0.0 and min(np.diff(txy_good)) > 0.0
 
 fig, axes = plt.subplots(1, 2, figsize=(9.8, 3.8))
 axes[0].semilogy(t_e2, pp_bad["lambda_stretch"], "r--", lw=2.0, label="Without the limit")
-axes[0].semilogy(t_e2, pp_ok["lambda_stretch"], "b-", lw=2.2, label="With the limit $\\bar{\\lambda}\\leq 5$")
+axes[0].semilogy(t_e2, pp_ok["lambda_stretch"], "b-", lw=2.2, label=r"With the limit $\bar{\lambda}\leq 5$")
 axes[0].set_xlabel("Time $t$ [s]")
 axes[0].set_ylabel(r"Backbone stretch $\bar{\lambda}(t)$")
 axes[0].set_title(r"Backbone stretch with and without the limit $q$")
@@ -924,7 +924,7 @@ axes[0].loglog(np.maximum(t_ext, 2e-2), 3.0 * sum(m["G0"] * m["tau_b"] * (1.0 - 
 for ed_val, col in [(0.8, "#2166AC"), (3.0, "#C0392B")]:
     out_e = solve_multimode_pom_pom(lambda _t, e=ed_val: np.diag([e, -0.5 * e, -0.5 * e]), t_ext, spectrum_ldpe)
     eta_e = (out_e["tau_p"][:, 0, 0] - out_e["tau_p"][:, 1, 1]) / ed_val
-    axes[0].loglog(np.maximum(t_ext, 2e-2), np.maximum(eta_e, 10.0), lw=2.1, color=col, label=f"$\\dot{{\\varepsilon}} = {ed_val:.1f}\\,\\mathrm{{s}}^{{-1}}$")
+    axes[0].loglog(np.maximum(t_ext, 2e-2), np.maximum(eta_e, 10.0), lw=2.1, color=col, label=rf"$\dot{{\varepsilon}} = {ed_val:.1f}\,\mathrm{{s}}^{{-1}}$")
     print(f"edot = {ed_val:.1f} s^-1 | final stretches [skin, mid, core] = {out_e['mode_stretches'][:, -1].round(2).tolist()} | peak eta_E = {np.max(eta_e)/1e3:.1f} kPa*s")
     if ed_val == 0.8:
         # At edot=0.8: edot*tau_s = [0.096, 0.44, 1.76] -> inner core stretches strongly while outer skin stays near 1
@@ -933,7 +933,7 @@ for ed_val, col in [(0.8, "#2166AC"), (3.0, "#C0392B")]:
         for idx_m, m in enumerate(spectrum_ldpe):
             assert out_e["mode_stretches"][idx_m, -1] <= m["q"] + 1e-12
         for idx_m, m in enumerate(spectrum_ldpe):
-            axes[1].plot(t_ext, out_e["mode_stretches"][idx_m], lw=2.0, label=f"{m['name']} ($\\bar{{\\lambda}}\\leq {m['q']}$)")
+            axes[1].plot(t_ext, out_e["mode_stretches"][idx_m], lw=2.0, label=rf"{m['name']} ($\bar{{\lambda}}\leq {m['q']}$)")
 
 axes[0].set_xlabel("Time $t$ [s]")
 axes[0].set_ylabel(r"Extensional viscosity $\eta_E^+(t)$ [Pa$\cdot$s]")
@@ -998,7 +998,7 @@ for b_val, col in zip(betas_test, colors_js):
         ax.scatter([r_lo, r_hi], np.interp([r_lo, r_hi], rates_js, res["tau_total"]), color=col, s=45, zorder=5)
     else:
         assert res["is_non_monotonic"] is False and has_neg_slope is False
-    ax.plot(rates_js, res["tau_total"], lw=2.1, color=col, label=f"$\\beta_s = {b_val:.3f}$ ({'non-monotonic' if res['is_non_monotonic'] else 'monotonic'})")
+    ax.plot(rates_js, res["tau_total"], lw=2.1, color=col, label=rf"$\beta_s = {b_val:.3f}$ ({'non-monotonic' if res['is_non_monotonic'] else 'monotonic'})")
 
 ax.set_xlabel(r"Dimensionless shear rate $\mathrm{Wi} = \lambda\dot{\gamma}$")
 ax.set_ylabel(r"Dimensionless total shear stress $\Sigma / G_0$")
@@ -1102,7 +1102,7 @@ f_high_arr = np.array(f_high_list)
 plat_rel_std = float(np.std(sig_plat_arr) / np.mean(sig_plat_arr))
 corr_lever = float(np.corrcoef(wi_coex, f_high_arr)[0, 1])
 
-print(f"Plateau relative std across Wi in [2.0, 4.5]: {plat_rel_std:.4e} | lever-rule linearity r = {corr_lever:.4f}")
+print(f"Plateau relative std across Wi in [2.1, 4.2]: {plat_rel_std:.4e} | lever-rule linearity r = {corr_lever:.4f}")
 assert plat_rel_std < 0.015
 assert corr_lever > 0.985
 assert np.all(np.diff(f_high_arr) > 0.0)
@@ -1111,14 +1111,14 @@ hom_bg = shear_banding_instabilities.steady_johnson_segalman_curve(np.linspace(0
 
 fig, axes = plt.subplots(1, 2, figsize=(10.2, 4.0))
 axes[0].plot(hom_bg["rates"], hom_bg["tau_total"], "k--", lw=1.6, label="Homogeneous unstable JS curve")
-axes[0].plot(wi_coex, sig_plat_arr, "ro-", lw=2.2, ms=6, label="Selected stress $\\Sigma_{\\mathrm{plat}}$ (diffusive model)")
+axes[0].plot(wi_coex, sig_plat_arr, "ro-", lw=2.2, ms=6, label=r"Selected stress $\Sigma_{\mathrm{plat}}$ (diffusive model)")
 axes[0].set_xlabel(r"Applied gap Weissenberg number $\mathrm{Wi}$")
 axes[0].set_ylabel(r"Macroscopic shear stress $\Sigma_{\mathrm{plat}}$")
 axes[0].set_title(r"Selected stress against applied rate")
 axes[0].legend(fontsize=8)
 
 fit_line = np.poly1d(np.polyfit(wi_coex, f_high_arr, 1))(wi_coex)
-axes[1].plot(wi_coex, f_high_arr, "bs", ms=7, label="Simulated $f_{\\mathrm{high}}(\\mathrm{Wi})$")
+axes[1].plot(wi_coex, f_high_arr, "bs", ms=7, label=r"Simulated $f_{\mathrm{high}}(\mathrm{Wi})$")
 axes[1].plot(wi_coex, fit_line, "b--", lw=1.8, label=f"Linear lever-rule fit ($r = {corr_lever:.3f}$)")
 axes[1].set_xlabel(r"Applied gap Weissenberg number $\mathrm{Wi}$")
 axes[1].set_ylabel(r"High-shear band fraction $f_{\mathrm{high}}$")
@@ -1130,16 +1130,18 @@ plt.show()''',
 
 ---
 
-## 4. A two-species model of wormlike micelles
+## 4. A simplified two-species model of wormlike micelles
 
-In a solution of wormlike micelles, shear banding is caused by the reversible breaking and recombination of the micelles, $A \rightleftharpoons 2B$, as well as by slip (Vasquez, McKinley and Cook, 2007). The flow increases the breaking rate of the long, entangled micelles (number density $n_A$), $c_A(y) = c _ {A,\mathrm{eq}} + \xi _ {\mathrm{sciss}}\dot{\gamma} A _ {xy}/n_A$, and produces short ones ($n_B$), which contribute little to the viscosity. The total amount of surfactant in the gap is conserved:
+In a solution of wormlike micelles, shear banding is driven by the reversible scission and recombination of entangled micelles, $A \rightleftharpoons 2B$ (Vasquez, McKinley and Cook, 2007). We implement a simplified Fickian two-species reduction after Vasquez, McKinley and Cook (2007), in which flow-induced tension increases the breaking rate of long micelles (number density $n_A$), $c_A(y) = c _ {A,\mathrm{eq}} + \xi _ {\mathrm{sciss}}\max(0,\dot{\gamma} A _ {xy})/n_A$, producing short micelles ($n_B$) of much faster relaxation ($\epsilon = \lambda_B/\lambda_A \ll 1$). With dimensionless diffusivity $D_m = \ell_d^2$ (scaled by $\lambda_A$) and zero flux at the walls, surfactant monomer is conserved across the gap:
 
 $$
-\frac{\partial n_A}{\partial t} = \frac{1}{2}c_{B,\mathrm{eq}} n_B^2 - c_A(y) n_A + D_m\frac{\partial^2 n_A}{\partial y^2}, \qquad \frac{\partial n_B}{\partial t} = -c_{B,\mathrm{eq}} n_B^2 + 2\,c_A(y) n_A + D_m\frac{\partial^2 n_B}{\partial y^2} \implies \frac{d}{dt}\int_0^1 \left(n_A + \frac{1}{2}n_B\right)dy \equiv 0
-$$''',
+\frac{\partial n_A}{\partial t} = \frac{1}{2}c_{B,\mathrm{eq}} n_B^2 - c_A(y) n_A + \ell_d^2\frac{\partial^2 n_A}{\partial y^2}, \qquad \frac{\partial n_B}{\partial t} = -c_{B,\mathrm{eq}} n_B^2 + 2\,c_A(y) n_A + \ell_d^2\frac{\partial^2 n_B}{\partial y^2} \implies \frac{d}{dt}\int_0^1 \left(n_A + \frac{1}{2}n_B\right)dy \equiv 0,
+$$
+
+while the coupled upper-convected conformation tensors $\mathbf{A}$ and $\mathbf{B}$ determine the uniform total shear stress $\Sigma(t) = \beta_s\dot{\gamma}(y) + A _ {xy}(y) + 2\,B _ {xy}(y)$.''',
         "demo4_code": r'''heading("Demonstration 4: the two-species model: breaking of micelles and conservation")
 vcm_sol = shear_banding_instabilities.solve_1d_vcm_wormlike_micelles(
-    wi_applied=3.5, cA_eq=0.05, cB_eq=0.8, xi_scission=2.5, eps_short=0.01, beta_s=0.008, l_diff=0.02, ny=28, t_end=20.0, dt=0.015
+    wi_applied=3.5, cA_eq=0.05, cB_eq=0.8, xi_scission=2.5, eps_short=0.002, beta_s=0.008, l_diff=0.02, ny=28, t_end=20.0, dt=0.015
 )
 yv = vcm_sol["y"]
 monomer_drift = abs(vcm_sol["monomer_total"] - vcm_sol["monomer_initial"])
@@ -1234,7 +1236,7 @@ for xi_v in xi_vals:
     assert abs(slope[idx_min]) < 2e-5
     assert abs(g_star_num - g_star_ex) < 0.01
 
-    axes[0].plot(g_grid, crit["tau_total"], lw=2.0, label=f"$\\xi = {xi_v:.1f}$ ($\\dot{{\\gamma}}_* = {g_star_ex:.2f}$)")
+    axes[0].plot(g_grid, crit["tau_total"], lw=2.0, label=rf"$\xi = {xi_v:.1f}$ ($\dot{{\gamma}}_* = {g_star_ex:.2f}$)")
     axes[0].scatter([g_star_ex], [np.interp(g_star_ex, g_grid, crit["tau_total"])], s=45, zorder=5)
 
 axes[0].set_xlabel(r"Dimensionless rate $\lambda\dot{\gamma}$")
@@ -1281,8 +1283,8 @@ assert spread_pos < 1e-8
 fig, axes = plt.subplots(1, 2, figsize=(10.0, 3.9))
 yg = np.linspace(0.5 / 32, 1.0 - 0.5 / 32, 32)
 for p_amp, g0, gp in zip(perts, prof_ld0, prof_ld_pos):
-    axes[0].plot(yg, g0, lw=1.8, label=f"Perturbation {p_amp:.2f} ($\\Sigma={plat_ld0[perts.index(p_amp)]:.4f}$)")
-    axes[1].plot(yg, gp, lw=1.8, label=f"Perturbation {p_amp:.2f} ($\\Sigma={plat_ld_pos[perts.index(p_amp)]:.4f}$)")
+    axes[0].plot(yg, g0, lw=1.8, label=rf"Perturbation {p_amp:.2f} ($\Sigma={plat_ld0[perts.index(p_amp)]:.4f}$)")
+    axes[1].plot(yg, gp, lw=1.8, label=rf"Perturbation {p_amp:.2f} ($\Sigma={plat_ld_pos[perts.index(p_amp)]:.4f}$)")
 
 axes[0].set_xlabel(r"Gap coordinate $y / H$")
 axes[0].set_ylabel(r"Local shear rate $\dot{\gamma}(y)$")
@@ -1295,13 +1297,13 @@ axes[1].set_title(r"With stress diffusion ($\ell_d = 0.025$)")
 axes[1].legend(fontsize=8)
 label_panels(fig)
 plt.show()''',
-        "ex2_explain": r'''**Explanation.** Without the term $\ell_d^2 \partial_y^2\boldsymbol{\tau} _ p$ the layers of fluid are coupled through the total stress $\Sigma(t)$ alone, and any stress within the range of coexistence gives a steady state. The stress then depends on the initial perturbation (0.808 for an amplitude of 0.01 and 0.776 for 0.18, a spread of 0.033) and also on the grid. With $\ell_d = 0.025$ all runs give 0.80872453, with a spread of $1.5\times10^{-13}$. A calculation of shear banding without stress diffusion does not predict the stress.''',
-        "ex3_problem": r'''Write `measure_djs_interface_width(l_diff, ny=96)` in NumPy: a solver of the diffusive Johnson–Segalman model in one dimension that returns the width of the interface between the bands, $\delta _ {\mathrm{int}} = (\dot{\gamma} _ {\max} - \dot{\gamma} _ {\min}) / \max\lvert\partial_y\dot{\gamma}\rvert$. Evaluate it for $\ell_d \in \lbrace 0.025, 0.040, 0.065 \rbrace$, and check that the width is proportional to $\ell_d$ and that the total stress does not depend on it.''',
+        "ex2_explain": r'''**Explanation.** Without the term $\ell_d^2 \partial_y^2\boldsymbol{\tau} _ p$ the layers of fluid are coupled through the total stress $\Sigma(t)$ alone, and any stress within the range of coexistence gives a steady state. The stress then depends on the initial perturbation (0.808 for an amplitude of 0.01 and 0.776 for 0.18, a spread of 0.033) and also on the grid. With $\ell_d = 0.025$ both runs give 0.80872453, with a spread of $1.5\times10^{-13}$. A calculation of shear banding without stress diffusion does not predict the stress.''',
+        "ex3_problem": r'''Write `measure_djs_interface_width(l_diff, ny=88)` in NumPy: a solver of the diffusive Johnson–Segalman model in one dimension that returns the width of the interface between the bands, $\delta _ {\mathrm{int}} = (\dot{\gamma} _ {\max} - \dot{\gamma} _ {\min}) / \max\lvert\partial_y\dot{\gamma}\rvert$. Evaluate it for $\ell_d \in \lbrace 0.025, 0.040, 0.065 \rbrace$, and check that the width is proportional to $\ell_d$ and that the total stress does not depend on it.''',
         "ex3_code": r'''heading("Exercise 3: width of the interface between shear bands")
 
 
-def measure_djs_interface_width(l_diff: float, ny: int = 96, wi: float = 3.0, beta_s: float = 0.05, xi: float = 0.2) -> dict:
-    """This solver, NumPy 1-D Couette dJS solver measuring intrinsic band interface width."""
+def measure_djs_interface_width(l_diff: float, ny: int = 88, wi: float = 3.0, beta_s: float = 0.05, xi: float = 0.2) -> dict:
+    """Standalone NumPy 1-D Couette dJS solver measuring intrinsic band interface width."""
     dy = 1.0 / ny
     y = (np.arange(ny) + 0.5) * dy
     a = 1.0 - xi
@@ -1345,7 +1347,7 @@ for ld_v in ld_list:
     widths.append(out_l["width"])
     plateaus.append(out_l["plateau"])
     print(f"l_d = {ld_v:.3f} | interface width delta_int = {out_l['width']:.4f} (ratio delta/l_d = {out_l['width']/ld_v:.2f}) | Sigma = {out_l['plateau']:.5f}")
-    axes[0].plot(out_l["y"], out_l["gdot"], lw=2.0, label=f"$\\ell_d = {ld_v:.3f}$ ($\\delta={out_l['width']:.3f}$)")
+    axes[0].plot(out_l["y"], out_l["gdot"], lw=2.0, label=rf"$\ell_d = {ld_v:.3f}$ ($\delta={out_l['width']:.3f}$)")
 
 widths_arr = np.array(widths)
 ratios = widths_arr / ld_list
@@ -1357,8 +1359,8 @@ axes[0].set_ylabel(r"Shear rate $\dot{\gamma}(y)$")
 axes[0].set_title(r"Shear rate across the interface")
 axes[0].legend(fontsize=8)
 
-axes[1].plot(ld_list, widths_arr, "ro-", lw=2.1, ms=7, label="Measured $\\delta_{\\mathrm{int}}$")
-axes[1].plot(ld_list, float(np.mean(ratios)) * ld_list, "k--", lw=1.5, label=f"Proportional fit $\\delta \\approx {np.mean(ratios):.2f}\\,\\ell_d$")
+axes[1].plot(ld_list, widths_arr, "ro-", lw=2.1, ms=7, label=r"Measured $\delta_{\mathrm{int}}$")
+axes[1].plot(ld_list, float(np.mean(ratios)) * ld_list, "k--", lw=1.5, label=rf"Proportional fit $\delta \approx {np.mean(ratios):.2f}\,\ell_d$")
 axes[1].set_xlabel(r"Stress-diffusion length $\ell_d / H$")
 axes[1].set_ylabel(r"Interface thickness $\delta_{\mathrm{int}} / H$")
 axes[1].set_title(r"Interface width against $\ell_d$")
@@ -1429,7 +1431,7 @@ assert np.all(np.array(q_norm_pipe)[xi_sweep >= 1.0] == 0.0)
 fig, axes = plt.subplots(1, 2, figsize=(10.2, 4.0))
 axes[0].plot(slit_yielded["velocity"], y_slit, color="#2166AC", lw=2.3, label=r"Yielded ($\tau_w = 2.0, y_p = 0.35$)")
 axes[0].plot(slit_arrest["velocity"], y_slit, "k--", lw=2.0, label=r"Sub-yield ($\tau_w = 0.6 < \tau_y$, $u \equiv 0$)")
-axes[0].axhspan(-0.35, 0.35, color="#d4e6f1", alpha=0.55, label="Exact rigid plug ($\\dot{\\gamma} \\equiv 0$)")
+axes[0].axhspan(-0.35, 0.35, color="#d4e6f1", alpha=0.55, label=r"Exact rigid plug ($\dot{\gamma} \equiv 0$)")
 axes[0].set_xlabel("Axial velocity $u(y)$")
 axes[0].set_ylabel("Channel coordinate $y / H$")
 axes[0].set_title(r"Velocity in a plane channel")
@@ -1466,7 +1468,7 @@ cols_m = ["#C0392B", "#E08214", "#2E8B57", "#2166AC"]
 fig, axes = plt.subplots(1, 2, figsize=(10.2, 4.0))
 axes[0].plot(exact_d2["velocity"], y_d2, "k-", lw=2.5, label="Exact Bingham ($y_p = 0.40$)")
 exact_gdot = np.maximum(0.0, 2.0 * np.abs(y_d2) - 0.8)
-axes[1].plot(y_d2, exact_gdot, "k-", lw=2.5, label="Exact $\\dot{\\gamma}(y)$ ($0$ on $[-0.4, 0.4]$)")
+axes[1].plot(y_d2, exact_gdot, "k-", lw=2.5, label=r"Exact $\dot{\gamma}(y)$ ($0$ on $[-0.4, 0.4]$)")
 
 plug_core_mask = (np.abs(y_d2) > 0.02) & (np.abs(y_d2) <= 0.38)
 vel_errors = []
@@ -1598,7 +1600,7 @@ The function `viscoplastic_admm.papanastasiou_1d_channel` solves, at each point,
 
 ### Check against the package
 
-The cell below prints the source of `papanastasiou_1d_channel`, repeats the calculation with a vectorized Newton iteration and Simpson's rule in NumPy, and checks that the residual of the equation is below 1e-14 at every point and that the profile approaches that of `buckingham_reiner_exact_1d` as $m$ increases.''',
+The cell below prints the source of `papanastasiou_1d_channel`, repeats the calculation with a vectorized Newton iteration and Simpson's rule in NumPy, and checks that the residual of the equation is below $10^{-14}$ at every point and that the profile approaches that of `buckingham_reiner_exact_1d` as $m$ increases.''',
         "inside_code": r'''heading("Inside the algorithm: the root solver of the regularized model")
 print(show_source(viscoplastic_admm.papanastasiou_1d_channel))
 
@@ -1652,7 +1654,7 @@ xi_c = np.linspace(0.0, 1.0, 200)
 fig, axes = plt.subplots(1, 2, figsize=(9.8, 3.8))
 for xv in [0.0, 0.35, 0.70]:
     rp_prof = viscoplastic_admm.buckingham_reiner_exact_1d(r_dense, dpdz_neg=G_p, H_or_R=R_p, tau_y=2.0 * xv, eta_p=1.0, geometry="pipe")
-    axes[0].plot(r_dense, rp_prof["velocity"], lw=2.0, label=f"$\\xi = {xv:.2f}$ ($r_p = {xv:.2f}$)")
+    axes[0].plot(r_dense, rp_prof["velocity"], lw=2.0, label=rf"$\xi = {xv:.2f}$ ($r_p = {xv:.2f}$)")
 axes[0].set_xlabel("Radial coordinate $r / R$")
 axes[0].set_ylabel("Axial pipe velocity $u(r)$")
 axes[0].set_title(r"Velocity in a pipe")
@@ -1760,7 +1762,7 @@ for n_val, col in [(carb_db["n_hb"], "#C0392B"), (0.70, "#E08214"), (1.00, "#216
     assert np.isclose(sol_n["flow_rate"], q_trap, rtol=1e-4)
     u_norm = sol_n["velocity"] / np.max(sol_n["velocity"])
     print(f"n_hb = {n_val:.2f} | plug half-width y_p = {sol_n['plug_half_width']*1e3:.2f} mm | exact flux Q = {sol_n['flow_rate']:.4e} m^2/s")
-    ax.plot(u_norm, y_slot * 1e3, lw=2.1, color=col, label=f"$n = {n_val:.2f}$ ($u_{{\\max}}={1e3*np.max(sol_n['velocity']):.1f}$ mm/s)")
+    ax.plot(u_norm, y_slot * 1e3, lw=2.1, color=col, label=rf"$n = {n_val:.2f}$ ($u_{{\max}}={1e3*np.max(sol_n['velocity']):.1f}$ mm/s)")
 
 ax.axhspan(-5.0, 5.0, color="#eaecee", alpha=0.6, label="Exact rigid plug ($y_p = 5.0$ mm)")
 ax.set_xlabel(r"Normalized velocity $u(y) / u_{\max}$")
@@ -1844,7 +1846,7 @@ axes[1].legend(fontsize=8)
 log_ticks(axes[1], "x", [0.03, 0.06, 0.12])
 label_panels(fig)
 plt.show()''',
-        "post1_sec2_md": r'''**What Demonstration 1 shows.** The discrete operator $\nabla_h^\top \nabla_h$, inverted with the sine transform, reproduces the flow rate of the series solution to 0.015 % on a grid of $64\times 64$ cells, with second-order convergence.
+        "post1_sec2_md": r'''**What Demonstration 1 shows.** The discrete operator $\nabla_h^\top \nabla_h$, inverted with the sine transform, reproduces the flow rate of the series solution to 0.014 % on a grid of $64\times 64$ cells, with second-order convergence.
 
 ---
 
@@ -1927,8 +1929,8 @@ assert np.all(q_sweep[bn_sweep > bn_crit + 0.015] == 0.0)
 assert np.all(uny_sweep[bn_sweep > bn_crit + 0.015] == 1.0)
 
 fig, axes = plt.subplots(1, 2, figsize=(10.2, 4.0))
-axes[0].plot(bn_sweep, q_sweep, "bo-", lw=2.2, ms=6, label="Flow rate $Q(\\mathrm{Bn})$")
-axes[0].axvline(bn_crit, color="#C0392B", ls="--", lw=1.8, label=f"Critical $\\mathrm{{Bn}}_{{\\mathrm{{crit}}}} = {bn_crit:.4f}$")
+axes[0].plot(bn_sweep, q_sweep, "bo-", lw=2.2, ms=6, label=r"Flow rate $Q(\mathrm{Bn})$")
+axes[0].axvline(bn_crit, color="#C0392B", ls="--", lw=1.8, label=rf"Critical $\mathrm{{Bn}}_{{\mathrm{{crit}}}} = {bn_crit:.4f}$")
 axes[0].set_xlabel(r"Bingham number $\mathrm{Bn} = \tau_y / (G H)$")
 axes[0].set_ylabel(r"Volumetric flow rate $Q$")
 axes[0].set_title(r"Flow rate against Bingham number")
@@ -1963,7 +1965,7 @@ for rv in r_candidates:
     below = np.nonzero(max_res < 1e-5)[0]
     iters_by_r.append(int(below[0]) + 1 if below.size else max_res.size)
     print(f"r_aug = {rv:4.2f} | converged Q = {sol_r['flow_rate']:.6f} | iterations to 1e-5 = {iters_by_r[-1]:4d} | residual after {max_res.size} = {max_res[-1]:.2e}")
-    axes[0].semilogy(max_res, lw=2.0, label=f"$r_{{\\mathrm{{aug}}}} = {rv:.2f}$")
+    axes[0].semilogy(max_res, lw=2.0, label=rf"$r_{{\mathrm{{aug}}}} = {rv:.2f}$")
 
 q_spread = float(max(q_by_r) - min(q_by_r))
 print(f"Physical flow-rate spread across 25x variation in r_aug: {q_spread:.3e} (r_aug-invariant)")
@@ -1990,7 +1992,7 @@ The function `solve_2d_duct_bingham_admm` inverts its linear problem exactly wit
 
 ### Check against the package
 
-The cell below prints the source of `solve_2d_duct_bingham_admm` and checks (1) the adjoint identity to 1e-15, (2) the inversion with the sine transform, with a residual below 1e-14, and (3) the optimality condition of the shrinkage step.''',
+The cell below prints the source of `solve_2d_duct_bingham_admm` and checks (1) the adjoint identity to $10^{-15}$, (2) the inversion with the sine transform, with a residual below $10^{-14}$, and (3) the optimality condition of the shrinkage step.''',
         "inside_code": r'''heading("Inside the algorithm: the discrete gradient, its adjoint and the sine transform")
 print(show_source(viscoplastic_admm.solve_2d_duct_bingham_admm))
 
@@ -2065,7 +2067,7 @@ arc_q1_y = c_xy + R_exact * np.sin(theta)
 
 fig, axes = plt.subplots(1, 2, figsize=(9.8, 4.0))
 axes[0].plot(R_grid, phi_R, "b-", lw=2.2, label=r"Trial ratio $\Phi(R) = A(R) / [H\,P(R)]$")
-axes[0].scatter([R_exact], [bn_exact], color="#C0392B", s=70, zorder=5, label=f"Maximum $(R_*, \\mathrm{{Bn}}_{{\\mathrm{{crit}}}}) = ({R_exact:.3f}, {bn_exact:.4f})$")
+axes[0].scatter([R_exact], [bn_exact], color="#C0392B", s=70, zorder=5, label=rf"Maximum $(R_*, \mathrm{{Bn}}_{{\mathrm{{crit}}}}) = ({R_exact:.3f}, {bn_exact:.4f})$")
 axes[0].axhline(0.5, color="gray", ls=":", lw=1.3, label="Hydraulic diameter estimate $0.5000$")
 axes[0].set_xlabel("Corner rounding radius $R / H$")
 axes[0].set_ylabel(r"Yield balance ratio $\Phi(R)$")
@@ -2128,6 +2130,8 @@ axes[0].set_title(r"Flow rate at $\tau_y = 0.58$")
 im_ok = axes[1].contourf(admm_restarted["x"], admm_restarted["y"], admm_restarted["u"].T, levels=16, cmap="viridis")
 plt.colorbar(im_ok, ax=axes[1], label="Velocity $u(x, y)$")
 axes[1].set_aspect("equal")
+axes[1].set_xlabel(r"$x / H$")
+axes[1].set_ylabel(r"$y / H$")
 axes[1].set_title(r"Velocity after raising the pressure gradient")
 label_panels(fig)
 plt.show()''',
@@ -2297,12 +2301,12 @@ for gd_v, col in zip(rates_d2, cols_d2):
     y_idx = int(np.argmax(res_rc["yielded_mask"]))
     print(f"gdot = {gd_v:4.1f} s^-1 | yield strain = {res_rc['strain'][y_idx]:.4f} (tau_y/G0 = {gamma_y_ov:.4f}) | peak/steady tau_xy = {ov_ratio:.3f}")
 
-    axes[0].plot(res_rc["strain"], res_rc["stress"], lw=2.1, color=col, label=f"$\\dot{{\\gamma}}_0 = {gd_v:.1f}\\,\\mathrm{{s}}^{{-1}}$")
-    axes[1].plot(res_rc["strain"], res_rc["tau_p"], lw=2.1, color=col, label=f"$\\dot{{\\gamma}}_0 = {gd_v:.1f}\\,\\mathrm{{s}}^{{-1}}$ (peak/steady $={ov_ratio:.2f}$)")
+    axes[0].plot(res_rc["strain"], res_rc["stress"], lw=2.1, color=col, label=rf"$\dot{{\gamma}}_0 = {gd_v:.1f}\,\mathrm{{s}}^{{-1}}$")
+    axes[1].plot(res_rc["strain"], res_rc["tau_p"], lw=2.1, color=col, label=rf"$\dot{{\gamma}}_0 = {gd_v:.1f}\,\mathrm{{s}}^{{-1}}$ (peak/steady $={ov_ratio:.2f}$)")
 
 g_lin = np.linspace(0.0, 0.70, 50)
 axes[0].plot(g_lin, G0_ov * g_lin, "k--", lw=1.5, label=r"Hookean tangent $G_0\gamma$")
-axes[0].axhline(ty_ov, color="gray", ls=":", lw=1.3, label=f"Yield stress $\\tau_y = {ty_ov:.0f}$ Pa")
+axes[0].axhline(ty_ov, color="gray", ls=":", lw=1.3, label=rf"Yield stress $\tau_y = {ty_ov:.0f}$ Pa")
 axes[0].set_xlim(0.0, 4.0)
 axes[0].set_xlabel(r"Shear strain $\gamma = \dot{\gamma}_0 t$")
 axes[0].set_ylabel(r"Total shear stress $\sigma$ [Pa]")
@@ -2357,7 +2361,7 @@ for gam0, col in zip(amplitudes, cols_l):
     norm_dissip.append(plastic_ratio)
     print(f"gamma_0 = {gam0:4.2f} (gamma_0/gamma_y = {gam0/gamma_y:4.2f}) | cycle dissipation W_d = {w_diss:7.2f} J/m^3 ({plastic_ratio:5.2f}x solvent baseline)")
 
-    axes[0].plot(cyc_g / gam0, cyc_s, lw=2.1, color=col, label=f"$\\gamma_0 = {gam0:.2f}$ ($W_d={w_diss:.1f}$ J/m$^3$)")
+    axes[0].plot(cyc_g / gam0, cyc_s, lw=2.1, color=col, label=rf"$\gamma_0 = {gam0:.2f}$ ($W_d={w_diss:.1f}$ J/m$^3$)")
 
 assert np.isclose(norm_dissip[0], 1.0, rtol=0.03)  # Sub-yield: 0 plastic dissipation
 assert norm_dissip[2] > 6.0 * norm_dissip[0]       # Deep LAOS: strong plastic loop opening
@@ -2369,8 +2373,8 @@ axes[0].set_ylabel(r"Total shear stress $\sigma(t)$ [Pa]")
 axes[0].set_title(r"Stress against strain in oscillation")
 axes[0].legend(fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=3)
 
-axes[1].bar([f"$\\gamma_0={g:.2f}$" for g in amplitudes], norm_dissip, color=cols_l)
-axes[1].axhline(1.0, color="black", ls="--", lw=1.3, label="Purely elastic solid ($W_{\\mathrm{plastic}} = 0$)")
+axes[1].bar([rf"$\gamma_0={g:.2f}$" for g in amplitudes], norm_dissip, color=cols_l)
+axes[1].axhline(1.0, color="black", ls="--", lw=1.3, label=r"Purely elastic solid ($W_{\mathrm{plastic}} = 0$)")
 axes[1].set_ylabel(r"Total / solvent cycle dissipation $W_d / (\pi\eta_s\omega\gamma_0^2)$")
 axes[1].set_title(r"Dissipation per cycle")
 axes[1].legend(fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=1)
@@ -2406,12 +2410,12 @@ for gv, col in zip(G0_sweep, cols_g):
     assert min_rate < -50.0
     assert dgamma_rec < -0.04
 
-    axes[0].plot(t_rec, sol_r["strain"], lw=2.1, color=col, label=f"$G_0 = {gv:.0f}$ Pa ($\\Delta\\gamma_{{\\mathrm{{rec}}}} = {dgamma_rec:.3f}$)")
+    axes[0].plot(t_rec, sol_r["strain"], lw=2.1, color=col, label=rf"$G_0 = {gv:.0f}$ Pa ($\Delta\gamma_{{\mathrm{{rec}}}} = {dgamma_rec:.3f}$)")
     axes[1].plot(t_rec, sol_r["shear_rate"], lw=1.9, color=col, label=f"$G_0 = {gv:.0f}$ Pa")
 
 assert recoil_strains[0] > recoil_strains[1] > recoil_strains[2]
 
-axes[0].axvline(t_off, color="black", ls=":", lw=1.3, label="Stress shutoff $\\sigma: 80 \\to 0$ Pa")
+axes[0].axvline(t_off, color="black", ls=":", lw=1.3, label=r"Stress shutoff $\sigma: 80 \to 0$ Pa")
 axes[0].set_xlabel("Time $t$ [s]")
 axes[0].set_ylabel(r"Cumulative strain $\gamma(t)$")
 axes[0].set_title(r"Strain")
@@ -2430,17 +2434,17 @@ plt.show()''',
 
 Two details of `viscoplastic_admm.solve_saramito_evp_1d` deserve attention:
 1. The normal stress. Even in simple shear the upper-convected derivative produces a normal stress, $\dot{\tau} _ {xx} = 2\dot{\gamma}\tau _ {xy} - \frac{Y}{\lambda}\tau _ {xx}$, which enters the yield criterion through the 3-D deviatoric norm $\lVert\boldsymbol{\tau} _ d\rVert = \sqrt{\frac{1}{3}\tau _ {xx}^2 + \tau _ {xy}^2}$.
-2. The time step. With an imposed stress (`stress_controlled`), substituting $\dot{\gamma} = (\sigma - \tau _ {xy})/\eta_s$ gives an equation that relaxes at the rate $G_0/\eta_s$, as in a Kelvin–Voigt solid. The explicit midpoint scheme is stable only for $\Delta t < 2\,\eta_s / G_0$.
+2. The time step. With an imposed stress (`stress_controlled`), substituting $\dot{\gamma} = (\sigma - \tau _ {xy})/\eta_s$ gives an equation that relaxes at the rate $G_0/\eta_s$, as in a Kelvin–Voigt solid. A single explicit midpoint step is stable only for $\Delta t < 2\,\eta_s / G_0$; when a coarser time grid is supplied, the package sub-steps each interval automatically so that the stiff Kelvin–Voigt mode remains stable.
 
 ### Check against the package
 
-The cell below prints the source of `solve_saramito_evp_1d` and repeats the calculation with a solver written in NumPy that also returns $\tau _ {xx}(t)$ and $\lVert\boldsymbol{\tau} _ d\rVert(t)$. The two agree to rounding error (< 1e-13), and after unloading the stress stays within the yield surface, $\lVert\boldsymbol{\tau} _ d\rVert \leq \tau_y$.''',
+The cell below prints the source of `solve_saramito_evp_1d` and repeats the calculation with a solver written in NumPy that also returns $\tau _ {xx}(t)$ and $\lVert\boldsymbol{\tau} _ d\rVert(t)$. The two agree to rounding error ($< 10^{-13}$), and after unloading the stress stays within the yield surface, $\lVert\boldsymbol{\tau} _ d\rVert \leq \tau_y$.''',
         "inside_code": r'''heading("Inside the algorithm: a second-order solver of the Saramito model")
 print(show_source(viscoplastic_admm.solve_saramito_evp_1d))
 
 
 def standalone_saramito_rk2(t_grid: np.ndarray, sig_fn, G0: float, tau_y: float, eta_p: float, eta_s: float) -> dict:
-    """This solver, NumPy stress-controlled Saramito EVP integrator returning tau_xx, tau_xy, and ||tau_d||."""
+    """Standalone NumPy stress-controlled Saramito EVP integrator returning tau_xx, tau_xy, and ||tau_d||."""
     lam = eta_p / G0
     txx, txy, gam = 0.0, 0.0, 0.0
     txy_h = np.zeros_like(t_grid)
@@ -2520,8 +2524,8 @@ assert max_kv_err < 5e-4
 assert perm_set < 1e-12
 
 fig, ax = plt.subplots(figsize=(7.2, 3.9))
-ax.plot(t_e1, gam_exact, "k-", lw=2.3, label="Exact analytical Kelvin–Voigt $\\gamma_{\\mathrm{KV}}(t)$")
-ax.plot(t_e1[::55], sol_kv["strain"][::55], "ro", ms=5, label="Saramito EVP ($\\sigma_0 = 32 < \\tau_y = 45$ Pa)")
+ax.plot(t_e1, gam_exact, "k-", lw=2.3, label=r"Exact analytical Kelvin–Voigt $\gamma_{\mathrm{KV}}(t)$")
+ax.plot(t_e1[::55], sol_kv["strain"][::55], "ro", ms=5, label=r"Saramito EVP ($\sigma_0 = 32 < \tau_y = 45$ Pa)")
 ax.axvline(t_cut, color="gray", ls=":", lw=1.3, label="Unloading $t = 0.25$ s")
 ax.set_xlabel("Time $t$ [s]")
 ax.set_ylabel(r"Strain $\gamma(t)$")
@@ -2556,14 +2560,14 @@ assert np.min(evp_diw["shear_rate"][idx_s:]) < -100.0
 
 fig, axes = plt.subplots(1, 2, figsize=(9.8, 3.8))
 axes[0].plot(t_diw, strain_bing, "r--", lw=2.1, label="Bingham model, no elasticity")
-axes[0].plot(t_diw, evp_diw["strain"], "b-", lw=2.2, label=f"Saramito model ($\\Delta\\gamma={rec_evp:.3f}$)")
+axes[0].plot(t_diw, evp_diw["strain"], "b-", lw=2.2, label=rf"Saramito model ($\Delta\gamma={rec_evp:.3f}$)")
 axes[0].axvline(t_stop, color="gray", ls=":", lw=1.3)
 axes[0].set_xlabel("Time $t$ [s]")
 axes[0].set_ylabel(r"Cumulative nozzle shear strain $\gamma(t)$")
 axes[0].set_title(r"Strain")
 axes[0].legend(fontsize=8)
 
-axes[1].plot(t_diw, gdot_bing, "r--", lw=2.1, label="Viscous Bingham $\\dot{\\gamma} \\geq 0$")
+axes[1].plot(t_diw, gdot_bing, "r--", lw=2.1, label=r"Viscous Bingham $\dot{\gamma} \geq 0$")
 axes[1].plot(t_diw, evp_diw["shear_rate"], "b-", lw=2.0, label="Saramito EVP recoil spike")
 axes[1].axvline(t_stop, color="gray", ls=":", lw=1.3)
 axes[1].set_ylim(-165.0, 25.0)
@@ -2660,7 +2664,7 @@ axes[0].legend(fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol
 
 axes[1].plot(t_ch, ch_sol["u_centerline"] * 1e3, color="#7B4FA3", lw=2.1)
 axes[1].axhline(0.0, color="black", lw=1.0)
-axes[1].axvline(0.35, color="gray", ls=":", lw=1.3, label="Pressure shutoff $G: 9000 \\to 0$")
+axes[1].axvline(0.35, color="gray", ls=":", lw=1.3, label=r"Pressure shutoff $G: 9000 \to 0$")
 axes[1].set_ylim(-500.0, 60.0)
 axes[1].set_xlabel("Time $t$ [s]")
 axes[1].set_ylabel("Centreline velocity $u(0, t)$ [mm/s]")

@@ -54,7 +54,7 @@ except ImportError:
             break
     else:                 # on Google Colab: install from GitHub
         subprocess.run([sys.executable, "-m", "pip", "install", "-q",
-                        "git+https://github.com/ktwyw/computational-rheology-applied.git@v1.1.0"], check=True)
+                        "git+https://github.com/ktwyw/computational-rheology-applied.git@v1.2.0"], check=True)
     import computational_rheology_applied
 
 import inspect

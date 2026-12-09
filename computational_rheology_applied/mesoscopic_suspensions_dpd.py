@@ -105,8 +105,8 @@ def simulate_dpd_shear_2d(
                 - float(gamma_diss) * v_arr
                 + rng.normal(0.0, sigma_dpd / math.sqrt(dt), size=v_arr.shape)
             )
-            vir_xy = -float(np.sum(np.triu(mask, 1) * dp[:, :, 0] * f_cons[:, :, 1])) / (L * L)
-            return f_tot, vir_xy
+            vir_pair_xy = -float(np.sum(np.triu(mask, 1) * dp[:, :, 1] * f_cons[:, :, 0])) / (L * L)
+            return f_tot, vir_pair_xy
 
         rdotv = np.sum(e_hat * dv, axis=2)
         f_diss = -float(gamma_diss) * (w_r**2)[:, :, None] * rdotv[:, :, None] * e_hat
@@ -115,15 +115,13 @@ def simulate_dpd_shear_2d(
         zeta_sym = zeta_sym + zeta_sym.T
         f_rand = (sigma_dpd / math.sqrt(dt)) * w_r[:, :, None] * zeta_sym[:, :, None] * e_hat
 
-        f_pair = f_cons + f_diss + f_rand
+        f_det = f_cons + f_diss
+        f_pair = f_det + f_rand
         f_tot = np.sum(f_pair, axis=1)
-        # Signed Irving-Kirkwood Cauchy shear stress sigma_xy = -(1/V) * [sum_{i<j} r_ij,y * F_ij,x + sum_i m v_pec,x v_pec,y] > 0:
-        pec_x = v_arr[:, 0] - float(shear_rate) * (p_arr[:, 1] - 0.5 * L)
-        pec_y = v_arr[:, 1]
-        vir_xy = -(float(np.sum(np.triu(mask, 1) * dp[:, :, 1] * f_pair[:, :, 0])) + float(np.sum(pec_x * pec_y))) / (
-            L * L
-        )
-        return f_tot, vir_xy
+        # Signed deterministic pair Irving-Kirkwood virial -(1/V) sum_{i<j} r_ij,y * (F_cons + F_diss)_ij,x
+        # (omitting zero-mean O(dt^-1/2) random force noise; kinetic peculiar stress is added at full-step vel):
+        vir_pair_xy = -float(np.sum(np.triu(mask, 1) * dp[:, :, 1] * f_det[:, :, 0])) / (L * L)
+        return f_tot, vir_pair_xy
 
     strain = 0.0
     forces, vir_xy = _compute_forces(pos, vel, strain)
@@ -155,7 +153,8 @@ def simulate_dpd_shear_2d(
             # 2 degrees of freedom per particle (minus 2 COM modes):
             kT_inst = float(np.sum(pec_x**2 + pec_y**2)) / (2.0 * (n_particles - 1))
             temp_samples.append(kT_inst)
-            stress_samples.append(vir_xy)
+            kin_xy = -float(np.sum(pec_x * pec_y)) / (L * L)
+            stress_samples.append(vir_xy + kin_xy)
             b_idx = np.clip((pos[:, 1] / L * n_bins).astype(int), 0, n_bins - 1)
             for bi in range(n_bins):
                 m_b = b_idx == bi

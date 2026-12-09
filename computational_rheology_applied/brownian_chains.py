@@ -110,8 +110,15 @@ def simulate_dumbbell_bd(
 ) -> dict:
     """Brownian dynamics of dumbbells in three dimensions (dimensionless: lam = 1, n k_B T = 1), with a Hookean control variate."""
     t = np.asarray(t_grid, dtype=float).ravel()
-    if t.size < 2 or np.any(np.diff(t) <= 0.0) or n_trajectories < 10 or b_ext <= 2.0:
-        raise ValueError("Require increasing t_grid, n_trajectories >= 10, and b_ext > 2.")
+    if (
+        t.size < 2
+        or not np.all(np.isfinite(t))
+        or np.any(np.diff(t) <= 0.0)
+        or n_trajectories < 10
+        or not math.isfinite(b_ext)
+        or b_ext <= 2.0
+    ):
+        raise ValueError("Require finite increasing t_grid, n_trajectories >= 10, and finite b_ext > 2.")
     if model not in ("hookean", "fene", "wlc"):
         raise ValueError("model must be 'hookean', 'fene', or 'wlc'.")
 
@@ -122,12 +129,29 @@ def simulate_dumbbell_bd(
     Q_gauss = rng.normal(0.0, 1.0, size=(n_tr, 3))
     Q = Q_gauss.copy()
     if model in ("fene", "wlc"):
-        # Rescale initial equilibrium variance inside finite extensibility sqrt(b_ext):
-        scale_eq = math.sqrt(b_ext / (b_ext + 5.0))
-        Q = Q * scale_eq
-        norms0 = np.linalg.norm(Q, axis=1, keepdims=True)
-        max_r0 = 0.92 * math.sqrt(b_ext)
-        Q = np.where(norms0 > max_r0, Q * (max_r0 / np.maximum(norms0, 1e-12)), Q)
+        # Exact 3-D isotropic radial Boltzmann sampling p(R) ~ R^2 exp(-U(R)) on [0, sqrt(b_ext)):
+        sb = math.sqrt(float(b_ext))
+        x_grid = np.linspace(0.0, 1.0 - 1e-7, 2048)
+        if model == "fene":
+            # U(R) = -(b/2) ln(1 - x^2) -> exp(-U(R)) = (1 - x^2)^(b/2)
+            log_pdf = 2.0 * np.log(np.maximum(x_grid, 1e-300)) + (0.5 * float(b_ext)) * np.log1p(-(x_grid**2))
+        else:
+            # F_WLC(Q) = Q * [1/(1-x)^2 - 1 + 4x] / (6x), x = R/sqrt(b)
+            # U(R) = int_0^R F_WLC(r) dr = (b/6) * [1/(1-x) - 1 - x + 2x^2]
+            u_pot = (float(b_ext) / 6.0) * (1.0 / (1.0 - x_grid) - 1.0 - x_grid + 2.0 * (x_grid**2))
+            log_pdf = 2.0 * np.log(np.maximum(x_grid, 1e-300)) - u_pot
+        log_pdf[0] = -math.inf
+        pdf = np.exp(log_pdf - float(np.max(log_pdf)))
+        cdf = np.cumsum(0.5 * (pdf[:-1] + pdf[1:]) * np.diff(x_grid))
+        cdf = np.concatenate([[0.0], cdf / cdf[-1]])
+        # Monotone quantile coupling from ||Q_gauss|| (exact Maxwell-Boltzmann chi(3) CDF -> Uniform(0, 1))
+        # preserves the exact 3-D Boltzmann law of Q(0) while maximizing correlation with the Hookean control variate:
+        r_h = np.linalg.norm(Q_gauss, axis=1)
+        erf_vals = np.array([math.erf(float(v)) for v in (r_h / math.sqrt(2.0))], dtype=float)
+        u_coupled = np.clip(erf_vals - math.sqrt(2.0 / math.pi) * r_h * np.exp(-0.5 * (r_h**2)), 0.0, 1.0)
+        r_eq = sb * np.interp(u_coupled, cdf, x_grid)
+        dirs = Q_gauss / np.maximum(r_h[:, None], 1e-15)
+        Q = r_eq[:, None] * dirs
 
     # Synchronized Hookean control variate uses the unclipped unit-variance Gaussian so E[Q_cv Q_cv^T] == I exactly:
     Q_cv = rng.normal(0.0, 1.0, size=(n_tr, 3)) if not control_variate else Q_gauss.copy()
@@ -277,8 +301,15 @@ def rpy_mobility_tensor(
 ) -> np.ndarray:
     """Assemble the 3N x 3N Rotne-Prager-Yamakawa mobility, which is positive definite at all distances."""
     pos = np.asarray(positions, dtype=float)
-    if pos.ndim != 2 or pos.shape[1] != 3 or bead_radius_a <= 0.0 or eta_s <= 0.0:
-        raise ValueError("Require (N, 3) positions, bead_radius_a > 0, and eta_s > 0.")
+    if (
+        pos.ndim != 2
+        or pos.shape[0] < 1
+        or pos.shape[1] != 3
+        or not (np.all(np.isfinite(pos)) and math.isfinite(bead_radius_a) and math.isfinite(eta_s))
+        or bead_radius_a <= 0.0
+        or eta_s <= 0.0
+    ):
+        raise ValueError("Require finite non-empty (N, 3) positions, bead_radius_a > 0, and eta_s > 0.")
 
     n_b = pos.shape[0]
     a = float(bead_radius_a)

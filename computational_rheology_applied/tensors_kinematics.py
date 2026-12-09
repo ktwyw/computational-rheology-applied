@@ -17,12 +17,20 @@ def convected_derivatives(
     """Corotational, upper-convected, lower-convected and Gordon-Schowalter derivatives of a tensor (L_ij = du_i/dx_j)."""
     A_mat = np.asarray(A, dtype=float)
     L_mat = np.asarray(L_grad_u, dtype=float)
-    if A_mat.ndim != 2 or A_mat.shape[0] != A_mat.shape[1] or L_mat.shape != A_mat.shape:
-        raise ValueError("Require square matching 2-D tensors A and L_grad_u.")
+    if (
+        A_mat.ndim != 2
+        or A_mat.shape[0] < 2
+        or A_mat.shape[0] != A_mat.shape[1]
+        or L_mat.shape != A_mat.shape
+        or not (np.all(np.isfinite(A_mat)) and np.all(np.isfinite(L_mat)) and math.isfinite(xi_slip))
+    ):
+        raise ValueError("Require finite square matching 2-D tensors A and L_grad_u (dim >= 2).")
     if not (0.0 <= xi_slip <= 2.0):
         raise ValueError("Gordon-Schowalter slip parameter xi_slip must lie in [0, 2].")
 
     rate_dt = np.zeros_like(A_mat) if dA_dt is None else np.asarray(dA_dt, dtype=float)
+    if rate_dt.shape != A_mat.shape or not np.all(np.isfinite(rate_dt)):
+        raise ValueError("dA_dt must be finite and match the shape of A.")
     D = 0.5 * (L_mat + L_mat.T)
     W = 0.5 * (L_mat - L_mat.T)
     corot = rate_dt - (W @ A_mat - A_mat @ W)
@@ -52,6 +60,21 @@ def audit_frame_indifference(
     A_m = np.asarray(A, dtype=float)
     L_m = np.asarray(L_grad_u, dtype=float)
     dA_m = np.asarray(dA_dt, dtype=float)
+    if (
+        A_m.ndim != 2
+        or A_m.shape[0] < 2
+        or A_m.shape[0] != A_m.shape[1]
+        or L_m.shape != A_m.shape
+        or dA_m.shape != A_m.shape
+        or not (
+            np.all(np.isfinite(A_m))
+            and np.all(np.isfinite(L_m))
+            and np.all(np.isfinite(dA_m))
+            and math.isfinite(theta_rad)
+            and math.isfinite(omega_spin)
+        )
+    ):
+        raise ValueError("Require finite matching square tensors A, L_grad_u, dA_dt (dim >= 2) and finite angles/rates.")
     d = A_m.shape[0]
     c, s = math.cos(theta_rad), math.sin(theta_rad)
     Q = np.eye(d, dtype=float)
@@ -68,8 +91,14 @@ def audit_frame_indifference(
     op_star = rate_operator_fn(A_star, L_star, dA_star)
     expected_star = Q @ op_unrot @ Q.T
     err = float(np.linalg.norm(op_star - expected_star, ord="fro"))
+    ref_scale = max(
+        1.0,
+        float(np.linalg.norm(expected_star, ord="fro")),
+        float(np.linalg.norm(A_m, ord="fro")) * (1.0 + abs(omega_spin) + float(np.linalg.norm(L_m, ord="fro")))
+        + float(np.linalg.norm(dA_m, ord="fro")),
+    )
     return {
-        "objective_passed": err < 1e-10,
+        "objective_passed": err <= 1e-10 * ref_scale,
         "discrepancy_frobenius": err,
         "op_star": op_star,
         "expected_star": expected_star,
@@ -79,10 +108,10 @@ def audit_frame_indifference(
 def finger_cauchy_green_tensors(F_def: np.ndarray) -> dict:
     """Finger tensor B = F F^T, right Cauchy-Green tensor F^T F, the inverse B^-1, and the principal invariants."""
     F = np.asarray(F_def, dtype=float)
-    if F.ndim != 2 or F.shape[0] != F.shape[1]:
-        raise ValueError("Deformation gradient F_def must be a square 2-D matrix.")
+    if F.ndim != 2 or F.shape[0] < 2 or F.shape[0] != F.shape[1] or not np.all(np.isfinite(F)):
+        raise ValueError("Deformation gradient F_def must be a finite square 2-D matrix (dim >= 2).")
     det_f = float(np.linalg.det(F))
-    if det_f <= 0.0:
+    if not math.isfinite(det_f) or det_f <= 0.0:
         raise ValueError("Physical deformation gradient requires det(F) > 0.")
     B = F @ F.T
     C_cg = F.T @ F
@@ -104,15 +133,23 @@ def finger_cauchy_green_tensors(F_def: np.ndarray) -> dict:
 def check_spd_conformation(C: np.ndarray, G0: float = 1.0, tol: float = 1e-12) -> dict:
     """Test the symmetry and positive definiteness of C and return its dimensionless Hookean free energy."""
     C_m = np.asarray(C, dtype=float)
-    if C_m.ndim != 2 or C_m.shape[0] != C_m.shape[1]:
-        raise ValueError("Conformation tensor C must be a square 2-D matrix.")
+    if (
+        C_m.ndim != 2
+        or C_m.shape[0] < 2
+        or C_m.shape[0] != C_m.shape[1]
+        or not (np.all(np.isfinite(C_m)) and math.isfinite(G0) and math.isfinite(tol))
+        or G0 < 0.0
+        or tol < 0.0
+    ):
+        raise ValueError("Conformation tensor C must be a finite square 2-D matrix with G0 >= 0 and tol >= 0.")
     sym_err = float(np.max(np.abs(C_m - C_m.T)))
+    scale_c = max(1.0, float(np.max(np.abs(C_m))))
     C_sym = 0.5 * (C_m + C_m.T)
     evals = np.linalg.eigvalsh(C_sym)
     min_ev = float(np.min(evals))
     det_c = float(np.prod(evals))
     tr_c = float(np.sum(evals))
-    is_spd = (sym_err <= 1e-9) and (min_ev > tol)
+    is_spd = (sym_err <= 1e-9 * scale_c) and (min_ev > tol)
     d = C_m.shape[0]
     psi = 0.5 * float(G0) * (tr_c - float(np.sum(np.log(np.maximum(evals, 1e-300)))) - d) if is_spd else math.nan
     return {
@@ -293,19 +330,25 @@ def integrate_homogeneous_constitutive(
                 while t_cur < t_target - 1e-14:
                     h = min(dt_sub, t_target - t_cur)
                     k1, js1 = _rhs_psi(Psi_cur, t_cur)
-                    if js1 * h > 0.6 and h > 1e-7:
-                        dt_sub = max(1e-7, 0.45 / js1)
+                    if js1 * h > 0.6 and h > 1e-12:
+                        dt_sub = max(1e-12, 0.45 / js1)
                         continue
                     Psi_mid = Psi_cur + 0.5 * h * k1
-                    if float(np.trace(exp_conformation(Psi_mid))) >= float(b_fenep) - 1e-7 and h > 1e-7:
-                        dt_sub = 0.5 * h
+                    if float(np.trace(exp_conformation(Psi_mid))) >= float(b_fenep) - 1e-9 and h > 1e-12:
+                        dt_sub = max(1e-12, 0.5 * h)
                         continue
                     k2, js2 = _rhs_psi(Psi_mid, t_cur + 0.5 * h)
                     Psi_next = Psi_cur + h * k2
-                    if (float(np.trace(exp_conformation(Psi_next))) >= float(b_fenep) - 1e-7 or js2 * h > 0.8) and h > 1e-7:
-                        dt_sub = 0.5 * h
+                    if (float(np.trace(exp_conformation(Psi_next))) >= float(b_fenep) - 1e-9 or js2 * h > 0.8) and h > 1e-12:
+                        dt_sub = max(1e-12, 0.5 * h)
                         continue
-                    Psi_cur = Psi_next
+                    C_cand = exp_conformation(Psi_next)
+                    if float(np.trace(C_cand)) >= float(b_fenep):
+                        # Implicit trace safeguard at extreme stiffness keeps tr(C) < b strictly:
+                        C_cand = C_cand * ((float(b_fenep) - 1e-7) / float(np.trace(C_cand)))
+                        ev_c, R_c = np.linalg.eigh(C_cand)
+                        Psi_next = (R_c * np.log(np.maximum(ev_c, 1e-30))[None, :]) @ R_c.T
+                    Psi_cur = 0.5 * (Psi_next + Psi_next.T)
                     t_cur += h
                     if js2 * h < 0.2:
                         dt_sub = min(dt, 1.5 * h)
@@ -324,6 +367,8 @@ def integrate_homogeneous_constitutive(
             if not np.all(np.isfinite(C_cur)) or det_k <= 0.0 or np.max(np.abs(C_cur)) > 1e12:
                 blew_up = True
                 C_hist[k + 1 :] = C_cur
+                tau_p_hist[k + 1 :] = np.nan
+                tau_tot_hist[k + 1 :] = np.nan
                 break
 
         det_k = float(np.linalg.det(C_cur))

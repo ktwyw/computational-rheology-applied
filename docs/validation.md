@@ -8,7 +8,7 @@ This file is written by `python scripts/validate.py`, which needs only NumPy.
 
 | # | Check | Computed | Expected | Status |
 |---:|---|---|---|---|
-| 1 | Package version is 1.1.0 | `1.1.0` | `1.1.0` | **PASS** |
+| 1 | Package version is 1.2.0 | `1.2.0` | `1.2.0` | **PASS** |
 | 2 | Six parameter sets are defined | `6` | `6 (rtol=1.0e-09)` | **PASS** |
 | 3 | Critical Bingham number of the square duct equals $2/(2+\sqrt{\pi})$ (Mosolov and Miasnikov) | `0.5301589` | `0.5301589 (rtol=1.0e-09)` | **PASS** |
 | 4 | Critical Bingham number of the square duct lies below that of the plane channel, 1 | `0.530159` | `In (0.530, 0.531)` | **PASS** |
@@ -62,10 +62,10 @@ This file is written by `python scripts/validate.py`, which needs only NumPy.
 | 2 | Root of the FENE cubic lies in $[0, \sqrt{b})$ up to $Y = 500$ | `max_R=6.990068 < 7.0` | `< sqrt(b)` | **PASS** |
 | 3 | Root of the FENE cubic at $Y = 0$ is 0 | `0` | `0 (rtol=1.0e-09)` | **PASS** |
 | 4 | Hookean Brownian dynamics reproduces the exact start-up $0.08(1 - e^{-t})$ to $10^{-4}$ | `err=1.27e-05` | `< 1e-4` | **PASS** |
-| 5 | Hookean control variate reduces the variance of FENE Brownian dynamics by more than 15 times | `VRF=89.2x` | `> 15x` | **PASS** |
+| 5 | Hookean control variate reduces the variance of FENE Brownian dynamics by more than 15 times | `VRF=95.7x` | `> 15x` | **PASS** |
 | 6 | Semi-implicit FENE update gives no extension beyond $\sqrt{b}$ at Wi = 8, $\Delta t = 0.1$ | `0` | `0 (rtol=1.0e-09)` | **PASS** |
-| 7 | Explicit Euler FENE update gives extensions beyond $\sqrt{b}$ at Wi = 8, $\Delta t = 0.1$ | `overstretched=793` | `> 0` | **PASS** |
-| 8 | Mean-square extension of FENE dumbbells stays below $b = 25$ | `max_<Q^2>=9.44` | `< 25.0` | **PASS** |
+| 7 | Explicit Euler FENE update gives extensions beyond $\sqrt{b}$ at Wi = 8, $\Delta t = 0.1$ | `overstretched=778` | `> 0` | **PASS** |
+| 8 | Mean-square extension of FENE dumbbells stays below $b = 25$ | `max_<Q^2>=9.49` | `< 25.0` | **PASS** |
 | 9 | FENE dumbbells shear-thin: $\tau_{xy}/\mathrm{Wi} < 1$ at Wi = 4 | `eta_p=0.527` | `< 0.75` | **PASS** |
 | 10 | FENE dumbbells have $N_1 > 0$ in steady shear | `N1=7.63` | `> 1.5` | **PASS** |
 | 11 | FENE dumbbells reach a finite steady stretch above $\mathrm{Wi}_{\mathrm{ext}} = 0.5$ | `<Q^2>=11.30` | `In (10, 30)` | **PASS** |
@@ -161,7 +161,7 @@ This file is written by `python scripts/validate.py`, which needs only NumPy.
 | 1 | 1-D Oldroyd-B solver matches the Waters–King start-up (error below 2 %) | `rel_err=0.0008` | `< 0.02` | **PASS** |
 | 2 | Steady $N_1(y)$ in the channel equals $2\eta_p\lambda(du/dy)^2$ | `0.00018667584` | `0 (rtol=1.0e-09, atol=8.0e-02)` | **PASS** |
 | 3 | Configuration fields reproduce the Oldroyd-B start-up (error below 7 %) without a constitutive equation | `err=0.047` | `< 0.07` | **PASS** |
-| 4 | Configuration fields have a stress profile more than 10 times smoother than independent ensembles | `CONN=17.4 against configuration fields=0.03` | `> 10x smoother` | **PASS** |
+| 4 | Configuration fields have a stress profile more than 10 times smoother than independent ensembles | `CONN=17.5 against configuration fields=0.03` | `> 10x smoother` | **PASS** |
 | 5 | FENE configuration fields reach a centreline velocity above 1.5 at the end of the run | `u_c=1.789` | `> 1.5` | **PASS** |
 | 6 | Newtonian cavity (Wi = 0) has its vortex centre at $x_c = 0.50$ | `0.50006642` | `0.5 (rtol=1.0e-09, atol=4.0e-02)` | **PASS** |
 | 7 | Viscoelastic cavity (Wi = 1.2) moves the vortex centre upstream | `x_c: 0.500 -> 0.461` | `Upstream elastic shift` | **PASS** |
@@ -169,10 +169,10 @@ This file is written by `python scripts/validate.py`, which needs only NumPy.
 | 9 | $\operatorname{tr}\mathbf{C}$ is largest under the lid (above 3.0) | `max_trC=26.18` | `> 3.0 near lid` | **PASS** |
 | 10 | Cavity residual falls by more than 10 times | `1.40e-01->5.36e-05` | `Converging` | **PASS** |
 | 11 | Stream function has a negative minimum in the primary vortex | `psi_min=-0.0631` | `< -0.02` | **PASS** |
-| 12 | Newtonian wavy channel has $N_1 = 0$ and $M = 0$ | `0` | `0 (rtol=1.0e-09)` | **PASS** |
+| 12 | Newtonian wavy channel has $N_1 = 0$ and $\mathcal{M} = 0$ | `0` | `0 (rtol=1.0e-09)` | **PASS** |
 | 13 | Viscoelastic wavy channel has $N_1 > 0.5$ and $\operatorname{tr}\mathbf{C} > 2.5$ | `max_trC=14.38` | `> 2.5` | **PASS** |
 | 14 | Viscoelastic wavy channel keeps $\det\mathbf{C} > 0$ | `detC_min=1.0029` | `> 0` | **PASS** |
-| 15 | Wavy walls give a larger $M$ than the straight channel | `wavy=0.43 against flat=0.016` | `Curvature-driven M` | **PASS** |
+| 15 | Straight channel ($\varepsilon = 0$) has $\mathcal{M} = 0$, whereas wavy walls give $\mathcal{M} > 0.2$ | `wavy=0.43 against flat=0.000` | `Curvature-driven M` | **PASS** |
 | 16 | Flow rate is the same at the throat and in the expansion | `6.6613381e-16` | `0 (rtol=1.0e-09, atol=5.0e-02)` | **PASS** |
 | 17 | `solve_2d_viscoelastic_cavity` rejects a grid that is too small | `ValueError` | `ValueError` | **PASS** |
 | 18 | Straight channel ($\varepsilon = 0$) gives profiles that do not change along $x$ | `Uniform in x` | `Periodic invariance` | **PASS** |
@@ -191,7 +191,7 @@ This file is written by `python scripts/validate.py`, which needs only NumPy.
 | 6 | Drag on each particle's velocity does not conserve momentum | `drift=5.80` | `> 0.5` | **PASS** |
 | 7 | Fluctuation–dissipation relation $\sigma^2 = 2\gamma k_BT$ keeps the temperature near 1.0 | `kT=0.912` | `In [0.80, 1.25]` | **PASS** |
 | 8 | Lees–Edwards DPD gives a linear velocity profile | `r=0.991` | `> 0.94` | **PASS** |
-| 9 | Irving–Kirkwood stress gives a positive shear viscosity | `eta=0.540` | `> 0.2` | **PASS** |
+| 9 | Irving–Kirkwood stress gives a positive shear viscosity | `eta=0.486` | `> 0.2` | **PASS** |
 | 10 | At $\phi = 0.42$ the thickening is continuous | `CST` | `Monotonic` | **PASS** |
 | 11 | At $\phi = 0.542$ the flow curve is S-shaped (discontinuous thickening) | `is_s_shaped_dst=True` | `S-shaped DST` | **PASS** |
 | 12 | At low stress the Wyart–Cates viscosity equals $\eta_f(1 - \phi/\phi_0)^{-2}$ | `0.42648896` | `0.42648896 (rtol=5.0e-02)` | **PASS** |
@@ -220,7 +220,7 @@ This file is written by `python scripts/validate.py`, which needs only NumPy.
 | 10 | Generalized Stokes–Einstein relation gives $G''/\omega = \eta_s = 10^{-3}$ Pa s for a Newtonian fluid | `0.0010000423` | `0.001 (rtol=1.0e-02)` | **PASS** |
 | 11 | Tensor-basis model fits the synthetic data with $R^2 > 0.9999$ | `R2=1.000000` | `> 0.9999` | **PASS** |
 | 12 | Tensor-basis model recovers the weights (2.5, 0.35, 0.15, 0) | `8.9034418e-16` | `0 (rtol=1.0e-09, atol=1.0e-04)` | **PASS** |
-| 13 | Tensor-basis model is equivariant under rotation (error below $10^{-12}$) | `3.9968029e-15` | `0 (rtol=1.0e-09)` | **PASS** |
+| 13 | Tensor-basis model is equivariant under rotation (error below $10^{-12}$) | `4.4630413e-15` | `0 (rtol=1.0e-09)` | **PASS** |
 | 14 | Tensor-basis model gives non-negative dissipation | `min_diss=0.299` | `≥ 0` | **PASS** |
 | 15 | Tensor-basis model gives zero stress at $\mathbf{C} = \mathbf{I}$ | `0` | `0 (rtol=1.0e-09)` | **PASS** |
 | 16 | Tensor-basis model gives a symmetric stress | `Symmetric` | `Symmetric` | **PASS** |

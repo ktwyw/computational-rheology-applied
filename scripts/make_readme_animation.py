@@ -40,7 +40,9 @@ def make_animation() -> Path:
     for wi, bn in zip(wi_values, bn_values):
         cavity = viscoelastic_fvm_2d.solve_2d_viscoelastic_cavity(nx=25, ny=25, wi=float(wi), beta_s=0.35, re=0.01,
                                                                   alpha_devss=0.5, n_steps=180, dt=0.008)
-        duct = viscoplastic_admm.solve_2d_duct_bingham_admm(nx=36, ny=36, tau_y=float(bn), r_aug=0.22, max_iter=260)
+        duct = viscoplastic_admm.solve_2d_duct_bingham_admm(
+            nx=36, ny=36, tau_y=float(bn), r_aug=0.22 if bn < 0.5 else 2.2, max_iter=260
+        )
 
         fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.4, 4.6))
         x_grid, y_grid = np.meshgrid(cavity["x"], cavity["y"], indexing="xy")
@@ -48,7 +50,7 @@ def make_animation() -> Path:
                    vmin=0.0, vmax=1.4, aspect="equal")
         ax1.contour(x_grid, y_grid, cavity["streamfunction"].T, levels=9, colors="w", linewidths=1.0, linestyles="solid")
         ax1.plot(*cavity["vortex_center"], "o", color=PALETTE["gold"], mec="k", ms=8)
-        ax1.set_title(f"Oldroyd-B fluid in a cavity, Wi = {wi:.2f}")
+        ax1.set_title(rf"Oldroyd-B fluid in a cavity, $\mathrm{{Wi}} = {wi:.2f}$")
         ax1.set_xlabel("$x/L$")
         ax1.set_ylabel("$y/L$")
 
@@ -57,10 +59,11 @@ def make_animation() -> Path:
         ax2.imshow(u_cell.T, extent=[-1, 1, -1, 1], origin="lower", cmap="viridis", vmin=0.0, vmax=0.29, aspect="equal")
         mask = duct["unyielded_mask"].T.astype(float)
         coords = -1.0 + (np.arange(mask.shape[0]) + 0.5) * (2.0 / mask.shape[0])
-        if 0.0 < mask.mean() < 1.0:
+        if mask.mean() > 0.0:
             ax2.contourf(coords, coords, mask, levels=[0.5, 1.5], colors="none", hatches=["///"])
+        if 0.0 < mask.mean() < 1.0:
             ax2.contour(coords, coords, mask, levels=[0.5], colors="w", linewidths=1.2)
-        ax2.set_title(f"Bingham fluid in a square duct, Bn = {bn:.2f}, Q = {duct['flow_rate']:.3f}")
+        ax2.set_title(rf"Bingham fluid in a square duct, $\mathrm{{Bn}} = {bn:.2f}$, $Q = {duct['flow_rate']:.3f}$")
         ax2.set_xlabel("$x/H$")
         ax2.set_ylabel("$y/H$")
 

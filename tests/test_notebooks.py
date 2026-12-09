@@ -127,3 +127,37 @@ def test_no_legacy_package_or_stale_companion_tokens():
         txt = path.read_text(encoding="utf-8")
         for tok in stale_tokens:
             assert tok not in txt, f"stale legacy token {tok!r} found in {path.relative_to(ROOT)}"
+
+
+def test_stored_notebooks_match_generator_sources_and_have_clean_code_math():
+    import sys
+
+    if str(ROOT / "scripts") not in sys.path:
+        sys.path.insert(0, str(ROOT / "scripts"))
+    import build_notebooks as bn
+
+    for lec in bn.CURRICULUM:
+        num = lec["num"]
+        part_dir = bn.PART_OF[num]
+        lec_cells = bn.lecture_cells(lec)
+        sol_cells = bn.solution_cells(lec)
+
+        lec_path = ROOT / "notebooks" / part_dir / f"{lec['slug']}.ipynb"
+        sol_path = ROOT / "solutions" / part_dir / f"{num}_solutions.ipynb"
+        stored_lec = _cells(lec_path)
+        stored_sol = _cells(sol_path)
+
+        assert ["".join(c["source"]) for c in stored_lec] == [c["source"] for c in lec_cells], (
+            f"{lec_path.name} is out of sync with scripts/build_notebooks.py"
+        )
+        assert ["".join(c["source"]) for c in stored_sol] == [c["source"] for c in sol_cells], (
+            f"{sol_path.name} is out of sync with scripts/build_notebooks.py"
+        )
+
+        for nb_label, cells in ((lec_path.name, stored_lec), (sol_path.name, stored_sol)):
+            for idx, cell in enumerate(cells):
+                if cell["cell_type"] == "code":
+                    for ln in "".join(cell["source"]).splitlines():
+                        assert not ("$" in ln and "\\\\" in ln), (
+                            f"{nb_label} cell {idx} contains non-raw double-backslash math string: {ln.strip()}"
+                        )

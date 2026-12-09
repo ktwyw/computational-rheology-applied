@@ -70,22 +70,22 @@ assert el_boger_1mm > 1000.0
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.8, 4.1))
 colors = ["#6B7280", "#0F766E", "#E08214", "#7B4FA3"]
 for lam_v, col in zip(el_cases, colors):
-    lbl = "Newtonian (El = 0)" if lam_v == 0.0 else f"Oldroyd-B (El = {lam_v:.2f})"
+    lbl = r"Newtonian ($\mathrm{El} = 0$)" if lam_v == 0.0 else rf"Oldroyd-B ($\mathrm{{El}} = {lam_v:.2f}$)"
     ls = "--" if lam_v == 0.0 else "-"
     ax1.plot(t_wk, wk_runs[lam_v]["u_centerline"], color=col, lw=2.1, ls=ls, label=lbl)
-ax1.axhline(1.0, color="black", lw=1.0, ls=":", label="Steady Poiseuille $U_\\infty$")
-ax1.set_xlabel("Time t [s, viscous units]")
-ax1.set_ylabel("Centreline velocity u(0, t) / $U_\\infty$")
+ax1.axhline(1.0, color="black", lw=1.0, ls=":", label=r"Steady Poiseuille $U_\infty$")
+ax1.set_xlabel(r"Dimensionless time $t$ (viscous units $\rho H^2 / \eta_0$)")
+ax1.set_ylabel(r"Centreline velocity $u(0, t) / U_\infty$")
 ax1.set_title(r"Centreline velocity ($\beta_s = 0.1$)")
 ax1.legend(fontsize=8.2)
 
 snap_times = [0.25, 0.75, 1.35, 2.25, 11.5]
 for ts in snap_times:
     idx = int(np.argmin(np.abs(t_wk - ts)))
-    ax2.plot(wk_runs[1.20]["u_yt"][idx], y_wk, lw=2.0, label=f"t = {t_wk[idx]:.2f}")
-ax2.plot(wk_runs[1.20]["u_steady"], y_wk, "k--", lw=1.4, label="Exact parabola $u_\\infty$(y)")
-ax2.set_xlabel("Axial velocity u(y, t)")
-ax2.set_ylabel("Position y / H")
+    ax2.plot(wk_runs[1.20]["u_yt"][idx], y_wk, lw=2.0, label=rf"$t = {t_wk[idx]:.2f}$")
+ax2.plot(wk_runs[1.20]["u_steady"], y_wk, "k--", lw=1.4, label=r"Exact parabola $u_\infty(y)$")
+ax2.set_xlabel(r"Axial velocity $u(y, t)$")
+ax2.set_ylabel(r"Position $y / H$")
 ax2.set_title(r"Velocity profiles ($\mathrm{El} = 1.2$)")
 ax2.legend(fontsize=8.0)
 label_panels(fig)
@@ -125,19 +125,19 @@ assert err_n1 < 0.25
 
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.8, 4.0))
 ax1.plot(wk_oracle["t"], wk_oracle["u_centerline"], color="#1F2933", lw=2.3, label="Waters and King (1970) exact")
-ax1.plot(pde_run["t"][::25], pde_run["u_centerline_hist"][::25], "o", ms=4.5, color="#C0392B", label="Finite-volume solver (ny=48)")
-ax1.set_xlabel("Time t [s]")
-ax1.set_ylabel("Centreline velocity u(0, t)")
+ax1.plot(pde_run["t"][::25], pde_run["u_centerline_hist"][::25], "o", ms=4.5, color="#C0392B", label=r"Finite-volume solver ($N_y = 40$)")
+ax1.set_xlabel(r"Time $t$ [s]")
+ax1.set_ylabel(r"Centreline velocity $u(0, t)$")
 ax1.set_title(r"Centreline velocity")
 ax1.legend(fontsize=8.3)
 
-ax2.plot(y_c, tau_xy_exact, "k--", lw=1.6, label="Exact steady $\\tau_{p,xy}$(y)")
-ax2.plot(y_c[::2], pde_run["tau_xy_final"][::2], "s", ms=4.2, color="#0F766E", label="FVM $\\tau_{p,xy}$(y, t=8)")
-ax2.plot(y_c, n1_exact, color="#6B7280", ls=":", lw=1.8, label="Exact steady $N_1(y) = 2\\eta_p\\lambda\\dot{\\gamma}^2$")
-ax2.plot(y_c[::2], pde_run["N1_final"][::2], "^", ms=4.5, color="#E08214", label="FVM $N_1$(y, t=8)")
-ax2.set_xlabel("Position y / H")
+ax2.plot(y_c, tau_xy_exact, "k--", lw=1.6, label=r"Exact steady $\tau_{p,xy}(y)$")
+ax2.plot(y_c[::2], pde_run["tau_xy_final"][::2], "s", ms=4.2, color="#0F766E", label=r"FVM $\tau_{p,xy}(y, t=6.5)$")
+ax2.plot(y_c, n1_exact, color="#6B7280", ls=":", lw=1.8, label=r"Exact steady $N_1(y) = 2\eta_p\lambda\dot{\gamma}^2$")
+ax2.plot(y_c[::2], pde_run["N1_final"][::2], "^", ms=4.5, color="#E08214", label=r"FVM $N_1(y, t=6.5)$")
+ax2.set_xlabel(r"Position $y / H$")
 ax2.set_ylabel("Polymer stress components")
-ax2.set_title(r"Polymer stresses at $t = 8$")
+ax2.set_title(r"Polymer stresses at $t = 6.5$")
 ax2.legend(fontsize=7.9)
 label_panels(fig)
 plt.show()''',
@@ -173,25 +173,25 @@ assert rough_ratio > 10.0
 
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.8, 4.0))
 ax1.plot(ref_pde["t"], ref_pde["u_centerline_hist"], "k-", lw=2.3, label="Exact Oldroyd-B PDE")
-ax1.plot(con_hk["t"], con_hk["u_centerline_hist"], color="#E08214", lw=1.3, alpha=0.85, label="Independent ensembles (Nf=450)")
-ax1.plot(bcf_hk["t"][::18], bcf_hk["u_centerline_hist"][::18], "o", ms=4.3, color="#2166AC", label="Configuration fields (Nf=450)")
-ax1.set_xlabel("Time t [s]")
-ax1.set_ylabel("Centreline velocity u(0, t)")
+ax1.plot(con_hk["t"], con_hk["u_centerline_hist"], color="#E08214", lw=1.3, alpha=0.85, label=r"Independent ensembles ($N_f = 450$)")
+ax1.plot(bcf_hk["t"][::18], bcf_hk["u_centerline_hist"][::18], "o", ms=4.3, color="#2166AC", label=r"Configuration fields ($N_f = 450$)")
+ax1.set_xlabel(r"Time $t$ [s]")
+ax1.set_ylabel(r"Centreline velocity $u(0, t)$")
 ax1.set_title(r"Centreline velocity")
 ax1.legend(fontsize=8.0)
 
 ax2.plot(con_hk["y_cells"], con_hk["tau_xy_final"], color="#E08214", lw=1.5, marker="x", ms=4.2, label=f"Independent ensembles (roughness = {con_hk['spatial_stress_roughness']:.1f})")
 ax2.plot(bcf_hk["y_cells"], bcf_hk["tau_xy_final"], color="#2166AC", lw=2.3, label=f"Configuration fields (roughness = {bcf_hk['spatial_stress_roughness']:.2f})")
 ax2.plot(ref_pde["y_cells"], ref_pde["tau_xy_final"], "k--", lw=1.4, label="Exact Oldroyd-B PDE")
-ax2.set_xlabel("Position y / H")
-ax2.set_ylabel("Polymer shear stress $\\tau_{p,xy}(y, t_{\\mathrm{end}})$")
+ax2.set_xlabel(r"Position $y / H$")
+ax2.set_ylabel(r"Polymer shear stress $\tau_{p,xy}(y, t_{\mathrm{end}})$")
 ax2.set_title(r"Polymer shear stress across the channel")
 ax2.legend(fontsize=7.9)
 label_panels(fig)
 plt.show()''',
         "post3_sec4_md": r'''## 4. Start-up with FENE configuration fields
 
-For Hookean dumbbells the configuration fields reproduce the Oldroyd-B model, for which a constitutive equation exists. The method becomes useful when the linear spring is replaced by the FENE spring, $\mathbf{F}(\mathbf{Q}) = \mathbf{Q}/(1 - \lVert\mathbf{Q}\rVert^2/b)$. The fields are then advanced with the semi-implicit step of Lecture 3 (`brownian_chains.solve_fene_cubic_radial`), which keeps $\lVert\mathbf{Q} _ k\rVert < \sqrt{b}$ for any time step.
+For Hookean dumbbells the configuration fields reproduce the Oldroyd-B model, for which a constitutive equation exists. The method becomes useful when the linear spring is replaced by the FENE spring, $\mathbf{F}(\mathbf{Q}) = \mathbf{Q}/(1 - \lVert\mathbf{Q}\rVert^2/b)$ (implemented here for shear-plane connector fields $\mathbf{Q} = (Q_x, Q_y)$). The fields are then advanced with the semi-implicit step of Lecture 3 (`brownian_chains.solve_fene_cubic_radial`), which keeps $\lVert\mathbf{Q} _ k\rVert < \sqrt{b}$ for any time step.
 
 With a large pressure gradient ($G_p = 3.2$) the shear rate at the walls exceeds $\lambda^{-1}$:
 - Near the walls the finite extensibility limits the stretch of the dumbbells, and the polymer viscosity is lower than at rest, $\eta_p(\dot{\gamma}) < \eta _ {p,0}$.
@@ -214,18 +214,18 @@ assert fene_runs[12.0]["u_centerline_hist"][-1] > fene_runs[30.0]["u_centerline_
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.8, 4.0))
 cols_b = {12.0: "#C0392B", 30.0: "#E08214", 100.0: "#0F766E"}
 for b_v in b_list:
-    ax1.plot(fene_runs[b_v]["t"], fene_runs[b_v]["u_centerline_hist"], color=cols_b[b_v], lw=2.1, label=f"FENE fields (b = {b_v:.0f})")
+    ax1.plot(fene_runs[b_v]["t"], fene_runs[b_v]["u_centerline_hist"], color=cols_b[b_v], lw=2.1, label=rf"FENE fields ($b = {b_v:.0f}$)")
 ax1.plot(bcf_inf["t"], bcf_inf["u_centerline_hist"], "k--", lw=1.9, label="Hookean fields")
-ax1.set_xlabel("Time t [s]")
-ax1.set_ylabel("Centreline velocity u(0, t)")
+ax1.set_xlabel(r"Time $t$ [s]")
+ax1.set_ylabel(r"Centreline velocity $u(0, t)$")
 ax1.set_title(r"Centreline velocity")
 ax1.legend(fontsize=8.1)
 
 for b_v in b_list:
-    ax2.plot(fene_runs[b_v]["u_final"], fene_runs[b_v]["y_nodes"], color=cols_b[b_v], lw=2.1, label=f"FENE b = {b_v:.0f}")
+    ax2.plot(fene_runs[b_v]["u_final"], fene_runs[b_v]["y_nodes"], color=cols_b[b_v], lw=2.1, label=rf"FENE $b = {b_v:.0f}$")
 ax2.plot(bcf_inf["u_final"], bcf_inf["y_nodes"], "k--", lw=1.8, label="Hookean limit")
-ax2.set_xlabel("Velocity $u(y, t_{\\mathrm{end}})$")
-ax2.set_ylabel("Position y / H")
+ax2.set_xlabel(r"Velocity $u(y, t_{\mathrm{end}})$")
+ax2.set_ylabel(r"Position $y / H$")
 ax2.set_title(r"Final velocity profiles")
 ax2.legend(fontsize=8.1)
 label_panels(fig)
@@ -240,7 +240,7 @@ For each mode $k_m = (2m+1)\pi/(2H)$ the initial amplitude $w_m(0)$ is the Fouri
         "inside_code": r'''heading("Inside the algorithm: the modes of the Waters-King solution")
 print(show_source(constants_benchmarks.waters_king_startup_poiseuille))
 
-# This solver, NumPy implementation of Waters & King (1970) planar startup:
+# Standalone NumPy implementation of Waters & King (1970) planar startup:
 y_chk = np.linspace(-1.0, 1.0, 33)
 t_chk = np.linspace(0.0, 6.0, 61)
 Gp, Hh, rho_v, es, ep, lam_v = 2.4, 1.0, 1.1, 0.15, 0.85, 1.3
@@ -279,7 +279,7 @@ print(f"Number of underdamped viscoelastic Fourier modes (disc < 0): {n_underdam
 print(f"Max pointwise discrepancy against package Waters-King          : {max_diff:.3e}")
 assert np.allclose(u_standalone, lib_wk["u_yt"], atol=1e-13)''',
         "check_code": r'''heading("Self-check for the exercises")
-assert computational_rheology_applied.__version__ == "1.1.0"
+assert computational_rheology_applied.__version__ == "1.2.0"
 assert np.max(wk_runs[4.00]["u_centerline"]) > 1.35 * wk_runs[4.00]["u_centerline_steady"]
 assert rel_l2_u < 0.015
 assert rough_ratio > 10.0
@@ -312,20 +312,20 @@ assert np.max(wk_sub["u_centerline"]) <= 1.0 + 1e-6
 assert np.max(wk_mid["u_centerline"]) > 1.08
 
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.6, 4.0))
-ax1.semilogy(betas, el_minus, color="#2166AC", lw=2.2, label="Lower bound $\\mathrm{El}_-^*(\\beta_s)$")
-ax1.semilogy(betas, el_plus, color="#C0392B", lw=2.2, label="Upper bound $\\mathrm{El}_+^*(\\beta_s)$")
+ax1.semilogy(betas, el_minus, color="#2166AC", lw=2.2, label=r"Lower bound $\mathrm{El}_-^{\ast}(\beta_s)$")
+ax1.semilogy(betas, el_plus, color="#C0392B", lw=2.2, label=r"Upper bound $\mathrm{El}_+^{\ast}(\beta_s)$")
 ax1.fill_between(betas, el_minus, el_plus, color="#A9C9E8", alpha=0.30, label="Oscillating")
 ax1.scatter([beta_test, beta_test], [0.70 * el_lo_crit, 3.50 * el_lo_crit], c=["#0F766E", "#C0392B"], s=55, zorder=5)
-ax1.set_xlabel("Solvent viscosity ratio $\\beta_s$ = $\\eta_s$ / $\\eta_0$")
-ax1.set_ylabel("Elasticity number $\\mathrm{El} = \\lambda\\eta_0/(\\rho H^2)$")
+ax1.set_xlabel(r"Solvent viscosity ratio $\beta_s = \eta_s / \eta_0$")
+ax1.set_ylabel(r"Elasticity number $\mathrm{El} = \lambda\eta_0/(\rho H^2)$")
 ax1.set_title(r"Underdamped range of the first mode")
 ax1.legend(fontsize=8.0)
 
-ax2.plot(t_g, wk_sub["u_centerline"], color="#0F766E", lw=2.2, label=f"Overdamped, El = {0.70*el_lo_crit:.3f} $< \\mathrm{{El}}_-^*$")
-ax2.plot(t_g, wk_mid["u_centerline"], color="#C0392B", lw=2.2, label=f"Underdamped, El = {3.50*el_lo_crit:.3f} $> \\mathrm{{El}}_-^*$")
+ax2.plot(t_g, wk_sub["u_centerline"], color="#0F766E", lw=2.2, label=rf"Overdamped, $\mathrm{{El}} = {0.70*el_lo_crit:.3f} < \mathrm{{El}}_-^{{\ast}}$")
+ax2.plot(t_g, wk_mid["u_centerline"], color="#C0392B", lw=2.2, label=rf"Underdamped, $\mathrm{{El}} = {3.50*el_lo_crit:.3f} > \mathrm{{El}}_-^{{\ast}}$")
 ax2.axhline(1.0, color="k", ls=":", lw=1.2)
-ax2.set_xlabel("Time t [s]")
-ax2.set_ylabel("Centreline velocity u(0, t) / $U_\\infty$")
+ax2.set_xlabel(r"Time $t$ [s]")
+ax2.set_ylabel(r"Centreline velocity $u(0, t) / U_\infty$")
 ax2.set_title(r"Centreline velocity at $\beta_s = 0.2$")
 ax2.legend(fontsize=8.2)
 label_panels(fig)
@@ -364,19 +364,19 @@ fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.6, 4.0))
 ax1.semilogy(ny_grid, rough_con, "s-", color="#C0392B", lw=2.2, label="Independent ensembles (grows with $N_y$)")
 ax1.semilogy(ny_grid, rough_bcf, "o-", color="#2166AC", lw=2.2, label="Configuration fields (bounded)")
 ax1.set_xlabel("Grid cells $N_y$")
-ax1.set_ylabel("Roughness $\\Vert\\partial^2\\tau_{xy}/\\partial y^2\\Vert_2$")
+ax1.set_ylabel(r"Roughness $\Vert\partial^2\tau_{xy}/\partial y^2\Vert_2$")
 ax1.set_title(r"Roughness of the stress profile")
 ax1.legend(fontsize=8.0, loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=1)
 
 ax2.plot(ny_grid, err_div_con, "s--", color="#C0392B", lw=2.1, label="Independent ensembles")
 ax2.plot(ny_grid, err_div_bcf, "o-", color="#2166AC", lw=2.1, label="Configuration fields")
 ax2.set_xlabel("Grid cells $N_y$")
-ax2.set_ylabel("RMS error of $\\partial\\tau_{xy}/\\partial y$")
+ax2.set_ylabel(r"RMS error of $\partial\tau_{xy}/\partial y$")
 ax2.set_title(r"Error of the stress gradient")
 ax2.legend(fontsize=8.0)
 label_panels(fig)
 plt.show()''',
-        "ex2_explain": r'''**Explanation.** The momentum equation contains the derivative of the stress. With independent random numbers in each cell, the statistical error of the stress differs from cell to cell, and its derivative grows as the grid is refined: the error of $\partial_y\tau _ {xy}$ rises from 0.60 to 1.40 between 16 and 44 cells, and the roughness from 6.7 to 54. To keep the error constant, the ensemble would have to grow in proportion to $\Delta y^{-2}$. With configuration fields every cell receives the same random numbers, the statistical error is a smooth function of position, and the error of the derivative stays at 0.22 on all three grids.''',
+        "ex2_explain": r'''**Explanation.** The momentum equation contains the derivative of the stress. With independent random numbers in each cell, the statistical error of the stress differs from cell to cell, and its derivative grows as the grid is refined: the error of $\partial_y\tau _ {xy}$ rises from 0.61 to 1.40 between 16 and 44 cells, and the roughness from 7.1 to 54. To keep the error constant, the ensemble would have to grow in proportion to $\Delta y^{-2}$. With configuration fields every cell receives the same random numbers, the statistical error is a smooth function of position, and the error of the derivative stays at 0.22 on all three grids.''',
         "ex3_problem": r'''Write a solver in NumPy for start-up of channel flow with Hookean configuration fields: assemble the tridiagonal matrix of the implicit solvent term, and advance $N_f = 400$ fields in antithetic pairs with random increments $d\mathbf{W} _ k$ that are uniform in space. Compare with `solve_1d_channel_viscoelastic_startup`, with which it should agree to rounding error, and with `waters_king_startup_poiseuille`.''',
         "ex3_code": r'''heading("Exercise 3: a configuration-field solver for start-up of channel flow")
 
@@ -433,8 +433,8 @@ fig, ax = plt.subplots(figsize=(7.2, 3.9))
 ax.plot(t_arr, wk_s["u_centerline"], "k-", lw=2.3, label="Waters and King (1970) exact analytical")
 ax.plot(t_arr[::16], lib_bcf["u_centerline_hist"][::16], "s", ms=5.0, color="#0F766E", label="Package solver")
 ax.plot(t_arr[::16], u_c_scratch[::16], "o", ms=3.4, color="#C0392B", label="This solver")
-ax.set_xlabel("Time t [s]")
-ax.set_ylabel("Centreline velocity u(0, t)")
+ax.set_xlabel(r"Time $t$ [s]")
+ax.set_ylabel(r"Centreline velocity $u(0, t)$")
 ax.set_title(r"Centreline velocity")
 ax.legend(fontsize=8.2)
 plt.show()''',
@@ -446,22 +446,22 @@ plt.show()''',
         "title": r'''13. DEVSS-G stabilization and a coupled two-dimensional log-conformation solver''',
         "hook": r'''The log-conformation formulation of Lecture 2 keeps the conformation tensor positive definite in a given velocity field. When the polymer stress is coupled to the momentum equation, a second difficulty appears if the solvent contributes little to the viscosity ($\beta_s = \eta_s/\eta_0 \to 0$): the viscous term $\beta_s \nabla^2\mathbf{u}$, which makes the momentum equation elliptic in the velocity, becomes small, and an iteration that treats the polymer stress explicitly stops converging.
 
-The DEVSS method of Guénette and Fortin (1995) adds a viscous term to the implicit side of the momentum equation and subtracts the same term on the explicit side; in the variant DEVSS-G of Liu, Bornside, Armstrong and Brown (1998) the subtracted term is computed from the velocity gradient. The converged solution is unchanged and the iteration is stabilized. This lecture treats the building blocks of a two-dimensional solver (a Poisson solver and the projection step, a log-conformation step, and DEVSS-G) and applies the solver of the package, which works with the stream function, to cavity flow.''',
+The DEVSS method of Guénette and Fortin (1995) adds a viscous term to the implicit side of the momentum equation and subtracts the same term on the explicit side; in the variant DEVSS-G of Liu, Bornside, Armstrong and Brown (1998) the subtracted term is computed from the velocity gradient. The converged solution is unchanged and the iteration is stabilized. This lecture treats the building blocks of two-dimensional viscoelastic solvers — a cosine-transform Neumann Poisson solver (used both to recover the pressure field and, in Exercise 3, to carry out Chorin's velocity-projection step on a staggered grid), a closed-form $2\times 2$ log-conformation step, and DEVSS-G — and applies the package's streamfunction–biharmonic capacitance solver to creeping and low-$\mathrm{Re}$ cavity flow.''',
         "objectives": [
             r'''Explain why the coupled iteration fails as $\beta_s = \eta_s/\eta_0 \to 0$.''',
             r'''Derive the DEVSS-G terms, with the effective viscosity ratio $\beta _ {\mathrm{eff}} = \beta_s + \alpha _ {\mathrm{devss}}(1-\beta_s)$, and show that they cancel in a converged solution.''',
-            r'''Check the Poisson solver based on the discrete cosine transform, the projection step and the two-dimensional log-conformation step against exact solutions.''',
-            r'''Compute cavity flow at small solvent viscosity ratios, with $\det\mathbf{C} = \exp(\operatorname{tr}\boldsymbol{\Psi}) > 0$ everywhere.''',
+            r'''Check the cosine-transform Neumann Poisson solver (and Exercise 3's staggered-grid projection step) together with the two-dimensional log-conformation step against exact solutions.''',
+            r'''Compute cavity flow at small solvent viscosity ratios using the streamfunction–biharmonic capacitance solver, with $\det\mathbf{C} = \exp(\operatorname{tr}\boldsymbol{\Psi}) > 0$ everywhere.''',
         ],
-        "sec1_md": r'''## 1. The projection step and the Poisson solver
+        "sec1_md": r'''## 1. The Neumann Poisson solver, pressure recovery and projection
 
-With lengths scaled by $L$, velocities by $U$ and stresses with the total viscosity $\eta_0 = \eta_s + \eta_p$, the equations of two-dimensional viscoelastic flow are
+With lengths scaled by $L$, velocities by $U$ and stresses with the total viscosity $\eta_0 = \eta_s + \eta_p$, the quasi-steady momentum balance ($\partial\mathbf{u}/\partial t = \mathbf{0}$, appropriate at small $\mathrm{Re}$ while the conformation tensor evolves towards steady state) of two-dimensional viscoelastic flow is
 
 $$
-\mathrm{Re}\left(\frac{\partial \mathbf{u}}{\partial t} + \mathbf{u}\cdot\nabla\mathbf{u}\right) = -\nabla p + \beta_s \nabla^2\mathbf{u} + \nabla\cdot\boldsymbol{\tau}_p, \qquad \nabla\cdot\mathbf{u} = 0
+\mathrm{Re}\,\mathbf{u}\cdot\nabla\mathbf{u} = -\nabla p + \beta_s \nabla^2\mathbf{u} + \nabla\cdot\boldsymbol{\tau}_p, \qquad \nabla\cdot\mathbf{u} = 0
 $$
 
-with the polymer stress $\boldsymbol{\tau} _ p = \frac{1-\beta_s}{\mathrm{Wi}}(\mathbf{C} - \mathbf{I})$. To make a velocity field divergence free, or to obtain the pressure $p(x,y)$ from the momentum balance, one solves a Poisson problem $-\nabla_h^2 p = f$ with Neumann conditions on a cell-centred grid. The problem has a solution only if $f$ has zero mean, and the solution is fixed by requiring that $p$ has zero mean as well.
+with the polymer stress $\boldsymbol{\tau} _ p = \frac{1-\beta_s}{\mathrm{Wi}}(\mathbf{C} - \mathbf{I})$. Both to recover the pressure $p(x,y)$ from the divergence of the momentum equation (as `solve_2d_viscoelastic_cavity` does at the end of its streamfunction iteration) and to project a tentative velocity field onto divergence-free fields on a staggered grid (Chorin, 1968; implemented in Exercise 3), one solves a Poisson problem $-\nabla_h^2 p = f$ with Neumann conditions on a cell-centred grid. The problem has a solution only if $f$ has zero mean, and the solution is fixed by requiring that $p$ has zero mean as well.
 
 The function `viscoelastic_fvm_2d._dct2_poisson_neumann_2d` uses the discrete cosine transform. The cosine modes correspond to an even reflection of the cell values across the four walls, and they are the eigenvectors of the five-point Laplacian with Neumann conditions, with the eigenvalues
 
@@ -469,8 +469,8 @@ $$
 \lambda_{k_x, k_y} = \frac{4}{h_x^2}\sin^2\!\left(\frac{\pi k_x}{2 N_x}\right) + \frac{4}{h_y^2}\sin^2\!\left(\frac{\pi k_y}{2 N_y}\right), \qquad (k_x, k_y) \neq (0, 0)
 $$
 
-A velocity field $\mathbf{u}^{\ast}$ is made divergence free by subtracting $\nabla_h \phi$, where $-\nabla_h^2 \phi = -\nabla_h\cdot\mathbf{u}^{\ast}$ (the projection step). The cost is of order $N_x N_y \log(N_x N_y)$ operations.''',
-        "demo1_code": r'''heading("Demonstration 1: the Poisson solver and the projection step")
+In a primitive-variable projection method (Exercise 3), a tentative velocity field $\mathbf{u}^{\ast}$ is made divergence free by subtracting $\nabla_h \phi$, where $-\nabla_h^2 \phi = -\nabla_h\cdot\mathbf{u}^{\ast}$. The cost of the cosine-transform inversion is of order $N_x N_y \log(N_x N_y)$ operations.''',
+        "demo1_code": r'''heading("Demonstration 1: the cosine-transform Neumann Poisson solver")
 
 # 1. Verify exact discrete 5-point Neumann Laplacian inversion to machine precision (~1e-14):
 nx_p, ny_p = 32, 32
@@ -513,15 +513,15 @@ assert 1.95 < rate_p < 2.05
 
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.6, 4.0))
 im = ax1.imshow(p_sol.T, extent=[0, 1, 0, 1], origin="lower", cmap="coolwarm", aspect="equal")
-fig.colorbar(im, ax=ax1, fraction=0.046, pad=0.04, label="Zero-mean pressure p(x, y)")
-ax1.set_xlabel("x")
-ax1.set_ylabel("y")
+fig.colorbar(im, ax=ax1, fraction=0.046, pad=0.04, label=r"Zero-mean pressure $p(x, y)$")
+ax1.set_xlabel(r"$x$")
+ax1.set_ylabel(r"$y$")
 ax1.set_title(r"Solution of the Neumann problem")
 
-ax2.loglog(grids, errs_h2, "o-", color="#2166AC", lw=2.2, ms=6, label=f"$L_\\infty$ error (order = {rate_p:.2f})")
-ax2.loglog(grids, [errs_h2[0] * (grids[0] / g) ** 2 for g in grids], "k--", lw=1.5, label="Reference slope $\\mathcal{O}(h^2)$")
-ax2.set_xlabel("Grid resolution N (h = 1/N)")
-ax2.set_ylabel("Max norm error $\\Vert p_h - p_{\\mathrm{exact}}\\Vert_\\infty$")
+ax2.loglog(grids, errs_h2, "o-", color="#2166AC", lw=2.2, ms=6, label=rf"$L_\infty$ error (order = {rate_p:.2f})")
+ax2.loglog(grids, [errs_h2[0] * (grids[0] / g) ** 2 for g in grids], "k--", lw=1.5, label=r"Reference slope $\mathcal{O}(h^2)$")
+ax2.set_xlabel(r"Grid resolution $N$ ($h = 1/N$)")
+ax2.set_ylabel(r"Max norm error $\Vert p_h - p_{\mathrm{exact}}\Vert_\infty$")
 ax2.set_title(r"Error against grid size")
 ax2.legend(fontsize=8.2)
 label_panels(fig)
@@ -535,7 +535,7 @@ $$
 $$
 
 1. The eigenvalues of $\mathbf{C}$ are $\lambda _ {1,2} = e^{\psi _ {1,2}} > 0$, so that $\det\mathbf{C} = \lambda_1\lambda_2 = \exp(\Psi _ {xx} + \Psi _ {yy}) > 0$ in every cell.
-2. The velocity gradient $\mathbf{L} = \nabla\mathbf{u}$ is transformed to the principal axes, $\tilde{\mathbf{M}} = \mathbf{R}^T\mathbf{L}\mathbf{R}$. The off-diagonal term of the commutator of Lecture 2, $[\tilde{\boldsymbol{\Omega}}, \operatorname{diag}(\psi_1, \psi_2)] _ {12} = \frac{\lambda_2 \tilde{m} _ {12} + \lambda_1 \tilde{m} _ {21}}{\lambda_2 - \lambda_1}(\psi_2 - \psi_1)$, is replaced by its limit $\tilde{m} _ {12} + \tilde{m} _ {21}$ when the two eigenvalues are nearly equal.
+2. The velocity gradient $\mathbf{L} = \nabla\mathbf{u}$ is transformed to the principal axes, $\tilde{\mathbf{M}} = \mathbf{R}^\top\mathbf{L}\mathbf{R}$. The off-diagonal term of the commutator of Lecture 2, $[\tilde{\boldsymbol{\Omega}}, \operatorname{diag}(\psi_1, \psi_2)] _ {12} = \frac{\lambda_2 \tilde{m} _ {12} + \lambda_1 \tilde{m} _ {21}}{\lambda_2 - \lambda_1}(\psi_2 - \psi_1)$, is replaced by its limit $\tilde{m} _ {12} + \tilde{m} _ {21}$ when the two eigenvalues are nearly equal.
 3. The advection term $(\mathbf{u}\cdot\nabla)\boldsymbol{\Psi}$ is discretized with first-order upwind differences, which do not produce undershoots.''',
         "demo2_code": r'''heading("Demonstration 2: the two-dimensional log-conformation step in plane Poiseuille flow")
 
@@ -569,10 +569,7 @@ n1_2d = g_mod * (C_xx[0, :] - C_yy[0, :])
 det_c_2d = np.exp(Psi_xx + Psi_yy)
 
 # Exact analytical Oldroyd-B steady state in shear gdot(y) = -2*y:
-# C_xy = wi * gdot, C_xx = 1 + 2*(wi*gdot)^2, C_yy = 1 -> det(C) == 1 + 2*wi^2*gdot^2 - wi^2*gdot^2? Wait:
-# C_xx*C_yy - C_xy^2 = (1 + 2*w^2)*1 - w^2 = 1 + w^2? Let's check: dC/dt = L C + C L^T - (C-I)/wi:
-# L_xy * C_yy - C_xy / wi = 0 -> C_xy = wi * gdot; 2 * L_xy * C_xy - (C_xx - 1)/wi = 0 -> C_xx = 1 + 2*(wi*gdot)^2 -> det(C) = 1 + (wi*gdot)^2? Wait:
-# (1 + 2*w^2)*1 - w^2 = 1 + w^2? Let's check in log-space Actually in exact Oldroyd-B: C_xx = 1 + 2*w^2, C_yy = 1, C_xy = w -> C_xx*C_yy - C_xy^2 = 1 + w^2 > 1
+# C_xx = 1 + 2*(wi*gdot)^2, C_yy = 1, C_xy = wi*gdot -> det(C) = 1 + (wi*gdot)^2 > 1.
 tau_xy_ex = (1.0 - beta_ch) * (-2.0 * yc)
 n1_ex = 2.0 * (1.0 - beta_ch) * wi_ch * ((-2.0 * yc) ** 2)
 
@@ -587,19 +584,19 @@ assert err_n1_2d < 5e-2
 assert float(np.min(det_c_2d)) >= 1.0 - 1e-6
 
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.6, 4.0))
-ax1.plot(yc, tau_xy_ex, "k--", lw=1.8, label="Exact antisymmetric $\\tau_{xy}$(y)")
-ax1.plot(yc, tau_xy_2d, "o", ms=4.5, color="#2166AC", label="2-D log-$\\psi$ $\\tau_{xy}$(x0, y)")
-ax1.plot(yc, n1_ex, color="#6B7280", ls=":", lw=2.0, label="Exact quadratic $N_1$(y)")
-ax1.plot(yc, n1_2d, "^", ms=4.5, color="#C0392B", label="2-D log-$\\psi$ $N_1$(x0, y)")
-ax1.set_xlabel("Transverse coordinate y / H")
+ax1.plot(yc, tau_xy_ex, "k--", lw=1.8, label=r"Exact antisymmetric $\tau_{xy}(y)$")
+ax1.plot(yc, tau_xy_2d, "o", ms=4.5, color="#2166AC", label=r"2-D log-$\boldsymbol{\Psi}$ $\tau_{xy}(x_0, y)$")
+ax1.plot(yc, n1_ex, color="#6B7280", ls=":", lw=2.0, label=r"Exact quadratic $N_1(y)$")
+ax1.plot(yc, n1_2d, "^", ms=4.5, color="#C0392B", label=r"2-D log-$\boldsymbol{\Psi}$ $N_1(x_0, y)$")
+ax1.set_xlabel(r"Transverse coordinate $y / H$")
 ax1.set_ylabel("Dimensionless polymer stress")
 ax1.set_title(r"Polymer stresses")
 ax1.legend(fontsize=8.0)
 
-ax2.plot(yc, 1.0 + (wi_ch * (-2.0 * yc)) ** 2, "k--", lw=1.8, label="Exact Oldroyd-B, $\\det\\mathbf{C} = 1 + (\\mathrm{Wi}\\,\\dot{\\gamma})^2$")
-ax2.plot(yc, det_c_2d[0, :], "s", ms=4.5, color="#0F766E", label="Reconstructed exp($\\Psi_{xx}$ + $\\Psi_{yy}$)")
-ax2.set_xlabel("Transverse coordinate y / H")
-ax2.set_ylabel("Conformation determinant $\\det\\mathbf{C}$")
+ax2.plot(yc, 1.0 + (wi_ch * (-2.0 * yc)) ** 2, "k--", lw=1.8, label=r"Exact Oldroyd-B, $\det\mathbf{C} = 1 + (\mathrm{Wi}\,\dot{\gamma})^2$")
+ax2.plot(yc, det_c_2d[0, :], "s", ms=4.5, color="#0F766E", label=r"Reconstructed $\exp(\Psi_{xx} + \Psi_{yy})$")
+ax2.set_xlabel(r"Transverse coordinate $y / H$")
+ax2.set_ylabel(r"Conformation determinant $\det\mathbf{C}$")
 ax2.set_title(r"Determinant of $\mathbf{C}$")
 ax2.legend(fontsize=8.1)
 label_panels(fig)
@@ -608,10 +605,10 @@ plt.show()''',
 
 The polymer stress is now coupled to the momentum equation. In the simplest iteration the velocity is obtained from $-\beta_s \nabla^2\mathbf{u}^{k+1} + \nabla p^{k+1} = \nabla\cdot\boldsymbol{\tau} _ p^k$, with the polymer stress of the previous iterate. When $\beta_s \ll 1$ the divergence of the polymer stress is divided by a small number, and an error of the stress is amplified by the factor $(1-\beta_s)/\beta_s \gg 1$ in each iteration.
 
-The discrete elastic-viscous split stress method (DEVSS, Guénette and Fortin, 1995; in the variant DEVSS-G of Liu, Bornside, Armstrong and Brown, 1998) adds the viscous term $\alpha _ {\mathrm{devss}}(1-\beta_s)\nabla^2\mathbf{u}$ to the implicit left-hand side and subtracts the same quantity, computed from the velocity gradient of the previous iterate as $\nabla\cdot[\alpha _ {\mathrm{devss}}(1-\beta_s)(\mathbf{L} + \mathbf{L}^T)]$, on the right-hand side:
+The discrete elastic-viscous split stress method (DEVSS, Guénette and Fortin, 1995; in the variant DEVSS-G of Liu, Bornside, Armstrong and Brown, 1998) adds the viscous term $\alpha _ {\mathrm{devss}}(1-\beta_s)\nabla^2\mathbf{u}$ to the implicit left-hand side and subtracts the same quantity, computed from the velocity gradient of the previous iterate as $\nabla\cdot[\alpha _ {\mathrm{devss}}(1-\beta_s)(\mathbf{L} + \mathbf{L}^\top)]$, on the right-hand side:
 
 $$
--\beta_{\mathrm{eff}}\nabla^2\mathbf{u} + \nabla p = \nabla\cdot\Big[\boldsymbol{\tau}_p - \alpha_{\mathrm{devss}}(1-\beta_s)\left(\mathbf{L} + \mathbf{L}^T\right)\Big] - \mathrm{Re}\,\mathbf{u}\cdot\nabla\mathbf{u}, \qquad \beta_{\mathrm{eff}} = \beta_s + \alpha_{\mathrm{devss}}(1-\beta_s)
+-\beta_{\mathrm{eff}}\nabla^2\mathbf{u} + \nabla p = \nabla\cdot\Big[\boldsymbol{\tau}_p - \alpha_{\mathrm{devss}}(1-\beta_s)\left(\mathbf{L} + \mathbf{L}^\top\right)\Big] - \mathrm{Re}\,\mathbf{u}\cdot\nabla\mathbf{u}, \qquad \beta_{\mathrm{eff}} = \beta_s + \alpha_{\mathrm{devss}}(1-\beta_s)
 $$
 
 The function `solve_2d_viscoelastic_cavity` works with the stream function. Taking the curl of the momentum equation removes the pressure and leaves, in each iteration, a biharmonic equation $\beta _ {\mathrm{eff}}\nabla^4\psi = \nabla\times\mathbf{f}$ with conditions on $\psi$ and on its normal derivative at the walls. It is solved with the two-dimensional discrete sine transform; the condition on the normal derivative is imposed through a matrix of size $2(N_x+N_y)\times 2(N_x+N_y)$ that relates the vorticity at the walls to the velocity there (a capacitance matrix). As $\beta_s \to 0$, a value of $\alpha _ {\mathrm{devss}}$ between 0.5 and 1 keeps $\beta _ {\mathrm{eff}}$ of order 1.''',
@@ -644,20 +641,20 @@ assert devss_runs[0.80]["detC_min"] > 0.0
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.8, 4.0))
 cols_d = {0.0: "#C0392B", 0.35: "#E08214", 0.80: "#2166AC"}
 for al in alphas:
-    lbl = f"alpha_devss = {al:.2f} (unstabilized)" if al == 0.0 else f"DEVSS-G alpha = {al:.2f}"
+    lbl = rf"$\alpha = {al:.2f}$ (unstabilized)" if al == 0.0 else rf"DEVSS-G $\alpha = {al:.2f}$"
     ax1.semilogy(devss_runs[al]["residual_hist"], color=cols_d[al], lw=2.0, label=lbl)
-ax1.set_xlabel("Iteration")
-ax1.set_ylabel("Velocity step residual $\\|u^{k+1} - u^k\\|_2$")
+ax1.set_xlabel(r"Coupled step $k$")
+ax1.set_ylabel(r"Velocity step residual $\|\mathbf{u}^{k+1} - \mathbf{u}^k\|_2$")
 ax1.set_title(r"Residual ($\beta_s = 0.01$, $\mathrm{Wi} = 0.4$)")
 ax1.legend(fontsize=8.0)
 
 # Compare mid-cavity vertical centerline horizontal velocity u(0.5, y) across alpha_devss:
 mid_i = 9
-ax2.plot(devss_runs[0.0]["u"][mid_i, :], devss_runs[0.0]["y"], "x--", color="#C0392B", lw=1.6, label="Unstabilized $\\alpha$ = 0.0")
-ax2.plot(devss_runs[0.35]["u"][mid_i, :], devss_runs[0.35]["y"], "s-", color="#E08214", ms=4.2, lw=1.9, label="DEVSS-G $\\alpha$ = 0.35")
-ax2.plot(devss_runs[0.80]["u"][mid_i, :], devss_runs[0.80]["y"], "o-", color="#2166AC", ms=3.8, lw=2.0, label="DEVSS-G $\\alpha$ = 0.80")
-ax2.set_xlabel("Horizontal velocity u(x = 0.5, y)")
-ax2.set_ylabel("Vertical coordinate y / L")
+ax2.plot(devss_runs[0.0]["u"][mid_i, :], devss_runs[0.0]["y"], "x--", color="#C0392B", lw=1.6, label=r"Unstabilized $\alpha = 0.0$")
+ax2.plot(devss_runs[0.35]["u"][mid_i, :], devss_runs[0.35]["y"], "s-", color="#E08214", ms=4.2, lw=1.9, label=r"DEVSS-G $\alpha = 0.35$")
+ax2.plot(devss_runs[0.80]["u"][mid_i, :], devss_runs[0.80]["y"], "o-", color="#2166AC", ms=3.8, lw=2.0, label=r"DEVSS-G $\alpha = 0.80$")
+ax2.set_xlabel(r"Horizontal velocity $u(0.5, y)$")
+ax2.set_ylabel(r"Vertical coordinate $y / L$")
 ax2.set_title(r"Velocity on the vertical midline")
 ax2.legend(fontsize=8.0)
 label_panels(fig)
@@ -694,21 +691,21 @@ axes[0].contour(Xc, Yc, cav2d["streamfunction"].T, levels=10, colors="black", li
 axes[0].plot(vx_c, vy_c, "ro", ms=6, label=f"Vortex centre ({vx_c:.2f}, {vy_c:.2f})")
 fig.colorbar(im0, ax=axes[0], fraction=0.046, pad=0.04)
 axes[0].set_title(r"Stream function")
-axes[0].set_xlabel("x / L"); axes[0].set_ylabel("y / L"); axes[0].legend(fontsize=7.8, loc="lower left")
+axes[0].set_xlabel(r"$x / L$"); axes[0].set_ylabel(r"$y / L$"); axes[0].legend(fontsize=7.8, loc="lower left")
 
 im1 = axes[1].imshow(cav2d["trC"].T, extent=[0, 1, 0, 1], origin="lower", cmap="magma", aspect="equal")
 fig.colorbar(im1, ax=axes[1], fraction=0.046, pad=0.04)
 axes[1].set_title(r"Trace of $\mathbf{C}$")
-axes[1].set_xlabel("x / L"); axes[1].set_ylabel("y / L")
+axes[1].set_xlabel(r"$x / L$"); axes[1].set_ylabel(r"$y / L$")
 
 im2 = axes[2].imshow(cav2d["p"].T, extent=[0, 1, 0, 1], origin="lower", cmap="RdBu_r", aspect="equal")
 fig.colorbar(im2, ax=axes[2], fraction=0.046, pad=0.04)
 axes[2].set_title(r"Pressure")
-axes[2].set_xlabel("x / L"); axes[2].set_ylabel("y / L")
+axes[2].set_xlabel(r"$x / L$"); axes[2].set_ylabel(r"$y / L$")
 
 # Fourth panel: the residual of the coupled iteration
 axes[3].semilogy(np.arange(1, len(cav2d["residual_hist"]) + 1), cav2d["residual_hist"], color="#2166AC", lw=1.8)
-axes[3].set_xlabel("Time step")
+axes[3].set_xlabel(r"Coupled step $k$")
 axes[3].set_ylabel("Residual of the velocity update")
 axes[3].set_title(r"Change of the velocity per step")
 label_panels(fig)
@@ -723,7 +720,7 @@ A symmetric $2\times 2$ matrix
 
 $$\boldsymbol{\Psi} = \begin{pmatrix}\Psi_{xx} & \Psi_{xy}\\ \Psi_{xy} & \Psi_{yy}\end{pmatrix}$$
 
-has the eigenvalues $\frac{1}{2}(\Psi _ {xx}+\Psi _ {yy}) \pm \sqrt{(\frac{\Psi _ {xx}-\Psi _ {yy}}{2})^2 + \Psi _ {xy}^2}$, and its principal axes are at the angle $\theta = \frac{1}{2}\operatorname{atan2}(2\Psi _ {xy}, \Psi _ {xx}-\Psi _ {yy})$. The grid of the check includes the point $\boldsymbol{\Psi} = \mathbf{0}$, where the two eigenvalues are equal. The two implementations agree to rounding error (< 1e-12).''',
+has the eigenvalues $\frac{1}{2}(\Psi _ {xx}+\Psi _ {yy}) \pm \sqrt{(\frac{\Psi _ {xx}-\Psi _ {yy}}{2})^2 + \Psi _ {xy}^2}$, and its principal axes are at the angle $\theta = \frac{1}{2}\operatorname{atan2}(2\Psi _ {xy}, \Psi _ {xx}-\Psi _ {yy})$. The grid of the check includes the point $\boldsymbol{\Psi} = \mathbf{0}$, where the two eigenvalues are equal. The two implementations agree to rounding error ($< 10^{-12}$).''',
         "inside_code": r'''heading("Inside the algorithm: the 2 x 2 log-conformation step against a cell-by-cell reference")
 print(show_source(viscoelastic_fvm_2d._log_step_2d_field))
 
@@ -747,7 +744,7 @@ Pxx_v, Pyy_v, Pxy_v, Cxx_v, Cyy_v, Cxy_v = viscoelastic_fvm_2d._log_step_2d_fiel
     Psi_xx_k, Psi_yy_k, Psi_xy_k, zero_u, zero_u, L_xx_k, L_xy_k, L_yx_k, L_yy_k, 0.1, 0.1, dt_k, wi=wi_k
 )
 
-# This solver, cell-by-cell reference using tensors_kinematics.exp_conformation & log_conformation_decompose:
+# Cell-by-cell reference using tensors_kinematics.exp_conformation & log_conformation_decompose:
 Pxx_ref = np.zeros_like(Psi_xx_k)
 Pyy_ref = np.zeros_like(Psi_yy_k)
 Pxy_ref = np.zeros_like(Psi_xy_k)
@@ -798,11 +795,11 @@ for al in al_vals:
 
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.5, 3.9))
 for al, mk, col in zip(al_vals, ["o", "s", "^"], ["#2166AC", "#0F766E", "#C0392B"]):
-    ax1.plot(runs_inv[al]["u"][10, :], runs_inv[al]["y"], marker=mk, ms=4.2, lw=1.8, color=col, label=f"$\\alpha$ = {al:.2f}")
-    ax2.plot(runs_inv[al]["x"], runs_inv[al]["trC"][:, -2], marker=mk, ms=4.2, lw=1.8, color=col, label=f"$\\alpha$ = {al:.2f}")
-ax1.set_xlabel("Midline velocity u(0.5, y)"); ax1.set_ylabel("y / L")
+    ax1.plot(runs_inv[al]["u"][10, :], runs_inv[al]["y"], marker=mk, ms=4.2, lw=1.8, color=col, label=rf"$\alpha$ = {al:.2f}")
+    ax2.plot(runs_inv[al]["x"], runs_inv[al]["trC"][:, -2], marker=mk, ms=4.2, lw=1.8, color=col, label=rf"$\alpha$ = {al:.2f}")
+ax1.set_xlabel(r"Midline velocity $u(0.5, y)$"); ax1.set_ylabel(r"$y / L$")
 ax1.set_title(r"Velocity on the vertical midline"); ax1.legend(fontsize=8.2)
-ax2.set_xlabel("x / L"); ax2.set_ylabel("Trace $\\mathrm{tr}\\,\\mathbf{C}$ under the lid")
+ax2.set_xlabel(r"$x / L$"); ax2.set_ylabel(r"Trace $\mathrm{tr}\,\mathbf{C}$ under the lid")
 ax2.set_title(r"Trace of $\mathbf{C}$ under the lid"); ax2.legend(fontsize=8.2)
 label_panels(fig)
 plt.show()''',
@@ -826,11 +823,11 @@ assert res_with_devss[-1] < 1e-3
 
 fig, ax = plt.subplots(figsize=(7.2, 4.0))
 x_pos = np.arange(len(betas_audit))
-ax.bar(x_pos - 0.17, res_no_devss, width=0.34, color="#C0392B", label="Unstabilized ($\\alpha$ = 0.0)")
-ax.bar(x_pos + 0.17, res_with_devss, width=0.34, color="#2166AC", label="DEVSS-G stabilized ($\\alpha$ = 0.80)")
+ax.bar(x_pos - 0.17, res_no_devss, width=0.34, color="#C0392B", label=r"Unstabilized ($\alpha$ = 0.0)")
+ax.bar(x_pos + 0.17, res_with_devss, width=0.34, color="#2166AC", label=r"DEVSS-G stabilized ($\alpha$ = 0.80)")
 ax.set_yscale("log")
-ax.set_xticks(x_pos, [f"$\\beta_s$ = {b:.2f}" for b in betas_audit])
-ax.set_ylabel("Final velocity residual $\\|u^{k+1} - u^k\\|_2$")
+ax.set_xticks(x_pos, [rf"$\beta_s$ = {b:.2f}" for b in betas_audit])
+ax.set_ylabel(r"Final velocity residual $\|u^{k+1} - u^k\|_2$")
 ax.set_title(r"Final residual against solvent viscosity ratio")
 ax.legend(fontsize=8.3)
 plt.show()''',
@@ -901,7 +898,7 @@ fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.2, 3.9))
 im_a = ax1.imshow(div_before.T, extent=[0, 1, 0, 1], origin="lower", cmap="RdBu_r")
 fig.colorbar(im_a, ax=ax1, fraction=0.046, pad=0.04)
 ax1.set_title(r"Divergence before the projection")
-ax1.set_xlabel("x"); ax1.set_ylabel("y")
+ax1.set_xlabel(r"$x$"); ax1.set_ylabel(r"$y$")
 
 u_cell = 0.5 * (u_proj[:-1, :] + u_proj[1:, :])
 v_cell = 0.5 * (v_proj[:, :-1] + v_proj[:, 1:])
@@ -909,7 +906,7 @@ Xc_m, Yc_m = np.meshgrid(xc, xc, indexing="xy")
 ax2.streamplot(xc, xc, u_cell.T, v_cell.T, color="#2166AC", density=1.1)
 ax2.set_xlim(0, 1); ax2.set_ylim(0, 1); ax2.set_aspect("equal")
 ax2.set_title(r"Velocity after the projection")
-ax2.set_xlabel("x"); ax2.set_ylabel("y")
+ax2.set_xlabel(r"$x$"); ax2.set_ylabel(r"$y$")
 label_panels(fig)
 plt.show()''',
         "ex3_takeaway": r'''**Explanation.** On the staggered grid, the divergence of the discrete gradient $(\phi _ {i+1,j} - \phi _ {i,j})/h$ is exactly the five-point Laplacian with Neumann conditions, which the cosine transform inverts. One projection therefore removes the divergence to rounding error: it falls from 6.9 to $1.5\times10^{-13}$. The Poisson solver written here and that of the package give identical results.''',
@@ -961,25 +958,26 @@ assert vx_hist[-1] < vx_hist[1] < vx_hist[0]
 assert peak_tr[-1] > 4.0
 
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.8, 4.1))
-ax1.plot(wi_sweep, vx_hist, "o-", color="#2166AC", lw=2.3, ms=6.5, label="Vortex centre $x_c$ / L")
-ax1.axhline(0.50, color="k", ls=":", lw=1.2, label="Creeping Stokes symmetry $x_c$ = 0.50")
+l1_v = ax1.plot(wi_sweep, vx_hist, "o-", color="#2166AC", lw=2.3, ms=6.5, label=r"Vortex centre $x_c / L$")
+l0_v = [ax1.axhline(0.50, color="k", ls=":", lw=1.2, label=r"Creeping Stokes symmetry $x_c / L = 0.50$")]
 ax1_r = ax1.twinx()
-ax1_r.plot(wi_sweep, peak_tr, "s--", color="#C0392B", lw=2.0, ms=5.5, label="Peak lid stretch max $\\mathrm{tr}\\,\\mathbf{C}$")
-ax1_r.set_ylabel("Peak conformation trace max $\\mathrm{tr}\\,\\mathbf{C}$", color="#C0392B")
+l2_v = ax1_r.plot(wi_sweep, peak_tr, "s--", color="#C0392B", lw=2.0, ms=5.5, label=r"Peak lid stretch $\max\mathrm{tr}\,\mathbf{C}$")
+ax1_r.set_ylabel(r"Peak conformation trace $\max\mathrm{tr}\,\mathbf{C}$", color="#C0392B")
 ax1_r.tick_params(axis="y", colors="#C0392B")
-ax1.set_xlabel("Weissenberg number Wi")
-ax1.set_ylabel("Primary vortex horizontal position $x_c$ / L")
+ax1.set_xlabel(r"Weissenberg number $\mathrm{Wi}$")
+ax1.set_ylabel(r"Primary vortex horizontal position $x_c / L$")
 ax1.set_title(r"Vortex position and largest stretch")
-ax1.legend(fontsize=8.0, loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=1)
+l_all_v = l1_v + l0_v + l2_v
+ax1.legend(l_all_v, [ln.get_label() for ln in l_all_v], fontsize=8.0, loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=1)
 
 Xg, Yg = np.meshgrid(cav_sweep[1.2]["x"], cav_sweep[1.2]["y"], indexing="xy")
 ax2.contour(Xg, Yg, cav_sweep[0.0]["streamfunction"].T, levels=8, colors="#6B7280", linestyles="--", linewidths=1.1)
 ax2.contour(Xg, Yg, cav_sweep[1.2]["streamfunction"].T, levels=8, colors="#2166AC", linewidths=1.5)
-ax2.plot(vx_hist[0], vy_hist[0], "k+", ms=10, mew=2.0, label=f"Stokes Wi=0 ({vx_hist[0]:.3f}, {vy_hist[0]:.3f})")
-ax2.plot(vx_hist[-1], vy_hist[-1], "ro", ms=7.0, label=f"Elastic Wi=1.2 ({vx_hist[-1]:.3f}, {vy_hist[-1]:.3f})")
+ax2.plot(vx_hist[0], vy_hist[0], "k+", ms=10, mew=2.0, label=rf"Stokes $\mathrm{{Wi}}=0$ ({vx_hist[0]:.3f}, {vy_hist[0]:.3f})")
+ax2.plot(vx_hist[-1], vy_hist[-1], "ro", ms=7.0, label=rf"Elastic $\mathrm{{Wi}}=1.2$ ({vx_hist[-1]:.3f}, {vy_hist[-1]:.3f})")
 ax2.set_aspect("equal")
-ax2.set_xlabel("x / L")
-ax2.set_ylabel("y / L")
+ax2.set_xlabel(r"$x / L$")
+ax2.set_ylabel(r"$y / L$")
 ax2.set_title(r"Streamlines at $\mathrm{Wi} = 0$ and 1.2")
 ax2.legend(fontsize=8.0, loc="lower left")
 label_panels(fig)
@@ -1008,17 +1006,17 @@ assert corner_tr_raw > 15.0 * corner_tr_reg
 
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.8, 4.0))
 x_c = cav_reg["x"]
-ax1.plot(x_c, 16.0 * (x_c**2) * ((1.0 - x_c) ** 2), color="#2166AC", lw=2.3, label="Regularized $u_{\\mathrm{lid}}$ = 16 x$^2$ (1-x)$^2$")
-ax1.plot(x_c, np.ones_like(x_c), "--", color="#C0392B", lw=2.0, label="Unregularized discontinuous $u_{\\mathrm{lid}}$ = 1")
-ax1.set_xlabel("x / L")
-ax1.set_ylabel("Prescribed lid velocity $u_{\\mathrm{lid}}$(x)")
+ax1.plot(x_c, 16.0 * (x_c**2) * ((1.0 - x_c) ** 2), color="#2166AC", lw=2.3, label=r"Regularized $u_{\mathrm{lid}} = 16 x^2 (1-x)^2$")
+ax1.plot(x_c, np.ones_like(x_c), "--", color="#C0392B", lw=2.0, label=r"Unregularized discontinuous $u_{\mathrm{lid}} = 1$")
+ax1.set_xlabel(r"$x / L$")
+ax1.set_ylabel(r"Prescribed lid velocity $u_{\mathrm{lid}}(x)$")
 ax1.set_title(r"Lid velocity")
 ax1.legend(fontsize=8.1)
 
-ax2.plot(x_c, cav_raw["trC"][:, -1], "s-", ms=4.0, color="#C0392B", lw=1.9, label="Unregularized top-row $\\mathrm{tr}\\,\\mathbf{C}$ (corner spikes)")
-ax2.plot(x_c, cav_reg["trC"][:, -1], "o-", ms=4.0, color="#2166AC", lw=2.2, label="Regularized top-row $\\mathrm{tr}\\,\\mathbf{C}$ (smooth interior peak)")
-ax2.set_xlabel("x / L")
-ax2.set_ylabel("Trace $\\mathrm{tr}\\,\\mathbf{C}$ in the top row of cells")
+ax2.plot(x_c, cav_raw["trC"][:, -1], "s-", ms=4.0, color="#C0392B", lw=1.9, label=r"Unregularized top-row $\mathrm{tr}\,\mathbf{C}$ (corner spikes)")
+ax2.plot(x_c, cav_reg["trC"][:, -1], "o-", ms=4.0, color="#2166AC", lw=2.2, label=r"Regularized top-row $\mathrm{tr}\,\mathbf{C}$ (smooth interior peak)")
+ax2.set_xlabel(r"$x / L$")
+ax2.set_ylabel(r"Trace $\mathrm{tr}\,\mathbf{C}$ in the top row of cells")
 ax2.set_title(r"Trace of $\mathbf{C}$ under the lid ($\mathrm{Wi} = 0.85$)")
 ax2.legend(fontsize=8.0)
 label_panels(fig)
@@ -1032,7 +1030,7 @@ $$
 $$
 
 In `viscoelastic_fvm_2d.solve_2d_wavy_contraction_channel` the fluid flows through a periodic channel of half-height $H(x) = 1 - \varepsilon\cos x$ for $0 \le x \le 2\pi$: the channel is narrowest at $x = 0$ and $2\pi$ and widest at $x = \pi$. The field $\mathcal{M}(x,y)$ has the following features:
-- On the centreline, $y = 0$, the streamline is straight ($\mathcal{R} \to \infty$), and $\mathcal{M}$ is close to zero although the fluid is stretched there.
+- On the centreline, $y = 0$, the streamline is straight ($\mathcal{R} \to \infty$), and $\mathcal{M}$ is zero although the fluid is stretched there.
 - At the walls, $\lvert y\rvert = H(x)$, the velocity is zero, and so is $\mathcal{M}$.
 - The largest values are found between the centreline and the wall near the narrowest section, where the velocity, the curvature of the streamlines and the normal stress $N_1$ are all large.''',
         "demo3_code": r'''heading("Demonstration 3: normal stress and Pakdel-McKinley number in a channel with wavy walls")
@@ -1057,17 +1055,17 @@ ax1.grid(False); ax2.grid(False)
 pcm1 = ax1.pcolormesh(wavy["x_grid"], wavy["y_grid"], wavy["N1_field"], cmap="viridis", shading="gouraud")
 ax1.plot(wavy["x_grid"][:, 0], wavy["H_wall"], "k-", lw=2.0)
 ax1.plot(wavy["x_grid"][:, 0], -wavy["H_wall"], "k-", lw=2.0)
-fig.colorbar(pcm1, ax=ax1, fraction=0.046, pad=0.04, label="First normal stress $N_1$(x, y)")
-ax1.set_xlabel("Axial coordinate x (narrowest at 0 and $2\\pi$)")
-ax1.set_ylabel("Transverse coordinate y")
+fig.colorbar(pcm1, ax=ax1, fraction=0.046, pad=0.04, label=r"First normal stress $N_1(x, y)$")
+ax1.set_xlabel(r"Axial coordinate $x$ (narrowest at $0$ and $2\pi$)")
+ax1.set_ylabel(r"Transverse coordinate $y$")
 ax1.set_title(r"First normal stress difference")
 
 pcm2 = ax2.pcolormesh(wavy["x_grid"], wavy["y_grid"], wavy["pakdel_M_field"], cmap="inferno", shading="gouraud")
 ax2.plot(wavy["x_grid"][:, 0], wavy["H_wall"], "c-", lw=2.0)
 ax2.plot(wavy["x_grid"][:, 0], -wavy["H_wall"], "c-", lw=2.0)
-fig.colorbar(pcm2, ax=ax2, fraction=0.046, pad=0.04, label="Pakdel-McKinley M(x, y)")
-ax2.set_xlabel("Axial coordinate x")
-ax2.set_ylabel("Transverse coordinate y")
+fig.colorbar(pcm2, ax=ax2, fraction=0.046, pad=0.04, label=r"Pakdel–McKinley $\mathcal{M}(x, y)$")
+ax2.set_xlabel(r"Axial coordinate $x$")
+ax2.set_ylabel(r"Transverse coordinate $y$")
 ax2.set_title(r"Pakdel–McKinley number")
 label_panels(fig)
 plt.show()''',
@@ -1088,19 +1086,19 @@ for i, ep_v in enumerate(eps_grid):
         M_peak_mat[i, j] = float(np.max(w_ij["pakdel_M_field"]))
     print(f"eps = {ep_v:4.2f} | peak M across Wi {wi_map}: {[round(float(x), 3) for x in M_peak_mat[i]]}")
 
-# Straight channel (eps = 0) has near-zero curvature M, while M grows monotonically with both eps and Wi
-assert np.all(M_peak_mat[0, :] < 0.08)
+# Straight channel (eps = 0) has exact zero curvature M == 0, while M grows monotonically with both eps and Wi
+assert np.all(M_peak_mat[0, :] == 0.0)
 assert M_peak_mat[-1, -1] > 0.45
 assert np.all(np.diff(M_peak_mat[-1, :]) > 0.0)
 
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.8, 4.0))
 for i, (ep_v, col) in enumerate(zip(eps_grid, ["#6B7280", "#0F766E", "#E08214", "#C0392B"])):
-    lbl = "Straight channel ($\\varepsilon = 0$)" if ep_v == 0.0 else f"Wavy walls ($\\varepsilon$ = {ep_v:.2f})"
+    lbl = r"Straight channel ($\varepsilon = 0$)" if ep_v == 0.0 else rf"Wavy walls ($\varepsilon = {ep_v:.2f}$)"
     ax1.plot(wi_map, M_peak_mat[i], "o-", lw=2.2, color=col, label=lbl)
 ax1.axhline(0.38, color="k", ls="--", lw=1.3, label="Assumed limit")
-ax1.set_xlabel("Weissenberg number Wi")
-ax1.set_ylabel("Peak spatial Pakdel-McKinley number max M(x, y)")
-ax1.set_title(r"Largest $M$ against $\mathrm{Wi}$")
+ax1.set_xlabel(r"Weissenberg number $\mathrm{Wi}$")
+ax1.set_ylabel(r"Peak Pakdel–McKinley number $\max\mathcal{M}(x, y)$")
+ax1.set_title(r"Largest $\mathcal{M}$ against $\mathrm{Wi}$")
 ax1.legend(fontsize=8.0, loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=2)
 
 im = ax2.imshow(M_peak_mat, origin="lower", cmap="magma", aspect="auto")
@@ -1109,10 +1107,10 @@ ax2.set_yticks(range(len(eps_grid)), [f"{e:.2f}" for e in eps_grid])
 for i in range(len(eps_grid)):
     for j in range(len(wi_map)):
         ax2.text(j, i, f"{M_peak_mat[i, j]:.2f}", ha="center", va="center", color="white" if M_peak_mat[i, j] < 0.38 else "black", fontsize=8.5, fontweight="bold")
-fig.colorbar(im, ax=ax2, fraction=0.046, pad=0.04, label="Largest $M$")
-ax2.set_xlabel("Weissenberg number Wi")
-ax2.set_ylabel("Constriction amplitude $\\varepsilon$")
-ax2.set_title(r"Largest $M$ over amplitude and $\mathrm{Wi}$")
+fig.colorbar(im, ax=ax2, fraction=0.046, pad=0.04, label=r"Largest $\mathcal{M}$")
+ax2.set_xlabel(r"Weissenberg number $\mathrm{Wi}$")
+ax2.set_ylabel(r"Constriction amplitude $\varepsilon$")
+ax2.set_title(r"Largest $\mathcal{M}$ over amplitude and $\mathrm{Wi}$")
 label_panels(fig)
 plt.show()''',
         "post4_inside_md": r'''## Inside the algorithm: the Pakdel–McKinley number in Taylor–Couette flow
@@ -1127,7 +1125,7 @@ $$
 \mathcal{M} = \sqrt{\frac{\lambda U}{\mathcal{R}} \, \frac{2(1-\beta_s)\eta_0 \lambda \dot{\gamma}^2}{\eta_0 \dot{\gamma}}} = \mathrm{Wi}\,\sqrt{2(1-\beta_s)\frac{d}{\mathcal{R}}}, \qquad \mathrm{Wi} = \frac{\lambda U}{d}
 $$
 
-This is the scaling of the elastic instability of Taylor–Couette flow (Larson, Shaqfeh and Muller, 1990). The function reproduces the formula to rounding error (< 1e-14).''',
+This is the scaling of the elastic instability of Taylor–Couette flow (Larson, Shaqfeh and Muller, 1990). The function reproduces the formula to rounding error ($< 10^{-14}$).''',
         "inside_code": r'''heading("Inside the algorithm: the Pakdel-McKinley number in Taylor-Couette flow")
 print(show_source(shear_banding_instabilities.pakdel_mckinley_criterion))
 
@@ -1185,12 +1183,12 @@ assert np.allclose(pm_verify["M_pakdel"], m_c, atol=1e-12)
 assert np.all(wi_crit_dil > 1.9 * wi_crit_boger)
 
 fig, ax = plt.subplots(figsize=(7.2, 4.0))
-ax.plot(curv_ratios, wi_crit_boger, color="#C0392B", lw=2.3, label=f"Boger fluid ($\\beta_s$ = {beta_boger:.2f})")
-ax.plot(curv_ratios, wi_crit_dil, color="#2166AC", lw=2.3, label=f"Dilute polymer solution ($\\beta_s$ = {beta_dil:.2f})")
+ax.plot(curv_ratios, wi_crit_boger, color="#C0392B", lw=2.3, label=rf"Boger fluid ($\beta_s$ = {beta_boger:.2f})")
+ax.plot(curv_ratios, wi_crit_dil, color="#2166AC", lw=2.3, label=rf"Dilute polymer solution ($\beta_s$ = {beta_dil:.2f})")
 ax.fill_between(curv_ratios, wi_crit_boger, 60.0, color="#C0392B", alpha=0.12, label="Unstable region of the Boger fluid")
 ax.set_ylim(0, 45)
-ax.set_xlabel("Dimensionless streamline curvature ratio d / R")
-ax.set_ylabel("Critical Weissenberg number $\\mathrm{Wi}_{\\mathrm{crit}}$")
+ax.set_xlabel(r"Dimensionless streamline curvature ratio $d / \mathcal{R}$")
+ax.set_ylabel(r"Critical Weissenberg number $\mathrm{Wi}_{\mathrm{crit}}$")
 ax.set_title(r"Critical Weissenberg number against curvature")
 ax.legend(fontsize=8.1)
 plt.show()''',
@@ -1213,26 +1211,26 @@ m_curved = float(np.max(w_curved["pakdel_M_field"]))
 
 print(f"Unregularized corner tr(C) across N={meshes} : {[round(float(v), 2) for v in corner_raw_n]} (diverges with mesh)")
 print(f"Regularized   corner tr(C) across N={meshes} : {[round(float(v), 3) for v in corner_reg_n]} (bounded)")
-print(f"Straight slit M_max = {m_straight:.4f} against constricted eps=0.38 M_max = {m_curved:.4f} ({m_curved/max(m_straight,1e-9):.1f}x higher)")
+print(f"Straight slit M_max = {m_straight:.4f} (exact 0) against constricted eps=0.38 M_max = {m_curved:.4f}")
 
 assert corner_raw_n[-1] > corner_raw_n[0]
 assert corner_reg_n[-1] < 6.5 and corner_raw_n[-1] > 15.0 * corner_reg_n[-1]
-assert m_curved > 8.0 * m_straight
+assert m_straight == 0.0 and m_curved > 0.35
 
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.6, 3.9))
-ax1.plot(meshes, corner_raw_n, "s-", color="#C0392B", lw=2.2, label="Unregularized $u_{\\mathrm{lid}}$ = 1 (singular)")
-ax1.plot(meshes, corner_reg_n, "o-", color="#2166AC", lw=2.2, label="Regularized 16 x$^2$(1-x)$^2$ (convergent)")
-ax1.set_xlabel("Cells in each direction $N$")
-ax1.set_ylabel("Top-corner conformation trace $\\mathrm{tr}\\,\\mathbf{C}$")
+ax1.plot(meshes, corner_raw_n, "s-", color="#C0392B", lw=2.2, label=r"Unregularized $u_{\mathrm{lid}} = 1$ (singular)")
+ax1.plot(meshes, corner_reg_n, "o-", color="#2166AC", lw=2.2, label=r"Regularized $16 x^2(1-x)^2$ (convergent)")
+ax1.set_xlabel(r"Cells in each direction $N$")
+ax1.set_ylabel(r"Top-corner conformation trace $\mathrm{tr}\,\mathbf{C}$")
 ax1.set_title(r"Corner stretch against grid size")
 ax1.legend(fontsize=8.0)
 
-ax2.bar(["Straight slit\n($\\varepsilon = 0.00$)", "Curved contraction\n($\\varepsilon = 0.38$)"], [m_straight, m_curved], color=["#6B7280", "#C0392B"], width=0.48)
-ax2.set_ylabel("Largest Pakdel-McKinley $M_{\\max}$")
-ax2.set_title(r"Largest $M$ in two channels")
+ax2.bar(["Straight slit\n" r"($\varepsilon = 0.00$)", "Curved contraction\n" r"($\varepsilon = 0.38$)"], [m_straight, m_curved], color=["#6B7280", "#C0392B"], width=0.48)
+ax2.set_ylabel(r"Largest Pakdel–McKinley $\mathcal{M}_{\max}$")
+ax2.set_title(r"Largest $\mathcal{M}$ in two channels")
 label_panels(fig)
 plt.show()''',
-        "ex2_explain": r'''**Explanation.** With a lid that moves at a uniform velocity, the velocity is discontinuous at the corners, and the trace of the conformation tensor there grows without limit as the grid is refined (67, 122 and 192 on the three grids). With the regularized lid it stays bounded (4.3, 4.0 and 3.7). A convergence study of viscoelastic cavity flow is meaningful only with a regularized lid. In the channel, the largest Pakdel–McKinley number is 0.016 without the constriction and 0.477 with it, 30 times larger: the criterion depends on the curvature of the streamlines, which a calculation for a straight channel does not contain.''',
+        "ex2_explain": r'''**Explanation.** With a lid that moves at a uniform velocity, the velocity is discontinuous at the corners, and the trace of the conformation tensor there grows without limit as the grid is refined (67, 122 and 192 on the three grids). With the regularized lid it stays bounded (4.3, 4.0 and 3.7). A convergence study of viscoelastic cavity flow is meaningful only with a regularized lid. In the channel, the largest Pakdel–McKinley number is 0 without the constriction and 0.477 with it: the criterion vanishes identically on straight streamlines ($\mathcal{R} \to \infty$) and requires streamline curvature.''',
         "ex3_problem": r'''Write in NumPy a function that locates the minimum of the stream function between grid points by fitting a parabola in each direction, and a function for the vorticity $\omega = -\nabla_h^2 \psi$. Compare the position of the vortex centre with that returned by `solve_2d_viscoelastic_cavity` for $\mathrm{Wi} \in \lbrace 0.0, 0.35, 0.75, 1.15 \rbrace$.''',
         "ex3_code": r'''heading("Exercise 3: vortex centre between grid points, and the vorticity")
 
@@ -1274,15 +1272,15 @@ assert xc_sc[-1] < xc_sc[0] - 0.015
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.4, 3.9))
 ax1.plot(xc_sc, yc_sc, "o-", color="#2166AC", lw=2.2, ms=6.5)
 for w_v, xv, yv in zip(wis_ex3, xc_sc, yc_sc):
-    ax1.annotate(f"Wi = {w_v}", (xv, yv), textcoords="offset points", xytext=(8, -2) if xv < max(xc_sc) else (-42, 6), fontsize=8.2)
-ax1.set_xlabel("Vortex centre $x_c$ / L")
-ax1.set_ylabel("Vortex centre $y_c$ / L")
+    ax1.annotate(rf"$\mathrm{{Wi}} = {w_v}$", (xv, yv), textcoords="offset points", xytext=(8, -2) if xv < max(xc_sc) else (-42, 6), fontsize=8.2)
+ax1.set_xlabel(r"Vortex centre $x_c / L$")
+ax1.set_ylabel(r"Vortex centre $y_c / L$")
 ax1.set_title(r"Vortex centre for four values of $\mathrm{Wi}$")
 
 im = ax2.imshow(omega_hi[2].T, extent=[0, 1, 0, 1], origin="lower", cmap="RdBu_r", vmin=-8, vmax=8, aspect="equal")
-fig.colorbar(im, ax=ax2, fraction=0.046, pad=0.04, label="Vorticity $\\omega = -\\nabla^2\\psi$")
+fig.colorbar(im, ax=ax2, fraction=0.046, pad=0.04, label=r"Vorticity $\omega = -\nabla^2\psi$")
 ax2.plot(xc_sc[-1], yc_sc[-1], "ko", ms=6)
-ax2.set_xlabel("x / L"); ax2.set_ylabel("y / L")
+ax2.set_xlabel(r"$x / L$"); ax2.set_ylabel(r"$y / L$")
 ax2.set_title(r"Vorticity at $\mathrm{Wi} = 1.15$")
 label_panels(fig)
 plt.show()''',
@@ -1344,10 +1342,10 @@ assert 0.80 <= dpd_res["kinetic_temperature_mean"] <= 1.25
 assert corr_vx > 0.92
 
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.6, 3.9))
-ax1.plot(dpd_res["expected_linear_vx"], dpd_res["y_bins"], "k--", lw=1.9, label="Exact, $\\dot{\\gamma}(y - L/2)$")
-ax1.plot(dpd_res["velocity_profile_x"], dpd_res["y_bins"], "o-", color="#2166AC", lw=2.2, ms=6, label="Lees-Edwards DPD streaming velocity")
-ax1.set_xlabel("Mean velocity $\\langle v_x\\rangle(y)$")
-ax1.set_ylabel("Vertical coordinate y")
+ax1.plot(dpd_res["expected_linear_vx"], dpd_res["y_bins"], "k--", lw=1.9, label=r"Exact, $\dot{\gamma}(y - L/2)$")
+ax1.plot(dpd_res["velocity_profile_x"], dpd_res["y_bins"], "o-", color="#2166AC", lw=2.2, ms=6, label="Lees–Edwards DPD streaming velocity")
+ax1.set_xlabel(r"Mean velocity $\langle v_x\rangle(y)$")
+ax1.set_ylabel(r"Vertical coordinate $y$")
 ax1.set_title(r"Mean velocity profile")
 ax1.legend(fontsize=8.0)
 
@@ -1356,7 +1354,7 @@ gammas = np.linspace(0.0, 0.95, 30)
 dx_shifts = [mesoscopic_suspensions_dpd.lees_edwards_minimum_image([1.0, 6.9], [1.0, 0.1], [0.0, 0.0], [0.0, 0.0], 7.0, 0.65, float(g))[0][0] for g in gammas]
 ax2.plot(gammas, dx_shifts, "s-", color="#0F766E", ms=4.2, lw=2.0)
 ax2.axhline(0.0, color="k", ls=":", lw=1.1)
-ax2.set_xlabel("Shear strain $\\gamma = \\dot{\\gamma}t$")
+ax2.set_xlabel(r"Shear strain $\gamma = \dot{\gamma}t$")
 ax2.set_ylabel("Minimum-image horizontal shift $r_{ij,x}$")
 ax2.set_title(r"Horizontal separation of a pair across the boundary")
 label_panels(fig)
@@ -1385,15 +1383,15 @@ assert visc_meas[2] > visc_meas[0]
 
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.5, 3.9))
 ax1.plot(gam_vals, kt_meas, "o-", color="#2166AC", lw=2.2, ms=6.5, label="Measured from peculiar velocities")
-ax1.axhline(1.20, color="#C0392B", ls="--", lw=1.8, label="Target $k_BT = 1.20$ ($\\sigma^2 = 2\\gamma k_BT$)")
+ax1.axhline(1.20, color="#C0392B", ls="--", lw=1.8, label=r"Target $k_BT = 1.20$ ($\sigma^2 = 2\gamma k_BT$)")
 ax1.set_ylim(0.7, 1.6)
-ax1.set_xlabel("Dissipative coupling $\\gamma_{\\mathrm{DPD}}$")
+ax1.set_xlabel(r"Dissipative coupling $\gamma_{\mathrm{DPD}}$")
 ax1.set_ylabel("Kinetic temperature $k_B T$")
 ax1.set_title(r"Kinetic temperature")
 ax1.legend(fontsize=8.1)
 
-ax2.bar([f"$\\gamma$ = {g}" for g in gam_vals], visc_meas, color=["#A9C9E8", "#A9C9E8", "#1F2933"], width=0.50)
-ax2.set_ylabel("Irving-Kirkwood shear viscosity $\\eta$")
+ax2.bar([rf"$\gamma$ = {g}" for g in gam_vals], visc_meas, color=["#A9C9E8", "#A9C9E8", "#1F2933"], width=0.50)
+ax2.set_ylabel(r"Irving-Kirkwood shear viscosity $\eta$")
 ax2.set_title(r"Shear viscosity")
 label_panels(fig)
 plt.show()''',
@@ -1436,24 +1434,24 @@ for ph, col in zip(phi_cases, cols_w):
     et = wc_runs[ph]["viscosity"]
     mask = np.isfinite(et) & (gd > 1e-3)
     tag = "CST" if ph < 0.52 else ("S-curve DST" if ph < 0.55 else "Shear jamming")
-    ax1.loglog(gd[mask], taus[mask], color=col, lw=2.3, label=f"$\\phi$ = {ph:.3f} ({tag})")
-    ax2.loglog(gd[mask], et[mask], color=col, lw=2.3, label=f"$\\phi$ = {ph:.3f}")
+    ax1.loglog(gd[mask], taus[mask], color=col, lw=2.3, label=rf"$\phi$ = {ph:.3f} ({tag})")
+    ax2.loglog(gd[mask], et[mask], color=col, lw=2.3, label=rf"$\phi$ = {ph:.3f}")
 
-ax1.axhline(dst_db["tau_star_Pa"], color="k", ls=":", lw=1.3, label=f"Stress $\\tau^*$ = {dst_db['tau_star_Pa']} Pa")
-ax1.set_xlabel("Shear rate $\\dot{\\gamma}$ [1/s]")
-ax1.set_ylabel("Shear stress $\\tau$ [Pa]")
+ax1.axhline(dst_db["tau_star_Pa"], color="k", ls=":", lw=1.3, label=rf"Stress $\tau^*$ = {dst_db['tau_star_Pa']} Pa")
+ax1.set_xlabel(r"Shear rate $\dot{\gamma}$ [1/s]")
+ax1.set_ylabel(r"Shear stress $\tau$ [Pa]")
 ax1.set_title(r"Shear stress against shear rate")
 ax1.legend(fontsize=7.8, loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=2, frameon=False)
 
-ax2.set_xlabel("Shear rate $\\dot{\\gamma}$ [1/s]")
-ax2.set_ylabel("Apparent viscosity $\\eta$ [Pa s]")
+ax2.set_xlabel(r"Shear rate $\dot{\gamma}$ [1/s]")
+ax2.set_ylabel(r"Apparent viscosity $\eta$ [Pa$\cdot$s]")
 ax2.set_title(r"Viscosity against shear rate")
 ax2.legend(fontsize=8.0, loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=2, frameon=False)
 label_panels(fig)
 plt.show()''',
         "post3_sec4_md": r'''## 4. A particle simulation with lubrication and friction
 
-A particle simulation can test the Wyart–Cates model without assuming a constitutive law. The function `mesoscopic_suspensions_dpd.simulate_frictional_suspension_2d` implements, in two dimensions, the overdamped frictional-lubrication model of Seto, Mari, Morris and Denn (2013; 2014). Bidisperse discs (radii 1.0 and 1.4, preventing crystallization) are sheared in a dense 2-D box ($\phi = 0.80$, close to 2-D frictional jamming $\phi_m^{\mathrm{2D}} \approx 0.77$ and below frictionless random close packing $\phi_0^{\mathrm{2D}} \approx 0.84$) with Lees–Edwards boundaries. At each step the velocities follow from an exact linear balance of Stokes drag and pairwise squeeze lubrication against the elastic normal repulsion $F_n = k_n (-h _ {\mathrm{gap}})$ and the Critical Load Model tangential Coulomb spring $\lvert F_t\rvert \leq \mu F_n$ activated when $F_n > F _ {\mathrm{rep},0}$, and the shear viscosity is measured directly from the signed Irving–Kirkwood virial stress of those same pair forces.
+A particle simulation can test the Wyart–Cates model without assuming a constitutive law. The function `mesoscopic_suspensions_dpd.simulate_frictional_suspension_2d` implements, in two dimensions, the overdamped frictional-lubrication model of Seto, Mari, Morris and Denn (2013) and Mari, Seto, Morris and Denn (2014). Bidisperse discs (radii 1.0 and 1.4, preventing crystallization) are sheared in a dense 2-D box ($\phi = 0.80$, close to 2-D frictional jamming $\phi_m^{\mathrm{2D}} \approx 0.77$ and below frictionless random close packing $\phi_0^{\mathrm{2D}} \approx 0.84$) with Lees–Edwards boundaries. At each step the velocities follow from an exact linear balance of Stokes drag and pairwise squeeze lubrication against the elastic normal repulsion $F_n = k_n (-h _ {\mathrm{gap}})$ and the Critical Load Model tangential Coulomb spring $\lvert F_t\rvert \leq \mu F_n$ activated when $F_n > F _ {\mathrm{rep},0}$, and the shear viscosity is measured directly from the signed Irving–Kirkwood virial stress of those same pair forces.
 
 The demonstration compares $\mu = 1.0$ with frictionless particles, $\mu = 0$, from the same initial configuration and the same random numbers, so that the viscosity rise is due strictly to stress-activated friction.''',
         "demo4_code": r'''heading("Demonstration 4: a two-dimensional suspension with and without friction")
@@ -1475,17 +1473,17 @@ assert susp_rough["dst_jump_ratio"] > susp_smooth["dst_jump_ratio"]
 assert float(susp_rough["frictional_contact_fraction"][-1]) > float(susp_rough["frictional_contact_fraction"][0])
 
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.8, 4.0))
-ax1.semilogx(rates_dem, susp_rough["viscosity_rel"], "o-", color="#C0392B", lw=2.3, ms=6.5, label=f"Rough Coulomb contacts ($\\mu$ = 1.0, {susp_rough['dst_jump_ratio']:.2f}x)")
-ax1.semilogx(rates_dem, susp_smooth["viscosity_rel"], "s--", color="#2166AC", lw=2.1, ms=6.0, label=f"Frictionless lubrication only ($\\mu$ = 0.0, {susp_smooth['dst_jump_ratio']:.2f}x)")
-ax1.set_xlabel("Dimensionless shear rate $\\dot{\\gamma}$")
-ax1.set_ylabel("Relative suspension viscosity $\\eta$ / $\\eta_0$")
+ax1.semilogx(rates_dem, susp_rough["viscosity_rel"], "o-", color="#C0392B", lw=2.3, ms=6.5, label=rf"Rough Coulomb contacts ($\mu$ = 1.0, {susp_rough['dst_jump_ratio']:.2f}x)")
+ax1.semilogx(rates_dem, susp_smooth["viscosity_rel"], "s--", color="#2166AC", lw=2.1, ms=6.0, label=rf"Frictionless lubrication only ($\mu$ = 0.0, {susp_smooth['dst_jump_ratio']:.2f}x)")
+ax1.set_xlabel(r"Dimensionless shear rate $\dot{\gamma}$")
+ax1.set_ylabel(r"Relative suspension viscosity $\eta$ / $\eta_0$")
 ax1.set_title(r"Relative viscosity")
 ax1.legend(fontsize=8.0)
 
-ax2.semilogx(rates_dem, susp_rough["frictional_contact_fraction"], "^-", color="#0F766E", lw=2.3, ms=6.5, label="Activated frictional contacts ($F_n$ > $F_{\\mathrm{rep}}$)")
+ax2.semilogx(rates_dem, susp_rough["frictional_contact_fraction"], "^-", color="#0F766E", lw=2.3, ms=6.5, label=r"Activated frictional contacts ($F_n$ > $F_{\mathrm{rep}}$)")
 ax2.set_ylim(-0.05, 1.05)
-ax2.set_xlabel("Dimensionless shear rate $\\dot{\\gamma}$")
-ax2.set_ylabel("Frictional contact network fraction $f_{\\mathrm{fric}}$")
+ax2.set_xlabel(r"Dimensionless shear rate $\dot{\gamma}$")
+ax2.set_ylabel(r"Frictional contact network fraction $f_{\mathrm{fric}}$")
 ax2.set_title(r"Fraction of frictional contacts")
 ax2.legend(fontsize=8.1)
 label_panels(fig)
@@ -1496,7 +1494,7 @@ The cell below prints the source of `mesoscopic_suspensions_dpd.lees_edwards_min
 
 ### Check against the package
 
-Consider two particles near the upper and the lower boundary, $y_i \approx L - 0.1$ and $y_j \approx 0.1$, which interact through the image shifted by $c_y = +1$. Exchanging $i$ and $j$ changes the sign of $c_y$, and with it the signs of the displacement and of the relative velocity: $\mathbf{r} _ {ij,\mathrm{LE}} = -\mathbf{r} _ {ji,\mathrm{LE}}$ and $\mathbf{v} _ {ij,\mathrm{LE}} = -\mathbf{v} _ {ji,\mathrm{LE}}$, to rounding error (< 1e-15).''',
+Consider two particles near the upper and the lower boundary, $y_i \approx L - 0.1$ and $y_j \approx 0.1$, which interact through the image shifted by $c_y = +1$. Exchanging $i$ and $j$ changes the sign of $c_y$, and with it the signs of the displacement and of the relative velocity: $\mathbf{r} _ {ij,\mathrm{LE}} = -\mathbf{r} _ {ji,\mathrm{LE}}$ and $\mathbf{v} _ {ij,\mathrm{LE}} = -\mathbf{v} _ {ji,\mathrm{LE}}$, to rounding error ($< 10^{-15}$).''',
         "inside_code": r'''heading("Inside the algorithm: minimum image under shear and conservation of momentum")
 print(show_source(mesoscopic_suspensions_dpd.lees_edwards_minimum_image))
 
@@ -1568,11 +1566,11 @@ assert 0.533 < phi_dst_crit < 0.537
 assert (not wc_below["is_s_shaped_dst"]) and wc_above["is_s_shaped_dst"]
 
 fig, ax = plt.subplots(figsize=(7.2, 4.0))
-ax.plot(phis_scan, min_dln_rate, color="#2166AC", lw=2.4, label="Smallest slope over $\\tau$")
-ax.axhline(0.0, color="#C0392B", ls="--", lw=1.6, label="DST fold bifurcation (d $\\dot{\\gamma}$ / d $\\tau$ = 0)")
-ax.axvline(phi_dst_crit, color="#0F766E", ls=":", lw=1.8, label=f"Exact onset $\\phi_{{\\mathrm{{DST}}}}$ = {phi_dst_crit:.4f}")
-ax.set_xlabel("Particle volume fraction $\\phi$")
-ax.set_ylabel("Minimum log slope min d(ln $\\dot{\\gamma}$)/d(ln $\\tau$)")
+ax.plot(phis_scan, min_dln_rate, color="#2166AC", lw=2.4, label=r"Smallest slope over $\tau$")
+ax.axhline(0.0, color="#C0392B", ls="--", lw=1.6, label=r"DST fold bifurcation ($d\dot{\gamma}/d\tau = 0$)")
+ax.axvline(phi_dst_crit, color="#0F766E", ls=":", lw=1.8, label=rf"Exact onset $\phi_{{\mathrm{{DST}}}} = {phi_dst_crit:.4f}$")
+ax.set_xlabel(r"Particle volume fraction $\phi$")
+ax.set_ylabel(r"Minimum log slope $\min\,d(\ln\dot{\gamma})/d(\ln\tau)$")
 ax.set_title(r"Smallest slope $d\ln\dot\gamma/d\ln\tau$ against volume fraction")
 ax.legend(fontsize=8.1)
 plt.show()''',
@@ -1600,9 +1598,9 @@ assert rmse_vx_lang > 2.0 * rmse_vx_true
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.5, 3.9))
 ax1.plot(dpd_true["expected_linear_vx"], dpd_true["y_bins"], "k--", lw=1.8, label="Exact linear shear profile")
 ax1.plot(dpd_true["velocity_profile_x"], dpd_true["y_bins"], "o-", color="#2166AC", lw=2.2, label="Galilean-invariant pairwise DPD")
-ax1.plot(dpd_lang["velocity_profile_x"], dpd_lang["y_bins"], "x-", color="#C0392B", lw=2.1, label="Drag on particle velocities, $-\\gamma\\mathbf{v}_i$")
-ax1.set_xlabel("Mean velocity $\\langle v_x\\rangle(y)$")
-ax1.set_ylabel("y")
+ax1.plot(dpd_lang["velocity_profile_x"], dpd_lang["y_bins"], "x-", color="#C0392B", lw=2.1, label=r"Drag on particle velocities, $-\gamma\mathbf{v}_i$")
+ax1.set_xlabel(r"Mean velocity $\langle v_x\rangle(y)$")
+ax1.set_ylabel(r"$y$")
 ax1.set_title(r"Mean velocity profile")
 ax1.legend(fontsize=8.0, loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=1)
 
@@ -1657,15 +1655,15 @@ fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.8, 4.0))
 ax1.loglog(gd_s, tau_dense, "k:", lw=1.6, label="Stress-controlled S-curve (unstable middle)")
 ax1.loglog(gdot_sweep, tau_up_branch, "-", color="#C0392B", lw=2.3, label="Ascending rate sweep (upward DST jump)")
 ax1.loglog(gdot_sweep, tau_dn_branch, "--", color="#2166AC", lw=2.2, label="Descending rate sweep (hysteresis return)")
-ax1.set_xlabel("Controlled shear rate $\\dot{\\gamma}$ [1/s]")
-ax1.set_ylabel("Measured shear stress $\\tau$ [Pa]")
+ax1.set_xlabel(r"Controlled shear rate $\dot{\gamma}$ [1/s]")
+ax1.set_ylabel(r"Measured shear stress $\tau$ [Pa]")
 ax1.set_title(r"Stress against rate")
 ax1.legend(fontsize=7.8)
 
 ax2.loglog(gdot_sweep, eta_up_br, "-", color="#C0392B", lw=2.3, label=f"Up-sweep viscosity ({jump_factor:.1f}x discontinuous jump)")
 ax2.loglog(gdot_sweep, eta_dn_br, "--", color="#2166AC", lw=2.2, label="Down-sweep viscosity")
-ax2.set_xlabel("Controlled shear rate $\\dot{\\gamma}$ [1/s]")
-ax2.set_ylabel("Apparent viscosity $\\eta$ [Pa s]")
+ax2.set_xlabel(r"Controlled shear rate $\dot{\gamma}$ [1/s]")
+ax2.set_ylabel(r"Apparent viscosity $\eta$ [Pa$\cdot$s]")
 ax2.set_title(r"Viscosity against rate ($\phi = 0.543$)")
 ax2.legend(fontsize=7.9)
 label_panels(fig)
@@ -1719,23 +1717,23 @@ assert alpha_curve[-1] > 0.85
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.8, 4.0))
 ax1.loglog(gle["t"][1:], gle["msd_exact"][1:] * 1e12, "k-", lw=2.3, label="Exact (generalized Langevin equation)")
 ax1.loglog(gle["t"][1::3], gle["msd_simulated"][1::3] * 1e12, "o", ms=4.5, color="#2166AC", label="Simulated probes (N = 1200)")
-ax1.set_xlabel("Lag time t [s]")
+ax1.set_xlabel(r"Lag time $t$ [s]")
 ax1.set_ylabel(r"Mean-square displacement $\langle\Delta x^2\rangle$ [$\mu$m$^2$]")
 ax1.set_title(r"Mean-square displacement")
 ax1.legend(fontsize=8.1)
 
-ax2.semilogx(gle["t"][1:], alpha_curve, color="#C0392B", lw=2.3, label="Logarithmic slope $\\alpha$(t) = d ln(MSD) / d ln(t)")
-ax2.axhline(1.0, color="k", ls=":", lw=1.2, label="Viscous diffusion limit ($\\alpha$ = 1)")
-ax2.axhline(0.0, color="#6B7280", ls="--", lw=1.2, label="Elastic solid ($\\alpha$ = 0)")
-ax2.set_xlabel("Lag time t [s]")
-ax2.set_ylabel("Subdiffusive exponent $\\alpha$(t)")
+ax2.semilogx(gle["t"][1:], alpha_curve, color="#C0392B", lw=2.3, label=r"Logarithmic slope $\alpha(t) = d\ln\langle\Delta x^2\rangle / d\ln t$")
+ax2.axhline(1.0, color="k", ls=":", lw=1.2, label=r"Viscous diffusion limit ($\alpha = 1$)")
+ax2.axhline(0.0, color="#6B7280", ls="--", lw=1.2, label=r"Elastic solid ($\alpha = 0$)")
+ax2.set_xlabel(r"Lag time $t$ [s]")
+ax2.set_ylabel(r"Subdiffusive exponent $\alpha(t)$")
 ax2.set_title(r"Its logarithmic slope")
 ax2.legend(fontsize=8.0, loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=1)
 label_panels(fig)
 plt.show()''',
         "post1_sec2_md": r'''## 2. Moduli from the mean-square displacement
 
-The moduli follow from the Laplace transform of the mean-square displacement, which is difficult to compute from noisy data. Mason (2000) approximated the mean-square displacement around the time $t = 1/\omega$ by a power law, $\langle\Delta r^2(t)\rangle \sim t^{\alpha(\omega)}$ with $\alpha(\omega) = \left.\frac{d\ln\langle\Delta r^2(t)\rangle}{d\ln t}\right| _ {t=1/\omega}$ between 0 and 1. This gives algebraic formulas for the moduli, in $d = 1$, 2 or 3 dimensions:
+The moduli follow from the Laplace transform of the mean-square displacement, which is difficult to compute from noisy data. Mason (2000) approximated the $d$-dimensional mean-square displacement $\langle\Delta r^2(t)\rangle$ (equal to $\langle\Delta x^2(t)\rangle$ for $d = 1$) around the time $t = 1/\omega$ by a power law, $\langle\Delta r^2(t)\rangle \sim t^{\alpha(\omega)}$ with $\alpha(\omega) = \left.\frac{d\ln\langle\Delta r^2(t)\rangle}{d\ln t}\right| _ {t=1/\omega}$ between 0 and 1. This gives algebraic formulas for the moduli, in $d = 1$, 2 or 3 tracked dimensions:
 
 $$
 \lvert G^*(\omega)\rvert = \frac{d\,k_B T}{3\pi a \langle\Delta r^2(1/\omega)\rangle \Gamma\!\big(1 + \alpha(\omega)\big)}, \qquad G'(\omega) = \lvert G^*(\omega)\rvert\cos\!\left(\frac{\pi\alpha(\omega)}{2}\right), \qquad G''(\omega) = \lvert G^*(\omega)\rvert\sin\!\left(\frac{\pi\alpha(\omega)}{2}\right)
@@ -1763,19 +1761,19 @@ assert plat_rel_err < 0.12
 assert bool(np.all(gser_ex["G_prime"][plat_mask] > gser_ex["G_double_prime"][plat_mask]))
 
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.8, 4.0))
-ax1.loglog(om, gp_mech, "k-", lw=2.1, label="Exact mechanical $G'$($\\omega$)")
-ax1.loglog(om, gpp_mech, "k--", lw=1.9, label="Exact mechanical $G''$($\\omega$)")
-ax1.loglog(om[::2], gser_ex["G_prime"][::2], "o", ms=4.5, color="#2166AC", label="Mason GSER $G'$($\\omega$) [exact MSD]")
-ax1.loglog(om[::2], gser_ex["G_double_prime"][::2], "s", ms=4.2, color="#C0392B", label="Mason GSER $G''$($\\omega$) [exact MSD]")
-ax1.set_xlabel("Angular frequency $\\omega$ = 1/t [rad/s]")
+ax1.loglog(om, gp_mech, "k-", lw=2.1, label=r"Exact mechanical $G'$($\omega$)")
+ax1.loglog(om, gpp_mech, "k--", lw=1.9, label=r"Exact mechanical $G''$($\omega$)")
+ax1.loglog(om[::2], gser_ex["G_prime"][::2], "o", ms=4.5, color="#2166AC", label=r"Mason GSER $G'$($\omega$) [exact MSD]")
+ax1.loglog(om[::2], gser_ex["G_double_prime"][::2], "s", ms=4.2, color="#C0392B", label=r"Mason GSER $G''$($\omega$) [exact MSD]")
+ax1.set_xlabel(r"Angular frequency $\omega = 1/t$ [rad/s]")
 ax1.set_ylabel("Viscoelastic moduli $G'$, $G''$ [Pa]")
 ax1.set_title(r"Moduli from the exact displacement")
 ax1.legend(fontsize=7.8)
 
-ax2.loglog(om, gp_mech, "k-", lw=1.8, alpha=0.7, label="Exact $G'$($\\omega$)")
+ax2.loglog(om, gp_mech, "k-", lw=1.8, alpha=0.7, label=r"Exact $G'$($\omega$)")
 ax2.loglog(gser_sim["omega"][::2], gser_sim["G_prime"][::2], "^", ms=4.5, color="#0F766E", label="Finite ensemble, GSER $G'$")
 ax2.loglog(gser_sim["omega"][::2], gser_sim["G_double_prime"][::2], "v", ms=4.5, color="#E08214", label="Finite ensemble, GSER $G''$")
-ax2.set_xlabel("Angular frequency $\\omega$ [rad/s]")
+ax2.set_xlabel(r"Angular frequency $\omega$ [rad/s]")
 ax2.set_ylabel("Recovered moduli [Pa]")
 ax2.set_title(r"Moduli from the simulated displacement")
 ax2.legend(fontsize=8.0)
@@ -1785,8 +1783,8 @@ plt.show()''',
 
 Suppose that simulations of the microstructure provide pairs $\lbrace (\mathbf{C}^{(n)}, \boldsymbol{\tau} _ p^{(n)}) \rbrace _ {n=1}^N$ of the conformation tensor and the polymer stress. A function $\boldsymbol{\tau} _ p(\mathbf{C})$ fitted to them should satisfy three conditions, for every positive definite $\mathbf{C}$ and every rotation $\mathbf{Q}$:
 
-1. Zero stress at equilibrium and symmetry: $\boldsymbol{\tau} _ p(\mathbf{I}) = \mathbf{0}$ and $\boldsymbol{\tau} _ p^T = \boldsymbol{\tau} _ p$.
-2. Frame indifference: $\boldsymbol{\tau} _ p(\mathbf{Q}\mathbf{C}\mathbf{Q}^T) = \mathbf{Q}\boldsymbol{\tau} _ p(\mathbf{C})\mathbf{Q}^T$.
+1. Zero stress at equilibrium and symmetry: $\boldsymbol{\tau} _ p(\mathbf{I}) = \mathbf{0}$ and $\boldsymbol{\tau} _ p^\top = \boldsymbol{\tau} _ p$.
+2. Frame indifference: $\boldsymbol{\tau} _ p(\mathbf{Q}\mathbf{C}\mathbf{Q}^\top) = \mathbf{Q}\boldsymbol{\tau} _ p(\mathbf{C})\mathbf{Q}^\top$.
 3. Non-negative dissipation (Grmela and Öttinger, 1997). If the stress is derived from a free energy that is a sum of convex functions of the invariants with non-negative weights, $\psi(I_1, I_2, \det\mathbf{C}) = \sum _ {k=1}^K w_k \phi_k(\mathbf{C})$ with $w_k \geq 0$, through
 
 $$
@@ -1832,17 +1830,17 @@ assert tc_fit["is_thermodynamically_admissible"]
 assert np.linalg.norm(tc_fit["weights"] - true_w) < 0.05
 
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.6, 3.9))
-ax1.scatter(tau_data.ravel(), tc_fit["predicted_tau"].ravel(), s=16, alpha=0.65, color="#2166AC", label=f"Tensor-basis model (R$^2$ = {tc_fit['r2_score']:.5f})")
+ax1.scatter(tau_data.ravel(), tc_fit["predicted_tau"].ravel(), s=16, alpha=0.65, color="#2166AC", label=rf"Tensor-basis model ($R^2 = {tc_fit['r2_score']:.5f}$)")
 lims = [float(np.min(tau_data)), float(np.max(tau_data))]
-ax1.plot(lims, lims, "k--", lw=1.6, label="y = x")
-ax1.set_xlabel("Ground-truth noisy stress components $\\tau_{ij}$ [Pa]")
+ax1.plot(lims, lims, "k--", lw=1.6, label=r"$y = x$")
+ax1.set_xlabel(r"Ground-truth noisy stress components $\tau_{ij}$ [Pa]")
 ax1.set_ylabel("Tensor-basis model predicted stress components [Pa]")
 ax1.set_title(r"Fitted against given stress components")
 ax1.legend(fontsize=8.2)
 
 x_idx = np.arange(4)
 ax2.bar(x_idx - 0.17, true_w, width=0.34, color="#0F766E", label="Ground-truth potential weights")
-ax2.bar(x_idx + 0.17, tc_fit["weights"], width=0.34, color="#2166AC", label="Fitted weights ($w_k \\geq 0$)")
+ax2.bar(x_idx + 0.17, tc_fit["weights"], width=0.34, color="#2166AC", label=r"Fitted weights ($w_k \geq 0$)")
 ax2.set_xticks(x_idx, [r"$\mathbf{C}-\mathbf{I}$", r"$(I_1-3)\mathbf{C}$", r"$\mathbf{C}^2-\mathbf{C}$", r"$(I_1-3)^3\mathbf{C}$"])
 ax2.set_ylabel("Potential coefficient $w_k$ [Pa]")
 ax2.set_title(r"Weights of the four basis tensors")
@@ -1851,7 +1849,7 @@ label_panels(fig)
 plt.show()''',
         "post3_sec4_md": r'''## 4. Rotation of the axes: tensor-basis model against component-wise network
 
-The function `fit_thermodynamic_tensor_rheoml` is now compared with a network that maps the nine components $C _ {ij}$ to the nine components $\tau _ {ij}$ (`fit_naive_component_mlp`). Both are fitted to the same synthetic data `C_data, tau_data`, in which the principal axes of $\mathbf{C}$ are close to the coordinate axes, and both have a small error on these data. The demonstration then rotates the principal axes by an angle $\theta$ between $0^\circ$ and $180^\circ$, as happens to a fluid element along a curved streamline, and measures how far each model departs from $\boldsymbol{\tau} _ p(\mathbf{Q}\mathbf{C}\mathbf{Q}^T) = \mathbf{Q}\boldsymbol{\tau} _ p(\mathbf{C})\mathbf{Q}^T$.''',
+The function `fit_thermodynamic_tensor_rheoml` is now compared with a network that maps the nine components $C _ {ij}$ to the nine components $\tau _ {ij}$ (`fit_naive_component_mlp`). Both are fitted to the same synthetic data `C_data, tau_data`, in which the principal axes of $\mathbf{C}$ are close to the coordinate axes, and both have a small error on these data. The demonstration then rotates the principal axes by an angle $\theta$ between $0^\circ$ and $180^\circ$, as happens to a fluid element along a curved streamline, and measures how far each model departs from $\boldsymbol{\tau} _ p(\mathbf{Q}\mathbf{C}\mathbf{Q}^\top) = \mathbf{Q}\boldsymbol{\tau} _ p(\mathbf{C})\mathbf{Q}^\top$.''',
         "demo4_code": r'''heading("Demonstration 4: rotation of the axes from 0 to 180 degrees")
 
 mlp_fn = microrheology_rheoml.fit_naive_component_mlp(C_data, tau_data, hidden_dim=24, seed=77)
@@ -1880,7 +1878,7 @@ fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.8, 4.0))
 ax1.semilogy(angles_deg, eq_err_mlp, color="#C0392B", lw=2.3, label="Component-wise network")
 ax1.semilogy(angles_deg, eq_err_tc, color="#2166AC", lw=2.3, label="Tensor-basis model (below $10^{-14}$)")
 ax1.axvline(42.0, color="k", ls=":", lw=1.3, label="Rotation by 42 degrees")
-ax1.set_xlabel("Observer rotation angle $\\theta$ [degrees]")
+ax1.set_xlabel(r"Observer rotation angle $\theta$ [degrees]")
 ax1.set_ylabel("Departure from frame indifference [Pa]")
 ax1.set_title(r"Error of rotational equivariance")
 ax1.legend(fontsize=7.9)
@@ -1904,8 +1902,8 @@ for le in lams_ext:
 ax2.plot(lams_ext, n1_true_42, "k-", lw=2.3, label="Exact rotated uniaxial tension")
 ax2.plot(lams_ext[::2], n1_tc_42[::2], "o", ms=5.0, color="#2166AC", label="Tensor-basis model prediction at 42 degrees")
 ax2.plot(lams_ext, n1_mlp_42, "--", color="#C0392B", lw=2.1, label="Component-wise network prediction at 42 degrees")
-ax2.set_xlabel("Uniaxial stretch ratio $\\lambda_E$")
-ax2.set_ylabel("Principal tensile stress difference $\\tau_{11}$ - $\\tau_{22}$ [Pa]")
+ax2.set_xlabel(r"Uniaxial stretch ratio $\lambda_E$")
+ax2.set_ylabel(r"Principal tensile stress difference $\tau_{11}$ - $\tau_{22}$ [Pa]")
 ax2.set_title(r"Uniaxial extension rotated by 42°")
 ax2.legend(fontsize=8.0)
 label_panels(fig)
@@ -1922,7 +1920,7 @@ $$
 G'(\omega) = \frac{k_B T}{3\pi a A\,\Gamma(1+\alpha)}\omega^\alpha \cos\!\left(\frac{\pi\alpha}{2}\right), \qquad G''(\omega) = \frac{k_B T}{3\pi a A\,\Gamma(1+\alpha)}\omega^\alpha \sin\!\left(\frac{\pi\alpha}{2}\right)
 $$
 
-Because $\ln\langle\Delta x^2(t)\rangle = \ln A + \alpha\ln t$ is linear in $\ln t$, the local power-law approximation is exact for such a medium, and the function reproduces these moduli to rounding error (< 1e-14).''',
+Because $\ln\langle\Delta x^2(t)\rangle = \ln A + \alpha\ln t$ is linear in $\ln t$, the local power-law approximation is exact for such a medium, and the function reproduces these moduli to rounding error ($< 10^{-14}$).''',
         "inside_code": r'''heading("Inside the algorithm: Mason's relation for a power-law medium")
 print(show_source(microrheology_rheoml.mason_gser_moduli))
 
@@ -1977,10 +1975,10 @@ assert math.isclose(slope_long, 2.0 * D_inf_exact, rel_tol=1e-3)
 fig, ax = plt.subplots(figsize=(7.4, 4.1))
 ax.loglog(gle_j["t"][1:], gle_j["msd_exact"][1:] * 1e12, "k-", lw=2.3, label="Exact (generalized Langevin equation)")
 ax.loglog(gle_j["t"][1::3], gle_j["msd_simulated"][1::3] * 1e12, "o", ms=4.2, color="#2166AC", label="Simulated Brownian probes")
-ax.axhline(msd_plat_exact * 1e12, color="#C0392B", ls="--", lw=1.8, label="Plateau $k_BT/(3\\pi a G_0)$")
-ax.loglog(gle_j["t"][40:], 2.0 * D_inf_exact * gle_j["t"][40:] * 1e12, ":", color="#0F766E", lw=2.2, label="Long-time diffusion $2D_\\infty t$")
-ax.set_xlabel("Lag time t [s]")
-ax.set_ylabel("Mean-square displacement $\\langle\\Delta x^2\\rangle$ [$\\mu$m$^2$]")
+ax.axhline(msd_plat_exact * 1e12, color="#C0392B", ls="--", lw=1.8, label=r"Plateau $k_BT/(3\pi a G_0)$")
+ax.loglog(gle_j["t"][40:], 2.0 * D_inf_exact * gle_j["t"][40:] * 1e12, ":", color="#0F766E", lw=2.2, label=r"Long-time diffusion $2D_\infty t$")
+ax.set_xlabel(r"Lag time $t$ [s]")
+ax.set_ylabel(r"Mean-square displacement $\langle\Delta x^2\rangle$ [$\mu$m$^2$]")
 ax.set_title(r"Mean-square displacement in a single-mode medium")
 ax.legend(fontsize=8.0)
 plt.show()''',
@@ -2049,10 +2047,10 @@ ax1.set_ylabel("Stress prediction RMSE [Pa]")
 ax1.set_title(r"Error before and after rotation")
 
 ax2.plot(lams_hi, diss_ols, "--", color="#C0392B", lw=2.2, label="Unconstrained least squares (negative dissipation)")
-ax2.plot(lams_hi, diss_nnls, "-", color="#0F766E", lw=2.3, label="Tensor-basis model, $w_k \\geq 0$")
+ax2.plot(lams_hi, diss_nnls, "-", color="#0F766E", lw=2.3, label=r"Tensor-basis model, $w_k \geq 0$")
 ax2.axhline(0.0, color="k", ls=":", lw=1.3)
-ax2.set_xlabel("Extrapolated uniaxial stretch $\\lambda_E$")
-ax2.set_ylabel("Dissipation measure $\\mathrm{tr}[\\tau_p(\\mathbf{I}-\\mathbf{C}^{-1})]$")
+ax2.set_xlabel(r"Extrapolated uniaxial stretch $\lambda_E$")
+ax2.set_ylabel(r"Dissipation measure $\mathrm{tr}[\tau_p(\mathbf{I}-\mathbf{C}^{-1})]$")
 ax2.set_title(r"Dissipation in extrapolation")
 ax2.legend(fontsize=7.9)
 label_panels(fig)
@@ -2113,15 +2111,15 @@ assert rel_err_txy < 0.08
 assert rel_err_n1 < 0.10
 
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.6, 3.9))
-ax1.plot(t_tr, fp_truth["tau_p"][:, 0, 1], "k-", lw=2.3, label="Exact FENE-P (unseen Wi = 3.4)")
+ax1.plot(t_tr, fp_truth["tau_p"][:, 0, 1], "k-", lw=2.3, label=r"Exact FENE-P (unseen $\mathrm{Wi} = 3.4$)")
 ax1.plot(t_tr[::3], tau_hyb[::3, 0, 1], "o", ms=4.5, color="#2166AC", label="Log-conformation with tensor-basis model")
-ax1.set_xlabel("Time t [s]"); ax1.set_ylabel("Shear stress $\\tau_{xy}$(t) [Pa]")
+ax1.set_xlabel(r"Time $t$ [s]"); ax1.set_ylabel(r"Shear stress $\tau_{xy}(t)$ [Pa]")
 ax1.set_title(r"Shear stress")
 ax1.legend(fontsize=8.0)
 
-ax2.plot(t_tr, fp_truth["tau_p"][:, 0, 0] - fp_truth["tau_p"][:, 1, 1], "k-", lw=2.3, label="Exact FENE-P $N_1$(t)")
+ax2.plot(t_tr, fp_truth["tau_p"][:, 0, 0] - fp_truth["tau_p"][:, 1, 1], "k-", lw=2.3, label=r"Exact FENE-P $N_1(t)$")
 ax2.plot(t_tr[::3], tau_hyb[::3, 0, 0] - tau_hyb[::3, 1, 1], "s", ms=4.5, color="#C0392B", label="Log-conformation with tensor-basis model")
-ax2.set_xlabel("Time t [s]"); ax2.set_ylabel("First normal stress $N_1$(t) [Pa]")
+ax2.set_xlabel(r"Time $t$ [s]"); ax2.set_ylabel(r"First normal stress $N_1(t)$ [Pa]")
 ax2.set_title(r"First normal stress difference")
 ax2.legend(fontsize=8.0)
 label_panels(fig)
@@ -2184,18 +2182,18 @@ assert tc_cap["is_thermodynamically_admissible"] and tc_cap["r2_score"] > 0.995
 assert gser_cap["kramers_kronig_tan_err"] < 1e-13
 
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.8, 4.0))
-ax1.loglog(gser_cap["omega"], gser_cap["G_prime"], "o-", ms=3.5, color="#2166AC", lw=2.0, label="GSER storage $G'$($\\omega$)")
-ax1.loglog(gser_cap["omega"], gser_cap["G_double_prime"], "s--", ms=3.5, color="#C0392B", lw=1.9, label="GSER loss $G''$($\\omega$)")
-ax1.axvline(1.0 / boger_p["lam_s"], color="k", ls=":", lw=1.4, label=f"Relaxation 1/$\\lambda$ = {1/boger_p['lam_s']:.2f} rad/s")
-ax1.set_xlabel("Frequency $\\omega$ [rad/s]"); ax1.set_ylabel("Moduli [Pa]")
+ax1.loglog(gser_cap["omega"], gser_cap["G_prime"], "o-", ms=3.5, color="#2166AC", lw=2.0, label=r"GSER storage $G'(\omega)$")
+ax1.loglog(gser_cap["omega"], gser_cap["G_double_prime"], "s--", ms=3.5, color="#C0392B", lw=1.9, label=r"GSER loss $G''(\omega)$")
+ax1.axvline(1.0 / boger_p["lam_s"], color="k", ls=":", lw=1.4, label=rf"Relaxation $1/\lambda = {1/boger_p['lam_s']:.2f}$ rad/s")
+ax1.set_xlabel(r"Frequency $\omega$ [rad/s]"); ax1.set_ylabel("Moduli [Pa]")
 ax1.set_title(r"Moduli from a simulated probe")
 ax1.legend(fontsize=7.9)
 
-ax2.plot(t_cap, bd_cap["tau_xy"], color="#0F766E", lw=2.1, label="FENE Brownian dynamics (b=36)")
-ax2.plot(t_cap, fp_cap["tau_p"][:, 0, 1], "--", color="#2166AC", lw=2.1, label="FENE-P closure (log-$\\psi$)")
+ax2.plot(t_cap, bd_cap["tau_xy"], color="#0F766E", lw=2.1, label=r"FENE Brownian dynamics ($b=36$)")
+ax2.plot(t_cap, fp_cap["tau_p"][:, 0, 1], "--", color="#2166AC", lw=2.1, label=r"FENE-P closure (log-$\boldsymbol{\Psi}$)")
 ax2.plot(t_cap[::3], tc_cap["predict_fn"](fp_cap["C"][::3])[:, 0, 1], "o", ms=4.2, color="#C0392B", label="Fitted tensor-basis model")
 ax2.plot(t_cap, rp_cap["tau_xy"], ":", color="#7B4FA3", lw=2.0, label="Entangled Rolie-Poly reference")
-ax2.set_xlabel("Dimensionless time t / $\\lambda$"); ax2.set_ylabel("Dimensionless shear stress $\\tau_{xy}$")
+ax2.set_xlabel(r"Dimensionless time $t / \lambda$"); ax2.set_ylabel(r"Dimensionless shear stress $\tau_{xy}$")
 ax2.set_title(r"Shear stress in start-up")
 ax2.legend(fontsize=7.8)
 label_panels(fig)
@@ -2214,7 +2212,7 @@ bn_list = [0.0, 0.25, 0.42, 0.56]
 q_duct, uy_frac = [], []
 duct_mid = None
 for bn_v in bn_list:
-    d_res = viscoplastic_admm.solve_2d_duct_bingham_admm(nx=26, ny=26, H_half=1.0, dpdz_neg=1.0, tau_y=bn_v, eta_p=1.0, r_aug=0.35 if bn_v < 0.5 else 1.0, max_iter=230)
+    d_res = viscoplastic_admm.solve_2d_duct_bingham_admm(nx=26, ny=26, H_half=1.0, dpdz_neg=1.0, tau_y=bn_v, eta_p=1.0, r_aug=0.35 if bn_v < 0.5 else 2.2, max_iter=230)
     q_duct.append(d_res["flow_rate"])
     uy_frac.append(d_res["unyielded_area_fraction"])
     if bn_v == 0.25:
@@ -2236,20 +2234,21 @@ assert (not js_safe["is_non_monotonic"]) and js_band["is_non_monotonic"]
 assert (not wc_safe["is_s_shaped_dst"]) and wc_risk["is_s_shaped_dst"]
 
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.8, 4.0))
-ax1.plot(bn_list, q_duct, "o-", color="#2166AC", lw=2.3, ms=6.5, label="Flow rate Q(Bn)")
-ax1.axvline(constants_benchmarks.MOSOLOV_SQUARE_DUCT_BN_CRIT, color="#C0392B", ls="--", lw=1.8, label=f"Critical Bn = {constants_benchmarks.MOSOLOV_SQUARE_DUCT_BN_CRIT:.3f}")
+l1_d = ax1.plot(bn_list, q_duct, "o-", color="#2166AC", lw=2.3, ms=6.5, label=r"Flow rate $Q(\mathrm{Bn})$")
+l0_d = [ax1.axvline(constants_benchmarks.MOSOLOV_SQUARE_DUCT_BN_CRIT, color="#C0392B", ls="--", lw=1.8, label=rf"Critical $\mathrm{{Bn}} = {constants_benchmarks.MOSOLOV_SQUARE_DUCT_BN_CRIT:.3f}$")]
 ax1_r = ax1.twinx()
-ax1_r.plot(bn_list, uy_frac, "s:", color="#E08214", lw=2.0, label="Unyielded area fraction")
+l2_d = ax1_r.plot(bn_list, uy_frac, "s:", color="#E08214", lw=2.0, label="Unyielded area fraction")
 ax1_r.set_ylabel("Unyielded fraction", color="#E08214")
-ax1.set_xlabel("Bingham number of the feed duct, $\\mathrm{Bn} = \\tau_y/(G_p H)$")
-ax1.set_ylabel("Flow rate Q")
+ax1.set_xlabel(r"Bingham number of the feed duct, $\mathrm{Bn} = \tau_y/(G_p H)$")
+ax1.set_ylabel(r"Flow rate $Q$")
 ax1.set_title(r"Feed duct: flow rate and unyielded fraction")
-ax1.legend(loc="center left", fontsize=7.8)
+l_all_d = l1_d + l0_d + l2_d
+ax1.legend(l_all_d, [ln.get_label() for ln in l_all_d], loc="center left", fontsize=7.6)
 
-ax2.plot(g_rates, js_safe["tau_total"], "-", color="#0F766E", lw=2.3, label="Fluid A: $\\beta_s$ = 0.30 (monotonic)")
-ax2.plot(g_rates, js_band["tau_total"], "--", color="#C0392B", lw=2.2, label="Fluid B: $\\beta_s$ = 0.05 < 1/8 (non-monotonic)")
-ax2.set_xlabel("Dimensionless shear rate Wi")
-ax2.set_ylabel("Steady total shear stress $\\tau_{\\mathrm{tot}}$")
+ax2.plot(g_rates, js_safe["tau_total"], "-", color="#0F766E", lw=2.3, label=r"Fluid A: $\beta_s = 0.30$ (monotonic)")
+ax2.plot(g_rates, js_band["tau_total"], "--", color="#C0392B", lw=2.2, label=r"Fluid B: $\beta_s = 0.05 < 1/8$ (non-monotonic)")
+ax2.set_xlabel(r"Dimensionless shear rate $\mathrm{Wi}$")
+ax2.set_ylabel(r"Steady total shear stress $\tau_{\mathrm{tot}}$")
 ax2.set_title(r"Flow curves of two fluids")
 ax2.legend(fontsize=8.0)
 label_panels(fig)
@@ -2287,15 +2286,15 @@ fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.8, 4.0))
 ax1.plot(wk_die["t"], wk_die["u_centerline"], "k-", lw=2.3, label=f"Waters-King exact (+{overshoot_pct:.1f}% overshoot)")
 ax1.plot(bcf_die["t"][::16], bcf_die["u_centerline_hist"][::16], "o", ms=4.2, color="#2166AC", label="Configuration fields")
 ax1.axhline(1.0, color="#6B7280", ls=":", lw=1.3)
-ax1.set_xlabel("Start-up time t [s]"); ax1.set_ylabel("Centreline velocity u(0, t) / $U_\\infty$")
+ax1.set_xlabel(r"Start-up time $t$ [s]"); ax1.set_ylabel(r"Centreline velocity $u(0, t) / U_\infty$")
 ax1.set_title(r"Centreline velocity in start-up")
 ax1.legend(fontsize=8.0)
 
-ax2.plot(die_gentle["x_grid"][:, 0], np.max(die_gentle["pakdel_M_field"], axis=1), "o-", ms=3.8, color="#0F766E", lw=2.2, label="Amplitude ($\\varepsilon$ = 0.18)")
-ax2.plot(die_sharp["x_grid"][:, 0], np.max(die_sharp["pakdel_M_field"], axis=1), "s-", ms=3.8, color="#C0392B", lw=2.2, label="Sharp contraction ($\\varepsilon$ = 0.38)")
-ax2.set_xlabel("Axial position x (narrowest at 0 and $2\\pi$)")
-ax2.set_ylabel("Largest $M$ over the cross-section")
-ax2.set_title(r"Largest $M$ along the channel")
+ax2.plot(die_gentle["x_grid"][:, 0], np.max(die_gentle["pakdel_M_field"], axis=1), "o-", ms=3.8, color="#0F766E", lw=2.2, label=r"Amplitude ($\varepsilon = 0.18$)")
+ax2.plot(die_sharp["x_grid"][:, 0], np.max(die_sharp["pakdel_M_field"], axis=1), "s-", ms=3.8, color="#C0392B", lw=2.2, label=r"Sharp contraction ($\varepsilon = 0.38$)")
+ax2.set_xlabel(r"Axial position $x$ (narrowest at $0$ and $2\pi$)")
+ax2.set_ylabel(r"Largest $\mathcal{M}$ over the cross-section")
+ax2.set_title(r"Largest $\mathcal{M}$ along the channel")
 ax2.legend(fontsize=8.0)
 label_panels(fig)
 plt.show()''',
@@ -2341,12 +2340,12 @@ assert best_design[1] >= 1.5
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.0, 4.1))
 for ep_c, col in zip(eps_cands, ["#0F766E", "#2166AC", "#C0392B"]):
     sub = [r for r in records_design if r[0] == ep_c]
-    ax1.plot([r[2] for r in sub], [r[3] for r in sub], "o-", lw=2.0, color=col, label=f"Amplitude $\\varepsilon$ = {ep_c:.2f}")
-ax1.axhline(M_allow, color="k", ls="--", lw=1.6, label=f"Assumed limit $M_{{\\mathrm{{allow}}}}$ = {M_allow:.2f}")
-ax1.scatter([best_design[2]], [best_design[3]], s=130, marker="*", color="#F2C744", edgecolors="black", zorder=6, label=f"Selected ($\\varepsilon$ = {best_design[0]:.2f}, Wi = {best_design[1]:.1f})")
+    ax1.plot([r[2] for r in sub], [r[3] for r in sub], "o-", lw=2.0, color=col, label=rf"Amplitude $\varepsilon = {ep_c:.2f}$")
+ax1.axhline(M_allow, color="k", ls="--", lw=1.6, label=rf"Assumed limit $\mathcal{{M}}_{{\mathrm{{allow}}}} = {M_allow:.2f}$")
+ax1.scatter([best_design[2]], [best_design[3]], s=130, marker="*", color="#F2C744", edgecolors="black", zorder=6, label=rf"Selected ($\varepsilon = {best_design[0]:.2f}$, $\mathrm{{Wi}} = {best_design[1]:.1f}$)")
 ax1.set_xlabel("Dimensionless pressure drop")
-ax1.set_ylabel("Largest Pakdel-McKinley index $M_{\\max}$")
-ax1.set_title(r"Largest $M$ against pressure drop")
+ax1.set_ylabel(r"Largest Pakdel–McKinley index $\mathcal{M}_{\max}$")
+ax1.set_title(r"Largest $\mathcal{M}$ against pressure drop")
 ax1.legend(fontsize=7.7)
 
 # Scatter feasible vs infeasible designs in (Throughput Wi, Efficiency Wi / dP) Pareto space:
@@ -2355,10 +2354,10 @@ for r in records_design:
     mk_pt = "o" if r[4] else "x"
     ax2.scatter(r[2], r[1], color=c_pt, marker=mk_pt, s=55)
 ax2.scatter([best_design[2]], [best_design[1]], s=150, marker="*", color="#F2C744", edgecolors="black", zorder=6, label="Selected point")
-ax2.scatter([], [], color="#0F766E", marker="o", label="Admissible ($M_{\\max} \\leq M_{\\mathrm{allow}}$)")
-ax2.scatter([], [], color="#C0392B", marker="x", label="Rejected (exceeds $M_{\\mathrm{allow}}$)")
+ax2.scatter([], [], color="#0F766E", marker="o", label=r"Admissible ($\mathcal{M}_{\max} \leq \mathcal{M}_{\mathrm{allow}}$)")
+ax2.scatter([], [], color="#C0392B", marker="x", label=r"Rejected (exceeds $\mathcal{M}_{\mathrm{allow}}$)")
 ax2.set_xlabel("Dimensionless pressure drop")
-ax2.set_ylabel("Weissenberg number Wi")
+ax2.set_ylabel(r"Weissenberg number $\mathrm{Wi}$")
 ax2.set_title(r"Candidates in the plane of pressure drop and rate")
 ax2.legend(fontsize=8.0)
 label_panels(fig)
@@ -2430,14 +2429,14 @@ assert quad_err < 1e-13
 assert Gp_min_pa_per_m > 1.85 * Gp_planar_naive
 
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.6, 3.9))
-ax1.plot(eps_vec, lam_exact, "k-", lw=2.3, label="Exact $(2+\\varepsilon^2)/[2(1-\\varepsilon^2)^{5/2}]$")
+ax1.plot(eps_vec, lam_exact, "k-", lw=2.3, label=r"Exact $(2+\varepsilon^2)/[2(1-\varepsilon^2)^{5/2}]$")
 ax1.plot(eps_vec[::2], lam_quad[::2], "o", ms=5.0, color="#2166AC", label="Trapezoidal rule")
-ax1.set_xlabel("Amplitude $\\varepsilon$")
-ax1.set_ylabel("Pressure-drop factor dP($\\varepsilon$)/dP(0)")
+ax1.set_xlabel(r"Amplitude $\varepsilon$")
+ax1.set_ylabel(r"Pressure-drop factor $\Delta P(\varepsilon)/\Delta P(0)$")
 ax1.set_title(r"Pressure-drop factor of a wavy channel")
 ax1.legend(fontsize=8.0)
 
-ax2.bar(["Plane channel\n$\\tau_y/H$", "Square duct\n$\\tau_y/(H\\,\\mathrm{Bn}_{\\mathrm{crit}})$"], [Gp_planar_naive / 1e3, Gp_min_pa_per_m / 1e3], color=["#C0392B", "#0F766E"], width=0.46)
+ax2.bar(['Plane channel\n' r"$\tau_y/H$", 'Square duct\n' r"$\tau_y/(H\,\mathrm{Bn}_{\mathrm{crit}})$"], [Gp_planar_naive / 1e3, Gp_min_pa_per_m / 1e3], color=["#C0392B", "#0F766E"], width=0.46)
 ax2.set_ylabel("Smallest pressure gradient with flow [kPa/m]")
 ax2.set_title(r"Pressure gradient needed to start the flow")
 label_panels(fig)
@@ -2451,7 +2450,7 @@ newt_die = viscoelastic_fvm_2d.solve_2d_wavy_contraction_channel(nx=32, ny=18, c
 true_die = viscoelastic_fvm_2d.solve_2d_wavy_contraction_channel(nx=32, ny=18, constriction_eps=0.42, wi=2.0, beta_s=0.30, n_steps=180)
 
 newt_duct = viscoplastic_admm.solve_2d_duct_bingham_admm(nx=26, ny=26, H_half=1.0, dpdz_neg=1.0, tau_y=0.0, eta_p=1.0, max_iter=120)
-true_duct = viscoplastic_admm.solve_2d_duct_bingham_admm(nx=26, ny=26, H_half=1.0, dpdz_neg=1.0, tau_y=0.56, eta_p=1.0, r_aug=1.0, max_iter=260)
+true_duct = viscoplastic_admm.solve_2d_duct_bingham_admm(nx=26, ny=26, H_half=1.0, dpdz_neg=1.0, tau_y=0.56, eta_p=1.0, r_aug=2.2, max_iter=260)
 
 print(f"Largest Pakdel-McKinley number: Newtonian {np.max(newt_die['pakdel_M_field']):.3f} against viscoelastic {np.max(true_die['pakdel_M_field']):.3f}")
 print(f"Largest N1                    : Newtonian {np.max(newt_die['N1_field']):.3f} against viscoelastic {np.max(true_die['N1_field']):.3f}")
@@ -2459,17 +2458,17 @@ print(f"Flow rate of the feed duct    : Newtonian {newt_duct['flow_rate']:.4f} a
 
 assert float(np.max(newt_die["pakdel_M_field"])) == 0.0
 assert float(np.max(true_die["pakdel_M_field"])) > 0.50
-assert newt_duct["flow_rate"] > 0.55 and true_duct["flow_rate"] < 1e-5
+assert newt_duct["flow_rate"] > 0.55 and true_duct["flow_rate"] == 0.0 and true_duct["unyielded_area_fraction"] == 1.0
 
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.6, 3.9))
-ax1.bar(["Newtonian\n(M = 0)", "Viscoelastic\n($\\varepsilon = 0.42$, Wi = 2.0)"], [float(np.max(newt_die["pakdel_M_field"])), float(np.max(true_die["pakdel_M_field"]))], color=["#A9C9E8", "#C0392B"], width=0.46)
-ax1.axhline(0.42, color="k", ls="--", lw=1.4, label="Assumed limit $M_{\\mathrm{allow}}$ = 0.42")
-ax1.set_ylabel("Largest Pakdel-McKinley $M_{\\max}$")
-ax1.set_title(r"Largest $M$ in the die")
+ax1.bar(["Newtonian\n" r"($\mathcal{M} = 0$)", "Viscoelastic\n" r"($\varepsilon = 0.42$, $\mathrm{Wi} = 2.0$)"], [float(np.max(newt_die["pakdel_M_field"])), float(np.max(true_die["pakdel_M_field"]))], color=["#A9C9E8", "#C0392B"], width=0.46)
+ax1.axhline(0.42, color="k", ls="--", lw=1.4, label=r"Assumed limit $\mathcal{M}_{\mathrm{allow}} = 0.42$")
+ax1.set_ylabel(r"Largest Pakdel–McKinley $\mathcal{M}_{\max}$")
+ax1.set_title(r"Largest $\mathcal{M}$ in the die")
 ax1.legend(fontsize=8.0)
 
-ax2.bar(["Newtonian\n(Bn = 0)", "Bingham\n(Bn = 0.56)"], [newt_duct["flow_rate"], true_duct["flow_rate"]], color=["#0F766E", "#C0392B"], width=0.46)
-ax2.set_ylabel("Flow rate of the square duct Q")
+ax2.bar(["Newtonian\n" r"($\mathrm{Bn} = 0$)", "Bingham\n" r"($\mathrm{Bn} = 0.56$)"], [newt_duct["flow_rate"], true_duct["flow_rate"]], color=["#0F766E", "#C0392B"], width=0.46)
+ax2.set_ylabel(r"Flow rate of the square duct $Q$")
 ax2.set_title(r"Flow rate in the feed duct")
 label_panels(fig)
 plt.show()''',
@@ -2513,15 +2512,15 @@ assert opt["wi_max"][0] > opt["wi_max"][1] > opt["wi_max"][2]
 assert all(m <= 0.28 + 1e-6 for m in opt["m_at_wi_max"])
 
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.6, 3.9))
-ax1.plot(opt["eps"], opt["wi_max"], "o-", color="#2166AC", lw=2.4, ms=7, label="Largest Wi within the limit, $\\mathrm{Wi}^*(\\varepsilon)$")
-ax1.set_xlabel("Amplitude of the constriction $\\varepsilon$")
-ax1.set_ylabel("Largest Wi within the limit, $\\mathrm{Wi}^*$")
+ax1.plot(opt["eps"], opt["wi_max"], "o-", color="#2166AC", lw=2.4, ms=7, label=r"Largest $\mathrm{Wi}$ within the limit, $\mathrm{Wi}^{\ast}(\varepsilon)$")
+ax1.set_xlabel(r"Amplitude of the constriction $\varepsilon$")
+ax1.set_ylabel(r"Largest $\mathrm{Wi}$ within the limit, $\mathrm{Wi}^{\ast}$")
 ax1.set_title(r"Largest admissible $\mathrm{Wi}$")
 ax1.legend(fontsize=8.1)
 
-ax2.plot(opt["eps"], opt["dp_at_wi_max"], "s--", color="#0F766E", lw=2.2, ms=6.5, label="Pressure drop at $\\mathrm{Wi}^*$")
-ax2.set_xlabel("Amplitude of the constriction $\\varepsilon$")
-ax2.set_ylabel("Dimensionless pressure drop at $\\mathrm{Wi}^*$")
+ax2.plot(opt["eps"], opt["dp_at_wi_max"], "s--", color="#0F766E", lw=2.2, ms=6.5, label=r"Pressure drop at $\mathrm{Wi}^{\ast}$")
+ax2.set_xlabel(r"Amplitude of the constriction $\varepsilon$")
+ax2.set_ylabel(r"Dimensionless pressure drop at $\mathrm{Wi}^{\ast}$")
 ax2.set_title(r"Pressure drop at that rate")
 ax2.legend(fontsize=8.1)
 label_panels(fig)

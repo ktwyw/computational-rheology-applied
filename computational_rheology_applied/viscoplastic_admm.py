@@ -44,10 +44,20 @@ def buckingham_reiner_exact_1d(
 ) -> dict:
     """Exact velocity profile and flow rate of a Bingham fluid in a plane channel [-H, H] or a pipe [0, R]."""
     c = np.asarray(coord, dtype=float).ravel()
-    if H_or_R <= 0.0 or eta_p <= 0.0 or tau_y < 0.0 or dpdz_neg < 0.0:
-        raise ValueError("Require H_or_R > 0, eta_p > 0, tau_y >= 0, and dpdz_neg >= 0.")
+    if (
+        c.size == 0
+        or not np.all(np.isfinite(c))
+        or not all(math.isfinite(v) for v in (dpdz_neg, H_or_R, tau_y, eta_p))
+        or H_or_R <= 0.0
+        or eta_p <= 0.0
+        or tau_y < 0.0
+        or dpdz_neg < 0.0
+    ):
+        raise ValueError("Require finite non-empty coord, H_or_R > 0, eta_p > 0, tau_y >= 0, and dpdz_neg >= 0.")
     if geometry not in ("planar", "pipe"):
         raise ValueError("geometry must be 'planar' or 'pipe'.")
+    if geometry == "pipe" and np.any(c < -1e-12):
+        raise ValueError("Pipe radial coordinate must satisfy 0 <= r <= R.")
 
     G = float(dpdz_neg)
     R = float(H_or_R)
@@ -233,6 +243,8 @@ def solve_2d_duct_bingham_admm(
     lam_y = np.zeros_like(dy)
 
     f_source = np.full((nx, ny), float(dpdz_neg), dtype=float)
+    rate_scale = (abs(float(dpdz_neg)) * float(H_half) / float(eta_p)) if dpdz_neg != 0.0 else 1.0
+    tol_eff = float(tol) * rate_scale
     primal_hist: list[float] = []
     dual_hist: list[float] = []
 
@@ -264,16 +276,17 @@ def solve_2d_duct_bingham_admm(
         dx, dy = dx_new, dy_new
         primal_hist.append(p_res)
         dual_hist.append(d_res)
-        if max(p_res, d_res) < tol:
+        if max(p_res, d_res) < tol_eff:
             break
 
     raw_d = np.hypot(dx, dy)
-    d_mag = np.where(raw_d <= 1e-8, 0.0, raw_d)
+    d_thresh = (rate_scale if dpdz_neg != 0.0 else 0.0) * max(float(tol) * 10.0, 1e-8) if tau_y > 0.0 else 0.0
+    d_mag = np.where(raw_d <= d_thresh, 0.0, raw_d)
     # Integrate velocity over [-H, H]^2 using exact bilinear element average:
     u_pad = np.pad(u, 1, mode="constant", constant_values=0.0)
     u_cell = 0.25 * (u_pad[:-1, :-1] + u_pad[1:, :-1] + u_pad[:-1, 1:] + u_pad[1:, 1:])
     q_flow = float(np.sum(u_cell) * hx * hy)
-    bn = float(tau_y / (dpdz_neg * H_half)) if dpdz_neg > 0.0 else math.inf
+    bn = 0.0 if tau_y == 0.0 else (float(tau_y / (dpdz_neg * H_half)) if dpdz_neg > 0.0 else math.inf)
 
     return {
         "x": x_nodes,
@@ -346,7 +359,7 @@ def solve_saramito_evp_1d(
 
         if k == t.size - 1:
             break
-        dt = float(t[k + 1] - t[k])
+        dt_tot = float(t[k + 1] - t[k])
 
         def _rhs(txx: float, txy: float, t_eval: float) -> tuple[float, float, float]:
             fin = float(forcing_fn(t_eval))
@@ -357,11 +370,17 @@ def solve_saramito_evp_1d(
             d_txy = G0 * gd - (y_fac / lam) * txy
             return d_txx, d_txy, gd
 
-        k1_xx, k1_xy, g1 = _rhs(tau_xx, tau_xy, tk)
-        k2_xx, k2_xy, g2 = _rhs(tau_xx + 0.5 * dt * k1_xx, tau_xy + 0.5 * dt * k1_xy, tk + 0.5 * dt)
-        tau_xx += dt * k2_xx
-        tau_xy += dt * k2_xy
-        strain += dt * g2
+        # Sub-step explicit RK2 whenever dt_tot approaches the explicit RK2 stability boundary (dt * rate > 1.6):
+        stiff_rate = (float(G0) / float(eta_s) if mode == "stress_controlled" else 0.0) + (1.0 / float(lam))
+        n_sub = int(math.ceil(dt_tot * stiff_rate / 0.8)) if dt_tot * stiff_rate > 1.6 else 1
+        h_sub = dt_tot / float(n_sub)
+        for s_i in range(n_sub):
+            ts = tk + s_i * h_sub
+            k1_xx, k1_xy, _ = _rhs(tau_xx, tau_xy, ts)
+            k2_xx, k2_xy, g2 = _rhs(tau_xx + 0.5 * h_sub * k1_xx, tau_xy + 0.5 * h_sub * k1_xy, ts + 0.5 * h_sub)
+            tau_xx += h_sub * k2_xx
+            tau_xy += h_sub * k2_xy
+            strain += h_sub * g2
 
     return {
         "t": t,

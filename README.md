@@ -35,16 +35,16 @@ function that implements each one, and a list of **[suggested references](docs/r
 > their outputs): a stressed sample at rest on a turntable, and the shear stress that a constitutive
 > equation written with a partial time derivative wrongly predicts for it.
 
-> **Status:** version 1.1.0. All 18 lectures are written, each with executed worked solutions.
+> **Status:** version 1.2.0. All 18 lectures are written, each with executed worked solutions.
 
 ## Why this book?
 
 - **No black boxes.** Convected derivatives, the log-conformation decomposition, the semi-implicit
   FENE step, the Rotne–Prager–Yamakawa mobility, the Rolie-Poly and Pom-Pom models, the augmented
-  Lagrangian method for Bingham flow, Brownian configuration fields, a projection solver with
-  DEVSS-G, and dissipative particle dynamics with Lees–Edwards boundaries are each written out in
-  NumPy in the `computational_rheology_applied` package, and each lecture repeats by hand the
-  calculation of a function it uses.
+  Lagrangian method for Bingham flow, Brownian configuration fields, a streamfunction–biharmonic
+  solver with DEVSS-G and cosine-transform pressure recovery, and dissipative particle dynamics with
+  Lees–Edwards boundaries are each written out in NumPy in the `computational_rheology_applied`
+  package, and each lecture repeats by hand the calculation of a function it uses.
 - **Every method is checked.** Each result is compared with something independent: an exact
   solution such as that of Waters and King for the start-up of channel flow, an identity such as
   $N_2/N_1 = -\xi/2$, a limit such as the critical Bingham number of a square duct, or a second
@@ -149,31 +149,36 @@ from computational_rheology_applied import (
 C = np.array([[3.2, 0.9], [0.9, 0.7]])
 L = np.array([[0.0, 2.0], [0.0, 0.0]])
 d = tensors_kinematics.log_conformation_decompose(C, L)
-np.abs(tensors_kinematics.exp_conformation(d["Psi"]) - C).max()                  # 8.9e-16
+np.abs(tensors_kinematics.exp_conformation(d["Psi"]) - C).max()   # 8.9e-16
 
 # the semi-implicit FENE step keeps the connector shorter than sqrt(b) = 6 (Lecture 3)
-brownian_chains.solve_fene_cubic_radial(np.array([10.0, 100.0]), b_ext=36.0, coeff_alpha=0.25)
-                                                                                 # [5.144, 5.952]
+brownian_chains.solve_fene_cubic_radial(
+    np.array([10.0, 100.0]), b_ext=36.0, coeff_alpha=0.25
+)  # [5.144, 5.952]
 
 # the two slowest relaxation times of an 8-bead chain: Rouse, then Zimm (Lecture 5)
 for h_star, hi in ((0.0, False), (0.25, True)):
-    brownian_chains.simulate_rouse_zimm_chain_bd(n_beads=8, h_star=h_star, n_steps=1, n_chains=1,
-                                                 use_hi=hi)["relaxation_modes"][:2]
-                                                                                 # [3.284, 0.854]; [2.827, 0.933]
+    brownian_chains.simulate_rouse_zimm_chain_bd(
+        n_beads=8, h_star=h_star, n_steps=1, n_chains=1, use_hi=hi
+    )["relaxation_modes"][:2]  # [3.284, 0.854]; [2.827, 0.933]
 
 # a non-monotonic flow curve and the rates at its maximum and minimum (Lecture 8)
-curve = shear_banding_instabilities.steady_johnson_segalman_curve(np.linspace(0.1, 10, 50), G0=1.0,
-                                                                  lam=1.0, eta_s=0.05, xi_slip=0.2)
-curve["is_non_monotonic"], curve["spinodal_rates"]                               # True, (1.866, 6.820)
+curve = shear_banding_instabilities.steady_johnson_segalman_curve(
+    np.linspace(0.1, 10, 50), G0=1.0, lam=1.0, eta_s=0.05, xi_slip=0.2
+)
+curve["is_non_monotonic"], curve["spinodal_rates"]   # True, (1.866, 6.820)
 
-# Bingham flow in a square duct below and above the critical Bingham number 0.530 (Lecture 10)
+# Bingham flow in a square duct below and above Bn_crit = 0.530 (Lecture 10)
 for tau_y in (0.32, 0.58):
-    viscoplastic_admm.solve_2d_duct_bingham_admm(nx=24, ny=24, tau_y=tau_y)["flow_rate"]   # 0.1384; 2e-07 (no flow)
+    viscoplastic_admm.solve_2d_duct_bingham_admm(
+        nx=24, ny=24, tau_y=tau_y
+    )["flow_rate"]  # 0.1384; 2e-07 (no flow)
 
 # start-up of channel flow: the centreline velocity overshoots its steady value (Lecture 12)
-w = constants_benchmarks.waters_king_startup_poiseuille(np.array([0.0]), np.linspace(0, 12, 601),
-                                                        eta_s=0.1, eta_p=0.9, lam=1.2)
-w["u_centerline"].max() / w["u_steady"][0]                                       # 1.84
+w = constants_benchmarks.waters_king_startup_poiseuille(
+    np.array([0.0]), np.linspace(0, 12, 601), eta_s=0.1, eta_p=0.9, lam=1.2
+)
+w["u_centerline"].max() / w["u_steady"][0]   # 1.84
 ```
 
 ## What's inside
@@ -215,7 +220,7 @@ w["u_centerline"].max() / w["u_steady"][0]                                      
 | Lecture | Topics | Checked against |
 |---|---|---|
 | [12. Start-up of viscoelastic channel flow: the Waters–King solution and Brownian configuration fields](notebooks/part5_viscoelastic_flow/12_channel_startup_configuration_fields.ipynb) | start-up of plane Poiseuille flow of an Oldroyd-B fluid; Brownian configuration fields and independent ensembles | the Waters–King solution |
-| [13. DEVSS-G stabilization and a coupled two-dimensional log-conformation solver](notebooks/part5_viscoelastic_flow/13_devss_g_two_dimensional_solver.ipynb) | projection and a cosine-transform Poisson solver; the two-dimensional log-conformation step; DEVSS-G; cavity flow | a manufactured solution; plane Poiseuille flow; independence of $\alpha$ |
+| [13. DEVSS-G stabilization and a coupled two-dimensional log-conformation solver](notebooks/part5_viscoelastic_flow/13_devss_g_two_dimensional_solver.ipynb) | streamfunction–biharmonic capacitance and cosine-transform Poisson solvers; the two-dimensional log-conformation step; DEVSS-G; cavity flow (and Chorin projection in Exercise 3) | a manufactured solution; plane Poiseuille flow; independence of $\alpha$ |
 | [14. Viscoelastic cavity flow, constricted channels and the Pakdel–McKinley criterion](notebooks/part5_viscoelastic_flow/14_cavity_flow_pakdel_mckinley.ipynb) | vortex shift in cavity flow; regularized lid; a channel with wavy walls; the Pakdel–McKinley criterion | the Taylor–Couette scaling of Larson, Shaqfeh and Muller |
 
 **Part VI. Suspensions, microrheology and data-driven stress models**
@@ -351,7 +356,7 @@ button on this page (from [`CITATION.cff`](CITATION.cff)), or:
 @software{Wang2026comprheoapplied,
   author  = {Wang, Yanwei},
   title   = {Applied Computational Rheology in {Python}: {Constitutive} Models, {Brownian} Dynamics, Log-Conformation Solvers, Yield-Stress Flow, and Suspensions},
-  version = {1.1.0},
+  version = {1.2.0},
   year    = {2026},
   url     = {https://github.com/ktwyw/computational-rheology-applied}
 }

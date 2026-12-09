@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "computational-rheology-applied"
-version = "1.1.0"
+version = "1.2.0"
 description = "Applied Computational Rheology in Python: constitutive models, Brownian dynamics, log-conformation solvers, yield-stress flow, suspensions, and microrheology in pure NumPy."
 readme = "README.md"
 license = "MIT"

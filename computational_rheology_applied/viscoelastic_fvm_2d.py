@@ -92,11 +92,19 @@ def _log_step_2d_field(
     om_12 = np.where(gap > 1e-6, (lam_2 * m12 + lam_1 * m21) / safe_dl, 0.5 * (m12 - m21))
     comm_12 = np.where(gap > 1e-6, om_12 * (psi_2 - psi_1), m12 + m21)
 
-    # Oldroyd-B relaxation -(C - I) / wi in Psi-eigenbasis: -(1 - 1/lam_i) / wi on diagonal
-    inv_wi = 1.0 / max(float(wi), 1e-6)
-    d1_eig = 2.0 * m11 - (1.0 - 1.0 / lam_1) * inv_wi
-    d2_eig = 2.0 * m22 - (1.0 - 1.0 / lam_2) * inv_wi
-    d12_eig = comm_12
+    # Oldroyd-B relaxation -(C - I) / wi in Psi-eigenbasis: -(1 - 1/lam_i) / wi on diagonal.
+    # For very small wi < 2*dt, multiply by the exact exponential integrating factor phi(z) = (1 - exp(-z))/z
+    # with z = dt / wi so explicit stepping stays smooth and stable all the way to wi -> 0+:
+    wi_f = max(float(wi), 1e-30)
+    inv_wi = 1.0 / wi_f
+    if wi_f < 2.0 * float(dt):
+        z_rel = float(dt) * inv_wi
+        phi_rel = (1.0 - math.exp(-min(z_rel, 700.0))) / z_rel
+    else:
+        phi_rel = 1.0
+    d1_eig = phi_rel * (2.0 * m11 - (1.0 - 1.0 / lam_1) * inv_wi)
+    d2_eig = phi_rel * (2.0 * m22 - (1.0 - 1.0 / lam_2) * inv_wi)
+    d12_eig = phi_rel * comm_12
 
     # Rotate source back to Cartesian: R @ [[d1, d12], [d12, d2]] @ R^T:
     src_xx = (ct**2) * d1_eig + (st**2) * d2_eig - 2.0 * ct * st * d12_eig
@@ -151,7 +159,10 @@ def solve_1d_channel_viscoelastic_startup(
     b_fene: float = 50.0,
     seed: int = 42,
 ) -> dict:
-    """Start-up of channel flow with the Oldroyd-B equation, Brownian configuration fields, or independent ensembles (CONNFFESSIT)."""
+    """Start-up of channel flow with the Oldroyd-B equation, Brownian configuration fields, or independent ensembles (CONNFFESSIT).
+
+    In the stochastic methods, 2-D shear-plane connectors ``(Q_x, Q_y)`` are evolved in each cell.
+    """
     if (
         ny < 8
         or n_fields < 2
@@ -198,11 +209,11 @@ def solve_1d_channel_viscoelastic_startup(
         # Configuration ensemble Q of shape (ny, n_fields, 2) for (Qx, Qy):
         if "bcf" in method:
             # Hulsen (1997) BCF: identical initial antithetic ensemble across all spatial cells
-            n_half = max(1, n_fields // 2)
+            n_half = n_fields // 2
             q_half = rng.normal(0.0, 1.0, size=(1, n_half, 2))
             q0 = np.concatenate([q_half, -q_half], axis=1)
             if q0.shape[1] < n_fields:
-                q0 = np.concatenate([q0, np.zeros((1, n_fields - q0.shape[1], 2))], axis=1)
+                q0 = np.concatenate([q0, rng.normal(0.0, 1.0, size=(1, n_fields - q0.shape[1], 2))], axis=1)
             if method == "bcf_fene":
                 q0 *= math.sqrt(b_fene / (b_fene + 4.0))
                 n0 = np.linalg.norm(q0, axis=2, keepdims=True)
@@ -217,7 +228,8 @@ def solve_1d_channel_viscoelastic_startup(
         tau_yy = np.zeros(ny, dtype=float)
 
     u_center_hist = np.zeros(n_steps + 1, dtype=float)
-    mid_idx = ny // 2
+    mid_lo = ny // 2
+    mid_hi = (ny + 1) // 2
 
     for k in range(n_steps):
         # Advance momentum: rho * (u^{n+1} - u^n)/dt = dpdx_neg + eta_s * u_yy^{n+1} + d(tau_xy)/dy
@@ -264,12 +276,11 @@ def solve_1d_channel_viscoelastic_startup(
                 )
                 Q[:, :, 0] = Qx_new
                 Q[:, :, 1] = Qy_new
-                # Antithetic-mean centering removes 0-mean drift and computes exact Kramers virial G0*(<Qx Qy>):
-                Qx_c = Q[:, :, 0] - np.mean(Q[:, :, 0], axis=1, keepdims=True)
-                Qy_c = Q[:, :, 1] - np.mean(Q[:, :, 1], axis=1, keepdims=True)
-                tau_xy = G0 * np.mean(Qx_c * Qy_c, axis=1)
-                tau_xx = G0 * (np.mean(Qx_c**2, axis=1) - 1.0)
-                tau_yy = G0 * (np.mean(Qy_c**2, axis=1) - 1.0)
+                # Direct second-moment Kramers virial G0*(<Q_i Q_j> - delta_ij) is unbiased for every n_fields >= 2
+                # (avoiding the (n_fields - 1)/n_fields sample-mean centering bias in small CONNFFESSIT ensembles):
+                tau_xy = G0 * np.mean(Q[:, :, 0] * Q[:, :, 1], axis=1)
+                tau_xx = G0 * (np.mean(Q[:, :, 0] ** 2, axis=1) - 1.0)
+                tau_yy = G0 * (np.mean(Q[:, :, 1] ** 2, axis=1) - 1.0)
             else:
                 # BCF FENE via Ottinger exact cubic radial step:
                 r2 = np.sum(Q**2, axis=2, keepdims=True)
@@ -286,7 +297,7 @@ def solve_1d_channel_viscoelastic_startup(
                 tau_xx = G0 * (np.mean((Q[:, :, 0] ** 2) * f_new, axis=1) - 1.0)
                 tau_yy = G0 * (np.mean((Q[:, :, 1] ** 2) * f_new, axis=1) - 1.0)
 
-        u_center_hist[k + 1] = float(u[mid_idx])
+        u_center_hist[k + 1] = 0.5 * float(u[mid_lo] + u[mid_hi])
 
     # Measure high-frequency spatial roughness ||d^2(tau_xy)/dy^2||_2 of stress profile:
     d2_tau = (tau_xy[2:] - 2.0 * tau_xy[1:-1] + tau_xy[:-2]) / (dy**2)
@@ -314,7 +325,10 @@ def solve_2d_viscoelastic_cavity(
     dt: float = 0.008,
     regularized_lid: bool = True,
 ) -> dict:
-    """Lid-driven cavity flow of an Oldroyd-B fluid in two dimensions, with the log-conformation formulation and DEVSS-G."""
+    """Lid-driven cavity flow of an Oldroyd-B fluid in two dimensions, via quasi-steady streamfunction-biharmonic capacitance with DEVSS-G, log-conformation transport, and cosine-transform Neumann pressure recovery.
+
+    Note: ``trC = C_xx + C_yy`` is the in-plane 2-D conformation trace (equal to 2 at rest).
+    """
     if (
         nx < 10
         or ny < 10
@@ -378,7 +392,7 @@ def solve_2d_viscoelastic_cavity(
         g_bnd = c_inv @ (rhs_lid_g - _trace_thom(psi_0))
         return _idst1_2d(_dst1_2d(curl_rhs + _pack_bc(g_bnd)) / eig_bih), g_bnd
 
-    is_ve = (wi > 1e-6) and (beta_s < 1.0)
+    is_ve = (wi > 0.0) and (beta_s < 1.0)
     visc_eff = float(beta_s + alpha_devss * (1.0 - beta_s)) if is_ve else 1.0
     Psi_xx = np.zeros((nx, ny), dtype=float)
     Psi_yy = np.zeros((nx, ny), dtype=float)
@@ -515,7 +529,7 @@ def solve_2d_wavy_contraction_channel(
     n_steps: int = 260,
     dt: float = 0.005,
 ) -> dict:
-    """Log-conformation solution in a periodic channel with wavy walls and a prescribed velocity field; returns N1 and the Pakdel-McKinley number M(x, y)."""
+    """Log-conformation solution in a periodic channel with wavy walls and a prescribed lubrication velocity field; returns N1, the 2-D in-plane trace trC (= 2 at rest), and the Pakdel-McKinley number M(x, y) (using N1 as the tensile normal-stress proxy)."""
     if (
         nx < 12
         or ny < 8
@@ -568,13 +582,13 @@ def solve_2d_wavy_contraction_channel(
     C_xy = np.zeros((nx, ny), dtype=float)
     v_mapped = np.zeros_like(v)  # Because d(eta)/dt = (v - u * eta * H') / H == 0, advection is purely along constant-eta streamlines
 
-    if wi > 1e-6:
+    if wi > 0.0:
         for _ in range(n_steps):
             Psi_xx, Psi_yy, Psi_xy, C_xx, C_yy, C_xy = _log_step_2d_field(
                 Psi_xx, Psi_yy, Psi_xy, u, v_mapped, du_dx, du_dy, dv_dx, dv_dy, hx, 1.0, dt, wi=wi, periodic_x=True
             )
 
-    g_mod = (1.0 - float(beta_s)) / max(float(wi), 1e-6) if wi > 1e-6 else 0.0
+    g_mod = (1.0 - float(beta_s)) / float(wi) if wi > 0.0 else 0.0
     tau_xx = g_mod * (C_xx - 1.0)
     tau_yy = g_mod * (C_yy - 1.0)
     tau_xy = g_mod * C_xy
@@ -582,9 +596,10 @@ def solve_2d_wavy_contraction_channel(
     tr_c = C_xx + C_yy
 
     # Exact streamline curvature kappa = |y_s''(x)| / (1 + (y_s'(x))^2)^(3/2) for y_s(x) = eta * H(x):
+    # Where kappa == 0 (straight slit constriction_eps == 0, or symmetric centreline eta == 0), R = +inf -> M == 0:
     slope_s = eta_norm * dH_dx[:, None]
     kappa = np.abs(eta_norm * d2H_dx2[:, None]) / ((1.0 + slope_s**2) ** 1.5)
-    r_curv = 1.0 / np.maximum(kappa, 1e-3)
+    r_curv = np.where(kappa > 1e-15, 1.0 / np.where(kappa > 1e-15, kappa, 1.0), np.inf)
     speed = np.hypot(u, v)
     gdot_mag = np.sqrt(2.0 * (du_dx**2 + dv_dy**2) + (du_dy + dv_dx) ** 2)
     pm = pakdel_mckinley_criterion(speed, r_curv, lam=wi, tau_11=np.maximum(n1_field, 0.0), eta0_shear_rate=gdot_mag)
