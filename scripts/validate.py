@@ -45,7 +45,7 @@ def check_true(sec: str, desc: str, cond: bool, computed_str: str, expected_str:
 # 1. Benchmarks, Waters-King Shear Waves & list of 24 models and methods (20 checks)
 # ==============================================================================
 SEC1 = "Parameter sets, the Waters–King solution and the list of models and methods"
-check_true(SEC1, "Package version is 1.2.0", computational_rheology_applied.__version__ == "1.2.0", computational_rheology_applied.__version__, "1.2.0")
+check_true(SEC1, "Package version is 1.3.0", computational_rheology_applied.__version__ == "1.3.0", computational_rheology_applied.__version__, "1.3.0")
 check_close(SEC1, "Six parameter sets are defined", float(len(constants_benchmarks.BENCHMARK_FLUIDS_DB)), 6.0)
 check_close(SEC1, r"Critical Bingham number of the square duct equals $2/(2+\sqrt{\pi})$ (Mosolov and Miasnikov)", constants_benchmarks.MOSOLOV_SQUARE_DUCT_BN_CRIT, 2.0 / (2.0 + math.sqrt(math.pi)))
 check_true(SEC1, "Critical Bingham number of the square duct lies below that of the plane channel, 1", 0.53 < constants_benchmarks.MOSOLOV_SQUARE_DUCT_BN_CRIT < 0.531, f"{constants_benchmarks.MOSOLOV_SQUARE_DUCT_BN_CRIT:.6f}", "In (0.530, 0.531)")
@@ -69,7 +69,8 @@ t_wk = np.linspace(0.0, 20.0, 321)
 wk_el = constants_benchmarks.waters_king_startup_poiseuille(y_wk, t_wk, dpdx_neg=2.0, H_half=1.0, rho=1.0, eta_s=0.1, eta_p=0.9, lam=1.2)
 wk_newt = constants_benchmarks.waters_king_startup_poiseuille(y_wk, t_wk, dpdx_neg=2.0, H_half=1.0, rho=1.0, eta_s=0.1, eta_p=0.9, lam=0.0)
 
-check_close(SEC1, "Waters–King solution starts from rest", float(np.max(np.abs(wk_el["u_yt"][0]))), 0.0)
+wk_scaled = constants_benchmarks.waters_king_startup_poiseuille(y_wk, t_wk, dpdx_neg=2e-12, H_half=1.0, rho=1e-12, eta_s=1e-13, eta_p=9e-13, lam=1.2)
+check_close(SEC1, "Waters–King solution is invariant under density/viscosity unit rescaling ($10^{-12}$)", float(np.max(np.abs(wk_scaled["u_yt"] - wk_el["u_yt"]))), 0.0, atol=1e-11)
 check_close(SEC1, "Waters–King solution satisfies no slip at both walls at all times", float(np.max(np.abs(wk_el["u_yt"][:, [0, -1]]))), 0.0)
 check_close(SEC1, r"Waters–King steady centreline velocity equals $G_p H^2/(2\eta_0)$", wk_el["u_centerline_steady"], 1.0)
 check_close(SEC1, "Waters–King profile tends to the Poiseuille parabola at long times", float(np.max(np.abs(wk_el["u_yt"][-1] - wk_el["u_steady"]))), 0.0, atol=1e-4)
@@ -151,18 +152,20 @@ t_coarse = np.linspace(0.0, 4.0, 9)  # dt = 0.5 -> direct Euler overshoots relax
 L_step_cess = lambda tv: L_el_stiff if tv < 1.0 else -1.8 * L_el_stiff
 eul_stiff = tensors_kinematics.integrate_homogeneous_constitutive(L_step_cess, np.linspace(0.0, 3.0, 7), lam=0.22, eta_p=1.0, formulation="direct_euler")
 log_stiff = tensors_kinematics.integrate_homogeneous_constitutive(L_step_cess, np.linspace(0.0, 3.0, 7), lam=0.22, eta_p=1.0, formulation="log_psi")
+log_fine_ref = tensors_kinematics.integrate_homogeneous_constitutive(L_step_cess, np.linspace(0.0, 3.0, 601), lam=0.22, eta_p=1.0, formulation="log_psi")
+stiff_rel_err = float(np.linalg.norm(log_stiff["C_hist"][-1] - log_fine_ref["C_hist"][-1]) / np.linalg.norm(log_fine_ref["C_hist"][-1]))
 check_true(SEC2, "Direct Euler update with a large step loses positive definiteness in extensional reversal", eul_stiff["blew_up"] or eul_stiff["min_det_C"] <= 0.0, f"min_det={eul_stiff['min_det_C']:.3e}", "≤ 0")
-check_true(SEC2, r"Log-conformation update with the same step keeps $\det\mathbf{C} > 0$", (not log_stiff["blew_up"]) and log_stiff["min_det_C"] > 0.0, f"min_det={log_stiff['min_det_C']:.3e}", "> 0 (unconditional SPD)")
+check_true(SEC2, r"Log-conformation update with the same step keeps $\det\mathbf{C} > 0$ and matches fine-grid reference", (not log_stiff["blew_up"]) and log_stiff["min_det_C"] > 0.0 and stiff_rel_err < 1e-2, f"min_det={log_stiff['min_det_C']:.3e}, err={stiff_rel_err:.2e}", "> 0 & err < 1%")
 
 # ==============================================================================
 # 3. Semi-Implicit FENE Brownian Dynamics, Control Variates & RPY Chains (20 checks)
 # ==============================================================================
 SEC3 = "Brownian dynamics of dumbbells, control variates and chains with hydrodynamic interaction"
-y_test = np.array([0.0, 0.5, 3.0, 25.0, 500.0])
+y_test = np.array([0.0, 0.5, 3.0, 25.0, 500.0, 1.0e6])
 r_sol = brownian_chains.solve_fene_cubic_radial(y_test, b_ext=49.0, coeff_alpha=0.2)
-res_cubic = r_sol * (1.0 + 0.2 / (1.0 - (r_sol**2) / 49.0)) - y_test
-check_close(SEC3, "Closed-form root of the FENE cubic (Öttinger) satisfies the equation to $10^{-11}$", float(np.max(np.abs(res_cubic))), 0.0, atol=1e-11)
-check_true(SEC3, r"Root of the FENE cubic lies in $[0, \sqrt{b})$ up to $Y = 500$", bool(np.all((r_sol >= 0.0) & (r_sol < 7.0))), f"max_R={np.max(r_sol):.6f} < 7.0", "< sqrt(b)")
+res_cubic = (r_sol * (1.0 + 0.2 / (1.0 - (r_sol**2) / 49.0)) - y_test) / np.maximum(y_test, 1.0)
+check_close(SEC3, "Safeguarded root of the FENE cubic (Öttinger) satisfies the equation to $10^{-10}$", float(np.max(np.abs(res_cubic))), 0.0, atol=1e-10)
+check_true(SEC3, r"Root of the FENE cubic lies in $[0, \sqrt{b})$ up to $Y = 10^6$", bool(np.all((r_sol >= 0.0) & (r_sol < 7.0))), f"max_R={np.max(r_sol):.6f} < 7.0", "< sqrt(b)")
 check_close(SEC3, "Root of the FENE cubic at $Y = 0$ is 0", float(r_sol[0]), 0.0)
 
 t_bd = np.linspace(0.0, 3.0, 61)
@@ -190,8 +193,8 @@ check_true(SEC3, "FENE dumbbells have $N_1 > 0$ in steady shear", bd_f4["N1"][-1
 
 # Uniaxial elongation above coil-stretch threshold Wi_ext = 1.0 > 0.5:
 L_ext1 = np.diag([1.0, -0.5, -0.5])
-bd_ext = brownian_chains.simulate_dumbbell_bd(lambda _t: L_ext1, np.linspace(0.0, 5.0, 101), model="fene", b_ext=30.0, n_trajectories=800, control_variate=False, seed=9)
-check_true(SEC3, r"FENE dumbbells reach a finite steady stretch above $\mathrm{Wi}_{\mathrm{ext}} = 0.5$", 10.0 < bd_ext["mean_Q2"][-1] < 30.0, f"<Q^2>={bd_ext['mean_Q2'][-1]:.2f}", "In (10, 30)")
+bd_ext = brownian_chains.simulate_dumbbell_bd(lambda _t: L_ext1, np.linspace(0.0, 5.0, 101), model="fene", b_ext=30.0, n_trajectories=800, control_variate=True, seed=9)
+check_true(SEC3, r"FENE dumbbells reach a finite steady stretch above $\mathrm{Wi}_{\mathrm{ext}} = 0.5$", np.isfinite(bd_ext["N1"][-1]) and 10.0 < bd_ext["mean_Q2"][-1] < 30.0, f"<Q^2>={bd_ext['mean_Q2'][-1]:.2f}", "In (10, 30)")
 
 bd_wlc = brownian_chains.simulate_dumbbell_bd(lambda _t: L_w4, np.linspace(0.0, 2.0, 41), model="wlc", b_ext=25.0, n_trajectories=600, seed=3)
 check_true(SEC3, "Worm-like-chain dumbbells (Marko–Siggia force) stay below full extension with positive shear stress", bd_wlc["tau_xy"][-1] > 0.2 and float(np.max(bd_wlc["mean_Q2"])) < 25.0, f"tau={bd_wlc['tau_xy'][-1]:.2f}", "Bounded WLC")
@@ -217,7 +220,7 @@ rz_rouse = brownian_chains.simulate_rouse_zimm_chain_bd(n_beads=8, h_star=0.0, s
 rz_zimm = brownian_chains.simulate_rouse_zimm_chain_bd(n_beads=8, h_star=0.25, shear_rate=0.5, n_steps=120, n_chains=30, use_hi=True, seed=4)
 check_close(SEC3, r"Longest Rouse time of an 8-bead chain equals $1/[8\sin^2(\pi/16)]$", float(rz_rouse["relaxation_modes"][0]), 1.0 / (8.0 * (math.sin(math.pi / 16.0) ** 2)))
 check_true(SEC3, "Hydrodynamic interaction shortens the longest relaxation time", float(rz_zimm["relaxation_modes"][0]) < float(rz_rouse["relaxation_modes"][0]), f"Zimm={rz_zimm['relaxation_modes'][0]:.2f} < Rouse={rz_rouse['relaxation_modes'][0]:.2f}", "tau_Zimm < tau_Rouse")
-check_true(SEC3, "Mobility matrix stays positive definite in every step of the Zimm simulation", rz_zimm["spd_preserved"] and rz_zimm["min_mobility_eig"] > 0.0, "spd_preserved=True", "True")
+check_true(SEC3, "Mobility matrix stays positive definite and chains maintain positive size in Zimm simulation", rz_zimm["spd_preserved"] and rz_zimm["min_mobility_eig"] > 0.0 and rz_zimm["rg2_mean"] > 1.0 and rz_zimm["intrinsic_stress_xy"] > 0.0, f"spd=True, Rg2={rz_zimm['rg2_mean']:.2f}", "SPD & physical Rg2")
 
 # ==============================================================================
 # 4. Peterlin FENE-P/CR, Rolie-Poly CCR & Branched Pom-Pom Melts (20 checks)
@@ -384,7 +387,7 @@ admm_sub = viscoplastic_admm.solve_2d_duct_bingham_admm(nx=44, ny=44, H_half=1.0
 admm_sup = viscoplastic_admm.solve_2d_duct_bingham_admm(nx=44, ny=44, H_half=1.0, dpdz_neg=1.0, tau_y=0.57, eta_p=1.0, r_aug=1.2, max_iter=600, tol=1e-10)
 
 check_close(SEC6, r"Augmented Lagrangian solver at $\tau_y = 0$ matches the series flow rate of the square duct (0.5623) to 0.2 %", admm_0["flow_rate"], boussinesq_q, rtol=2e-3)
-check_true(SEC6, "Augmented Lagrangian solver at Bn = 0.32 converges in both residuals", float(admm_mid["primal_res_hist"][-1]) < 1e-4, f"res={admm_mid['primal_res_hist'][-1]:.2e}", "< 1e-4")
+check_true(SEC6, "Augmented Lagrangian solver at Bn = 0.32 converges in both primal and dual residuals", float(admm_mid["primal_res_hist"][-1]) < 1e-4 and float(admm_mid["dual_res_hist"][-1]) < 1e-4, f"p={admm_mid['primal_res_hist'][-1]:.2e}, d={admm_mid['dual_res_hist'][-1]:.2e}", "< 1e-4")
 check_true(SEC6, "Strain rate is zero in the central plug", bool(admm_mid["unyielded_mask"][22, 22]), "Zero in the plug", "Exact plug")
 check_true(SEC6, "All four corners of the duct are stagnant", bool(admm_mid["unyielded_mask"][0, 0] and admm_mid["unyielded_mask"][-1, -1] and admm_mid["unyielded_mask"][0, -1] and admm_mid["unyielded_mask"][-1, 0]), "4 corners unyielded", "Stagnant corners")
 check_true(SEC6, "Velocity field has the symmetry of the square", float(np.max(np.abs(admm_mid["u"] - admm_mid["u"].T))) < 1e-12, "Symmetric", "4-fold symmetric")
@@ -449,10 +452,10 @@ check_true(SEC7, r"$\operatorname{tr}\mathbf{C}$ is largest under the lid (above
 check_true(SEC7, "Cavity residual falls by more than 10 times", cav_wi["residual_hist"][-1] < 0.1 * cav_wi["residual_hist"][0], f"{cav_wi['residual_hist'][0]:.2e}->{cav_wi['residual_hist'][-1]:.2e}", "Converging")
 check_true(SEC7, "Stream function has a negative minimum in the primary vortex", float(np.min(cav_wi["streamfunction"])) < -0.02, f"psi_min={np.min(cav_wi['streamfunction']):.4f}", "< -0.02")
 
-# 2-D Wavy/Constricted Channel checks:
-wavy_0 = viscoelastic_fvm_2d.solve_2d_wavy_contraction_channel(nx=36, ny=20, constriction_eps=0.30, wi=0.0, beta_s=0.4)
-wavy_wi = viscoelastic_fvm_2d.solve_2d_wavy_contraction_channel(nx=36, ny=20, constriction_eps=0.30, wi=1.2, beta_s=0.4, n_steps=260, dt=0.005)
-wavy_flat = viscoelastic_fvm_2d.solve_2d_wavy_contraction_channel(nx=36, ny=20, constriction_eps=0.0, wi=1.2, beta_s=0.4, n_steps=200, dt=0.005)
+# 2-D Wavy/Constricted Channel checks (odd ny = 21 places column 10 strictly on centreline y = 0):
+wavy_0 = viscoelastic_fvm_2d.solve_2d_wavy_contraction_channel(nx=36, ny=21, constriction_eps=0.30, wi=0.0, beta_s=0.4)
+wavy_wi = viscoelastic_fvm_2d.solve_2d_wavy_contraction_channel(nx=36, ny=21, constriction_eps=0.30, wi=1.2, beta_s=0.4, n_steps=260, dt=0.005)
+wavy_flat = viscoelastic_fvm_2d.solve_2d_wavy_contraction_channel(nx=36, ny=21, constriction_eps=0.0, wi=1.2, beta_s=0.4, n_steps=200, dt=0.005)
 
 check_close(SEC7, r"Newtonian wavy channel has $N_1 = 0$ and $\mathcal{M} = 0$", float(np.max(np.abs(wavy_0["N1_field"])) + np.max(wavy_0["pakdel_M_field"])), 0.0)
 check_true(SEC7, r"Viscoelastic wavy channel has $N_1 > 0.5$ and $\operatorname{tr}\mathbf{C} > 2.5$", float(np.max(wavy_wi["trC_field"])) > 2.5 and float(np.max(wavy_wi["N1_field"])) > 0.5, f"max_trC={np.max(wavy_wi['trC_field']):.2f}", "> 2.5")
@@ -471,7 +474,7 @@ check_true(SEC7, "`solve_2d_viscoelastic_cavity` rejects a grid that is too smal
 check_true(SEC7, r"Straight channel ($\varepsilon = 0$) gives profiles that do not change along $x$", float(np.std(wavy_flat["trC_field"][:, 3])) < 1e-3, "Uniform in x", "Periodic invariance")
 corner_u = float(np.max(np.abs(cav_wi["u"][[0, -1], -1])))
 check_true(SEC7, "Lid velocity of the regularized cavity stays small near the corners", corner_u < 0.25, f"corner_u={corner_u:.3f}", "< 0.25")
-check_true(SEC7, "Vertical velocity on the centreline of the wavy channel is zero by symmetry", float(np.max(np.abs(0.5 * (wavy_wi["v"][:, 9] + wavy_wi["v"][:, 10])))) < 1e-12, "v(x, 0) = 0", "Midplane symmetry")
+check_true(SEC7, r"Centreline ($y = 0$) of the wavy channel has $v = 0$ and $\mathcal{M} = 0$", float(np.max(np.abs(wavy_wi["v"][:, 10]))) < 1e-12 and float(np.max(wavy_wi["pakdel_M_field"][:, 10])) == 0.0, "v=0, M=0 on y=0", "Exact symmetry")
 
 # ==============================================================================
 # 8. Lees-Edwards DPD Shear & Frictional Suspension DST (20 checks)
@@ -519,7 +522,7 @@ susp_smooth = mesoscopic_suspensions_dpd.simulate_frictional_suspension_2d(rates
 check_true(SEC8, r"Frictional suspension ($\mu = 1$) thickens sharply above the repulsive stress", susp_fric["dst_jump_ratio"] > 1.35, f"jump={susp_fric['dst_jump_ratio']:.2f}x", "> 1.35x")
 check_true(SEC8, r"Friction ($\mu = 1$) gives more thickening than lubrication alone ($\mu = 0$)", susp_fric["dst_jump_ratio"] > susp_smooth["dst_jump_ratio"] and float(susp_fric["viscosity_rel"][-1]) > float(susp_smooth["viscosity_rel"][-1]), f"mu=1:{susp_fric['viscosity_rel'][-1]:.2f} > mu=0:{susp_smooth['viscosity_rel'][-1]:.2f}", "Friction drives DST")
 check_true(SEC8, "Fraction of frictional contacts grows with the shear rate", float(susp_fric["frictional_contact_fraction"][-1]) > float(susp_fric["frictional_contact_fraction"][0]), f"{susp_fric['frictional_contact_fraction'][0]:.2f}->{susp_fric['frictional_contact_fraction'][-1]:.2f}", "Stress-activated contacts")
-check_true(SEC8, r"2-D suspension viscosity exceeds the 2-D Einstein bound $1 + 2\phi$", float(np.min(susp_fric["viscosity_rel"])) > 1.0 + 2.0 * 0.80, f"min_eta_r={np.min(susp_fric['viscosity_rel']):.2f}", "> 2.60")
+check_true(SEC8, r"Frictionless 2-D suspension ($\mu = 0$) is rate-invariant and exceeds the 2-D Einstein bound $1 + 2\phi$", math.isclose(susp_smooth["dst_jump_ratio"], 1.0, rel_tol=1e-12) and float(np.min(susp_smooth["viscosity_rel"])) > 1.0 + 2.0 * 0.80, f"jump={susp_smooth['dst_jump_ratio']:.4f}, min_eta_r={np.min(susp_smooth['viscosity_rel']):.2f}", "jump=1 & > 2.60")
 
 le_guard = False
 try:

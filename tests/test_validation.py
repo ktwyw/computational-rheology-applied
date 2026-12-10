@@ -30,7 +30,7 @@ from computational_rheology_applied import (
 
 class AppliedCompRheoValidationTest(unittest.TestCase):
     def test_00_frame_indifference_and_convected_derivatives(self) -> None:
-        self.assertEqual(computational_rheology_applied.__version__, "1.2.0")
+        self.assertEqual(computational_rheology_applied.__version__, "1.3.0")
         A = np.array([[2.0, 0.4], [0.4, 1.2]])
         L = np.array([[0.1, 1.5], [-0.2, -0.1]])
         dA = np.array([[0.2, -0.1], [-0.1, 0.1]])

@@ -16,7 +16,7 @@ import hashlib
 import sys
 from pathlib import Path
 
-if hasattr(asyncio, "WindowsSelectorEventLoopPolicy"):
+if sys.version_info < (3, 14) and hasattr(asyncio, "WindowsSelectorEventLoopPolicy"):
     asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -51,7 +51,7 @@ except ImportError:
             break
     else:                 # on Google Colab: install from GitHub
         subprocess.run([sys.executable, "-m", "pip", "install", "-q",
-                        "git+https://github.com/ktwyw/computational-rheology-applied.git@v1.2.0"], check=True)
+                        "git+https://github.com/ktwyw/computational-rheology-applied.git@main"], check=True)
     import computational_rheology_applied
 
 import inspect

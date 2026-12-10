@@ -23,15 +23,15 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from computational_rheology_applied.constants_benchmarks import RHEO_ATLAS_DB  # noqa: E402
-from computational_rheology_applied.plotting import PALETTE, use_style  # noqa: E402
+from computational_rheology_applied.plotting import COLORS, use_style  # noqa: E402
 
 PARTS = {
-    "I": ("Kinematics and conformation", PALETTE["blue"]),
-    "II": ("Brownian dynamics", PALETTE["teal"]),
-    "III": ("Closures, tubes, banding", PALETTE["orange"]),
-    "IV": ("Yield stress", PALETTE["purple"]),
-    "V": ("Viscoelastic flow", PALETTE["red"]),
-    "VI": ("Suspensions, microrheology", PALETTE["green"]),
+    "I": ("Kinematics and conformation", COLORS["cobalt"]),
+    "II": ("Brownian dynamics", COLORS["cerulean"]),
+    "III": ("Closures, tubes, banding", COLORS["vermilion"]),
+    "IV": ("Yield stress", COLORS["plum"]),
+    "V": ("Viscoelastic flow", COLORS["crimson"]),
+    "VI": ("Suspensions, microrheology", COLORS["indigo"]),
 }
 N_COLS, TILE_W, TILE_H, GAP = 4, 3.0, 1.18, 0.14
 

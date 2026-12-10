@@ -27,7 +27,7 @@ __all__ = [
     "plotting",
 ]
 
-__version__ = "1.2.0"
+__version__ = "1.3.0"
 
 _PLOTTING_EXPORTS = {"PALETTE", "use_style", "panel_label", "label_panels", "log_ticks"}
 

@@ -1,9 +1,9 @@
 cff-version: 1.2.0
 message: "If you use this material, please cite it as below."
 type: software
-title: "Applied Computational Rheology in Python: Constitutive Models, Brownian Dynamics, Log-Conformation Solvers, Yield-Stress Flow, and Suspensions"
-version: 1.2.0
-date-released: "2026-12-09"
+title: "Computational Rheology: Applied"
+version: 1.3.0
+date-released: "2026-12-10"
 authors:
   - family-names: Wang
     given-names: Yanwei
@@ -26,11 +26,11 @@ keywords:
   - non-Newtonian flow
   - education
 abstract: >-
-  An open book of 36 executed Jupyter notebooks, with a pure-NumPy package
-  (computational_rheology_applied), on applied computational rheology: frame
-  indifference and convected derivatives; the conformation tensor and the
-  log-conformation formulation; Brownian dynamics of FENE dumbbells and of
-  bead-spring chains with hydrodynamic interaction; FENE-P, Rolie-Poly and
+  Volume II of the Computational Rheology Trilogy: an open book of 36 executed
+  Jupyter notebooks, with a pure-NumPy package (computational_rheology_applied),
+  covering frame indifference and convected derivatives; the conformation tensor
+  and the log-conformation formulation; Brownian dynamics of FENE dumbbells and
+  of bead-spring chains with hydrodynamic interaction; FENE-P, Rolie-Poly and
   Pom-Pom models; shear banding; Bingham flow with the augmented Lagrangian
   method and the Saramito model; start-up of viscoelastic channel flow with
   Brownian configuration fields; a two-dimensional log-conformation solver;

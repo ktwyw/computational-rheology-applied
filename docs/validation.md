@@ -8,7 +8,7 @@ This file is written by `python scripts/validate.py`, which needs only NumPy.
 
 | # | Check | Computed | Expected | Status |
 |---:|---|---|---|---|
-| 1 | Package version is 1.2.0 | `1.2.0` | `1.2.0` | **PASS** |
+| 1 | Package version is 1.3.0 | `1.3.0` | `1.3.0` | **PASS** |
 | 2 | Six parameter sets are defined | `6` | `6 (rtol=1.0e-09)` | **PASS** |
 | 3 | Critical Bingham number of the square duct equals $2/(2+\sqrt{\pi})$ (Mosolov and Miasnikov) | `0.5301589` | `0.5301589 (rtol=1.0e-09)` | **PASS** |
 | 4 | Critical Bingham number of the square duct lies below that of the plane channel, 1 | `0.530159` | `In (0.530, 0.531)` | **PASS** |
@@ -16,7 +16,7 @@ This file is written by `python scripts/validate.py`, which needs only NumPy.
 | 6 | Entries of the list are numbered 1 to 24 | `1..24` | `1..24` | **PASS** |
 | 7 | Every entry of the list names a function that exists in the package | `24` | `24 (rtol=1.0e-09)` | **PASS** |
 | 8 | The list covers all six parts | `I,II,III,IV,V,VI` | `I..VI` | **PASS** |
-| 9 | Waters–King solution starts from rest | `0` | `0 (rtol=1.0e-09)` | **PASS** |
+| 9 | Waters–King solution is invariant under density/viscosity unit rescaling ($10^{-12}$) | `4.4408921e-16` | `0 (rtol=1.0e-09)` | **PASS** |
 | 10 | Waters–King solution satisfies no slip at both walls at all times | `0` | `0 (rtol=1.0e-09)` | **PASS** |
 | 11 | Waters–King steady centreline velocity equals $G_p H^2/(2\eta_0)$ | `1` | `1 (rtol=1.0e-09)` | **PASS** |
 | 12 | Waters–King profile tends to the Poiseuille parabola at long times | `2.7379689e-05` | `0 (rtol=1.0e-09, atol=1.0e-04)` | **PASS** |
@@ -33,11 +33,11 @@ This file is written by `python scripts/validate.py`, which needs only NumPy.
 
 | # | Check | Computed | Expected | Status |
 |---:|---|---|---|---|
-| 1 | Upper-convected derivative is frame indifferent (error below $10^{-12}$) | `err=8.37e-16` | `< 1e-10` | **PASS** |
-| 2 | Lower-convected derivative is frame indifferent | `err=1.20e-15` | `< 1e-10` | **PASS** |
-| 3 | Jaumann derivative is frame indifferent | `err=7.70e-16` | `< 1e-10` | **PASS** |
-| 4 | Gordon–Schowalter derivative ($\xi = 0.35$) is frame indifferent | `err=5.69e-16` | `< 1e-10` | **PASS** |
-| 5 | Partial time derivative is not frame indifferent | `err=6.32` | `not frame indifferent` | **PASS** |
+| 1 | Upper-convected derivative is frame indifferent (error below $10^{-12}$) | `err=1.12e-15` | `< 1e-10` | **PASS** |
+| 2 | Lower-convected derivative is frame indifferent | `err=1.16e-15` | `< 1e-10` | **PASS** |
+| 3 | Jaumann derivative is frame indifferent | `err=9.59e-16` | `< 1e-10` | **PASS** |
+| 4 | Gordon–Schowalter derivative ($\xi = 0.35$) is frame indifferent | `err=1.00e-15` | `< 1e-10` | **PASS** |
+| 5 | Partial time derivative is not frame indifferent | `err=5.10` | `not frame indifferent` | **PASS** |
 | 6 | Gordon–Schowalter derivative at $\xi = 0$ equals the upper-convected derivative | `0` | `0 (rtol=1.0e-09)` | **PASS** |
 | 7 | Gordon–Schowalter derivative at $\xi = 1$ equals the Jaumann derivative | `2.2887834e-16` | `0 (rtol=1.0e-09)` | **PASS** |
 | 8 | Gordon–Schowalter derivative at $\xi = 2$ equals the lower-convected derivative | `4.7102774e-16` | `0 (rtol=1.0e-09)` | **PASS** |
@@ -48,27 +48,27 @@ This file is written by `python scripts/validate.py`, which needs only NumPy.
 | 13 | `check_spd_conformation` detects a tensor with a negative eigenvalue | `is_spd=False` | `False` | **PASS** |
 | 14 | $\exp(\ln\mathbf{C})$ returns $\mathbf{C}$ to within $10^{-13}$ | `1.1430446e-15` | `0 (rtol=1.0e-09)` | **PASS** |
 | 15 | Decomposition of the log-conformation equation is finite at $\mathbf{C} = \mathbf{I}$ | `0` | `0 (rtol=1.0e-09)` | **PASS** |
-| 16 | Rotation tensor $\boldsymbol{\Omega}$ of Fattal and Kupferman is antisymmetric | `8.8398926e-17` | `0 (rtol=1.0e-09)` | **PASS** |
+| 16 | Rotation tensor $\boldsymbol{\Omega}$ of Fattal and Kupferman is antisymmetric | `7.9241622e-17` | `0 (rtol=1.0e-09)` | **PASS** |
 | 17 | Log-conformation Oldroyd-B steady shear stress equals $\eta_p\dot{\gamma}$ | `5.999726` | `6 (rtol=1.0e-03)` | **PASS** |
 | 18 | Log-conformation Oldroyd-B steady $N_1$ equals $2\eta_p\lambda\dot{\gamma}^2$ | `35.981971` | `36 (rtol=2.0e-03)` | **PASS** |
 | 19 | Direct Euler update with a large step loses positive definiteness in extensional reversal | `min_det=-9.308e+02` | `≤ 0` | **PASS** |
-| 20 | Log-conformation update with the same step keeps $\det\mathbf{C} > 0$ | `min_det=1.000e+00` | `> 0 (unconditional SPD)` | **PASS** |
+| 20 | Log-conformation update with the same step keeps $\det\mathbf{C} > 0$ and matches fine-grid reference | `min_det=1.000e+00, err=2.00e-03` | `> 0 & err < 1%` | **PASS** |
 
 ## Brownian dynamics of dumbbells, control variates and chains with hydrodynamic interaction (`20/20` PASS)
 
 | # | Check | Computed | Expected | Status |
 |---:|---|---|---|---|
-| 1 | Closed-form root of the FENE cubic (Öttinger) satisfies the equation to $10^{-11}$ | `1.5916157e-12` | `0 (rtol=1.0e-09)` | **PASS** |
-| 2 | Root of the FENE cubic lies in $[0, \sqrt{b})$ up to $Y = 500$ | `max_R=6.990068 < 7.0` | `< sqrt(b)` | **PASS** |
+| 1 | Safeguarded root of the FENE cubic (Öttinger) satisfies the equation to $10^{-10}$ | `4.5235734e-11` | `0 (rtol=1.0e-09, atol=1.0e-10)` | **PASS** |
+| 2 | Root of the FENE cubic lies in $[0, \sqrt{b})$ up to $Y = 10^6$ | `max_R=6.999995 < 7.0` | `< sqrt(b)` | **PASS** |
 | 3 | Root of the FENE cubic at $Y = 0$ is 0 | `0` | `0 (rtol=1.0e-09)` | **PASS** |
-| 4 | Hookean Brownian dynamics reproduces the exact start-up $0.08(1 - e^{-t})$ to $10^{-4}$ | `err=1.27e-05` | `< 1e-4` | **PASS** |
+| 4 | Hookean Brownian dynamics reproduces the exact start-up $0.08(1 - e^{-t})$ to $10^{-4}$ | `err=1.25e-05` | `< 1e-4` | **PASS** |
 | 5 | Hookean control variate reduces the variance of FENE Brownian dynamics by more than 15 times | `VRF=95.7x` | `> 15x` | **PASS** |
 | 6 | Semi-implicit FENE update gives no extension beyond $\sqrt{b}$ at Wi = 8, $\Delta t = 0.1$ | `0` | `0 (rtol=1.0e-09)` | **PASS** |
 | 7 | Explicit Euler FENE update gives extensions beyond $\sqrt{b}$ at Wi = 8, $\Delta t = 0.1$ | `overstretched=778` | `> 0` | **PASS** |
 | 8 | Mean-square extension of FENE dumbbells stays below $b = 25$ | `max_<Q^2>=9.49` | `< 25.0` | **PASS** |
 | 9 | FENE dumbbells shear-thin: $\tau_{xy}/\mathrm{Wi} < 1$ at Wi = 4 | `eta_p=0.527` | `< 0.75` | **PASS** |
 | 10 | FENE dumbbells have $N_1 > 0$ in steady shear | `N1=7.63` | `> 1.5` | **PASS** |
-| 11 | FENE dumbbells reach a finite steady stretch above $\mathrm{Wi}_{\mathrm{ext}} = 0.5$ | `<Q^2>=11.30` | `In (10, 30)` | **PASS** |
+| 11 | FENE dumbbells reach a finite steady stretch above $\mathrm{Wi}_{\mathrm{ext}} = 0.5$ | `<Q^2>=11.26` | `In (10, 30)` | **PASS** |
 | 12 | Worm-like-chain dumbbells (Marko–Siggia force) stay below full extension with positive shear stress | `tau=1.99` | `Bounded WLC` | **PASS** |
 | 13 | Rotne–Prager–Yamakawa mobility matrix is symmetric | `0` | `0 (rtol=1.0e-09)` | **PASS** |
 | 14 | Rotne–Prager–Yamakawa mobility matrix is positive definite for beads that do not overlap | `min_eig > 0` | `SPD` | **PASS** |
@@ -77,7 +77,7 @@ This file is written by `python scripts/validate.py`, which needs only NumPy.
 | 17 | Rotne–Prager–Yamakawa mobility is continuous at $r = 2a$ | `2.9841542e-08` | `0 (rtol=1.0e-09, atol=1.0e-06)` | **PASS** |
 | 18 | Longest Rouse time of an 8-bead chain equals $1/[8\sin^2(\pi/16)]$ | `3.2842678` | `3.2842678 (rtol=1.0e-09)` | **PASS** |
 | 19 | Hydrodynamic interaction shortens the longest relaxation time | `Zimm=2.83 < Rouse=3.28` | `tau_Zimm < tau_Rouse` | **PASS** |
-| 20 | Mobility matrix stays positive definite in every step of the Zimm simulation | `spd_preserved=True` | `True` | **PASS** |
+| 20 | Mobility matrix stays positive definite and chains maintain positive size in Zimm simulation | `spd=True, Rg2=4.13` | `SPD & physical Rg2` | **PASS** |
 
 ## FENE-P and FENE-CR closures, the Rolie-Poly model and the Pom-Pom model (`20/20` PASS)
 
@@ -111,13 +111,13 @@ This file is written by `python scripts/validate.py`, which needs only NumPy.
 | 1 | Johnson–Segalman flow curve is non-monotonic for $\beta_s = 0.05 < 1/8$ | `True` | `Non-monotonic` | **PASS** |
 | 2 | Johnson–Segalman flow curve is monotonic for $\beta_s = 0.20 > 1/8$ | `Monotonic` | `beta_s > 1/8` | **PASS** |
 | 3 | Johnson–Segalman model with $\xi = 0$ (Oldroyd-B) has a linear flow curve | `Linear` | `xi = 0` | **PASS** |
-| 4 | Slope of the flow curve is zero at the lower spinodal rate | `5.5511151e-12` | `0 (rtol=1.0e-09, atol=1.0e-06)` | **PASS** |
+| 4 | Slope of the flow curve is zero at the lower spinodal rate | `1.110223e-11` | `0 (rtol=1.0e-09, atol=1.0e-06)` | **PASS** |
 | 5 | Slope of the flow curve is zero at the upper spinodal rate | `0` | `0 (rtol=1.0e-09, atol=1.0e-06)` | **PASS** |
 | 6 | Diffusive Johnson–Segalman model forms two bands at Wi = 3.0 | `ratio=10.77` | `> 4.0` | **PASS** |
 | 7 | Mean shear rate of the banded profile equals the applied Wi | `3` | `3 (rtol=1.0e-10)` | **PASS** |
-| 8 | Plateau stress does not depend on the initial perturbation | `0.80492533` | `0.80492533 (rtol=5.0e-03, atol=2.0e-03)` | **PASS** |
+| 8 | Plateau stress does not depend on the initial perturbation | `0.80493622` | `0.80493622 (rtol=5.0e-03, atol=2.0e-03)` | **PASS** |
 | 9 | At Wi = 0.6, below the spinodal range, the flow stays homogeneous | `Homogeneous` | `Zero banding` | **PASS** |
-| 10 | Total stress stays on the plateau between Wi = 2.5 and 3.8 | `0.80492483` | `0.80492519 (rtol=1.5e-02)` | **PASS** |
+| 10 | Total stress stays on the plateau between Wi = 2.5 and 3.8 | `0.80493557` | `0.80493627 (rtol=1.5e-02)` | **PASS** |
 | 11 | Fraction of the gap at the high rate grows with Wi as the lever rule predicts | `0.14 -> 0.27` | `Increasing band width` | **PASS** |
 | 12 | Without stress diffusion the interface is sharper than with $\ell_d = 0.03$ | `Sharper jump at l_d=0` | `Interfacial smoothing` | **PASS** |
 | 13 | Two-species model (VCM) conserves the monomer number $n_A + n_B/2$ | `1.1767767` | `1.1767767 (rtol=1.0e-10)` | **PASS** |
@@ -141,7 +141,7 @@ This file is written by `python scripts/validate.py`, which needs only NumPy.
 | 6 | Papanastasiou profile approaches the exact Bingham profile as $m$ grows from 10 to 500 | `err=0.040->0.0008` | `Converges as O(1/m)` | **PASS** |
 | 7 | Papanastasiou model gives creep below the yield stress ($\tau_w = 0.8\tau_y$) | `creep=0.1090` | `> 0 (spurious creep)` | **PASS** |
 | 8 | Augmented Lagrangian solver at $\tau_y = 0$ matches the series flow rate of the square duct (0.5623) to 0.2 % | `0.56213846` | `0.5623081 (rtol=2.0e-03)` | **PASS** |
-| 9 | Augmented Lagrangian solver at Bn = 0.32 converges in both residuals | `res=5.20e-05` | `< 1e-4` | **PASS** |
+| 9 | Augmented Lagrangian solver at Bn = 0.32 converges in both primal and dual residuals | `p=5.20e-05, d=4.37e-08` | `< 1e-4` | **PASS** |
 | 10 | Strain rate is zero in the central plug | `Zero in the plug` | `Exact plug` | **PASS** |
 | 11 | All four corners of the duct are stagnant | `4 corners unyielded` | `Stagnant corners` | **PASS** |
 | 12 | Velocity field has the symmetry of the square | `Symmetric` | `4-fold symmetric` | **PASS** |
@@ -159,25 +159,25 @@ This file is written by `python scripts/validate.py`, which needs only NumPy.
 | # | Check | Computed | Expected | Status |
 |---:|---|---|---|---|
 | 1 | 1-D Oldroyd-B solver matches the Waters–King start-up (error below 2 %) | `rel_err=0.0008` | `< 0.02` | **PASS** |
-| 2 | Steady $N_1(y)$ in the channel equals $2\eta_p\lambda(du/dy)^2$ | `0.00018667584` | `0 (rtol=1.0e-09, atol=8.0e-02)` | **PASS** |
+| 2 | Steady $N_1(y)$ in the channel equals $2\eta_p\lambda(du/dy)^2$ | `0.00018666904` | `0 (rtol=1.0e-09, atol=8.0e-02)` | **PASS** |
 | 3 | Configuration fields reproduce the Oldroyd-B start-up (error below 7 %) without a constitutive equation | `err=0.047` | `< 0.07` | **PASS** |
 | 4 | Configuration fields have a stress profile more than 10 times smoother than independent ensembles | `CONN=17.5 against configuration fields=0.03` | `> 10x smoother` | **PASS** |
-| 5 | FENE configuration fields reach a centreline velocity above 1.5 at the end of the run | `u_c=1.789` | `> 1.5` | **PASS** |
+| 5 | FENE configuration fields reach a centreline velocity above 1.5 at the end of the run | `u_c=1.727` | `> 1.5` | **PASS** |
 | 6 | Newtonian cavity (Wi = 0) has its vortex centre at $x_c = 0.50$ | `0.50006642` | `0.5 (rtol=1.0e-09, atol=4.0e-02)` | **PASS** |
 | 7 | Viscoelastic cavity (Wi = 1.2) moves the vortex centre upstream | `x_c: 0.500 -> 0.461` | `Upstream elastic shift` | **PASS** |
 | 8 | Log-conformation cavity solver keeps $\det\mathbf{C} > 0$ everywhere | `detC_min=1.0000` | `> 0` | **PASS** |
-| 9 | $\operatorname{tr}\mathbf{C}$ is largest under the lid (above 3.0) | `max_trC=26.18` | `> 3.0 near lid` | **PASS** |
-| 10 | Cavity residual falls by more than 10 times | `1.40e-01->5.36e-05` | `Converging` | **PASS** |
+| 9 | $\operatorname{tr}\mathbf{C}$ is largest under the lid (above 3.0) | `max_trC=26.22` | `> 3.0 near lid` | **PASS** |
+| 10 | Cavity residual falls by more than 10 times | `1.40e-01->5.37e-05` | `Converging` | **PASS** |
 | 11 | Stream function has a negative minimum in the primary vortex | `psi_min=-0.0631` | `< -0.02` | **PASS** |
 | 12 | Newtonian wavy channel has $N_1 = 0$ and $\mathcal{M} = 0$ | `0` | `0 (rtol=1.0e-09)` | **PASS** |
-| 13 | Viscoelastic wavy channel has $N_1 > 0.5$ and $\operatorname{tr}\mathbf{C} > 2.5$ | `max_trC=14.38` | `> 2.5` | **PASS** |
-| 14 | Viscoelastic wavy channel keeps $\det\mathbf{C} > 0$ | `detC_min=1.0029` | `> 0` | **PASS** |
+| 13 | Viscoelastic wavy channel has $N_1 > 0.5$ and $\operatorname{tr}\mathbf{C} > 2.5$ | `max_trC=14.49` | `> 2.5` | **PASS** |
+| 14 | Viscoelastic wavy channel keeps $\det\mathbf{C} > 0$ | `detC_min=1.0017` | `> 0` | **PASS** |
 | 15 | Straight channel ($\varepsilon = 0$) has $\mathcal{M} = 0$, whereas wavy walls give $\mathcal{M} > 0.2$ | `wavy=0.43 against flat=0.000` | `Curvature-driven M` | **PASS** |
 | 16 | Flow rate is the same at the throat and in the expansion | `6.6613381e-16` | `0 (rtol=1.0e-09, atol=5.0e-02)` | **PASS** |
 | 17 | `solve_2d_viscoelastic_cavity` rejects a grid that is too small | `ValueError` | `ValueError` | **PASS** |
 | 18 | Straight channel ($\varepsilon = 0$) gives profiles that do not change along $x$ | `Uniform in x` | `Periodic invariance` | **PASS** |
 | 19 | Lid velocity of the regularized cavity stays small near the corners | `corner_u=0.022` | `< 0.25` | **PASS** |
-| 20 | Vertical velocity on the centreline of the wavy channel is zero by symmetry | `v(x, 0) = 0` | `Midplane symmetry` | **PASS** |
+| 20 | Centreline ($y = 0$) of the wavy channel has $v = 0$ and $\mathcal{M} = 0$ | `v=0, M=0 on y=0` | `Exact symmetry` | **PASS** |
 
 ## Lees–Edwards shear, dissipative particle dynamics and shear thickening (`20/20` PASS)
 
@@ -197,10 +197,10 @@ This file is written by `python scripts/validate.py`, which needs only NumPy.
 | 12 | At low stress the Wyart–Cates viscosity equals $\eta_f(1 - \phi/\phi_0)^{-2}$ | `0.42648896` | `0.42648896 (rtol=5.0e-02)` | **PASS** |
 | 13 | At high stress the Wyart–Cates viscosity equals $\eta_f(1 - \phi/\phi_m)^{-2}$ | `46.674909` | `47.265625 (rtol=5.0e-02)` | **PASS** |
 | 14 | Above $\phi_m$ ($\phi = 0.57 > 0.55$) the suspension jams at high stress | `Shear jammed` | `eta = inf` | **PASS** |
-| 15 | Frictional suspension ($\mu = 1$) thickens sharply above the repulsive stress | `jump=1.87x` | `> 1.35x` | **PASS** |
-| 16 | Friction ($\mu = 1$) gives more thickening than lubrication alone ($\mu = 0$) | `mu=1:37.52 > mu=0:20.08` | `Friction drives DST` | **PASS** |
+| 15 | Frictional suspension ($\mu = 1$) thickens sharply above the repulsive stress | `jump=1.58x` | `> 1.35x` | **PASS** |
+| 16 | Friction ($\mu = 1$) gives more thickening than lubrication alone ($\mu = 0$) | `mu=1:51.40 > mu=0:32.46` | `Friction drives DST` | **PASS** |
 | 17 | Fraction of frictional contacts grows with the shear rate | `0.00->0.99` | `Stress-activated contacts` | **PASS** |
-| 18 | 2-D suspension viscosity exceeds the 2-D Einstein bound $1 + 2\phi$ | `min_eta_r=20.08` | `> 2.60` | **PASS** |
+| 18 | Frictionless 2-D suspension ($\mu = 0$) is rate-invariant and exceeds the 2-D Einstein bound $1 + 2\phi$ | `jump=1.0000, min_eta_r=32.46` | `jump=1 & > 2.60` | **PASS** |
 | 19 | `lees_edwards_minimum_image` rejects a non-positive box size | `ValueError` | `ValueError` | **PASS** |
 | 20 | Wyart–Cates fraction $f(\tau)$ lies between 0 and 1 | `In (0, 1)` | `Valid fraction` | **PASS** |
 

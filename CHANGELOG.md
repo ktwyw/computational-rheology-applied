@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.3.0 (2026-12-10)
+
+Trilogy alignment (**Computational Rheology: Applied** — Volume II of the Computational Rheology Trilogy), deep physics and numerical hardening across all nine core modules, Josey 2024 visual unification, expanded animations, and packaging/CI upgrades.
+
+- **Core numerical & physics fixes (`computational_rheology_applied`)**:
+  - Fixed rectangular 2-D Neumann DCT Poisson bug (`n = a.shape[0]` inside `_dct_axis0`/`_idct_axis0`) in `viscoelastic_fvm_2d._dct2_poisson_neumann_2d`, and replaced the discontinuous `phi_rel` relaxation factor in `_log_step_2d_field` with a smooth eigenbasis Rosenbrock-1 preconditioner `(I - dt * J_rel)^-1` acting on the full advection-plus-source right-hand side.
+  - Added exact `log_conformation_decompose_psi(Psi, L)` using `expm1(-delta)` to prevent overflow/underflow at extreme $\mathrm{Wi}$, exact degenerate-eigenvalue Fattal–Kupferman splitting, full 3-D Rodrigues rotation in `audit_frame_indifference`, SVD-safe `finger_cauchy_green_tensors`, exact product-rule FENE-P stiffness, and $\boldsymbol{\Psi}$-space sub-stepping across `tensors_kinematics` and `entangled_tubes` (including softmax `S = A/tr(A)` in `solve_pom_pom_melt`).
+  - Rewrote `brownian_chains.solve_fene_cubic_radial` in gap variable $u = 1 - R/\sqrt{b}$ (exact to machine precision for $Y$ up to $10^6$), upgraded `simulate_dumbbell_bd` to the exact discrete Crank–Nicolson second-moment control variate with automatic supercritical fallback and post-step stress accumulation, and concentrated large-$b$ equilibrium quadrature near the thermal peak.
+  - Upgraded `shear_banding_instabilities.solve_1d_diffusive_johnson_segalman` to a second-order A-stable vectorized $3\times 3$ implicit midpoint reaction solver coupled with implicit Neumann diffusion (stable down to `WLM_CPYCL` $\beta_s = 0.001923$), rationalized spinodal bracketing, used `abs(gdot)` for band fraction, and lowered the VCM density floor.
+  - Corrected the Reynolds squeeze lubrication coefficient from $3\pi$ to $6\pi$ and symmetrized the pair virial shear stress in `mesoscopic_suspensions_dpd.simulate_frictional_suspension_2d`, fixed `n_run = n_steps` in `simulate_dpd_shear_2d`, and made `wyart_cates_dst_flow_curve` scale-invariant and warning-free at $\phi = \phi_J$.
+  - Made `constants_benchmarks.waters_king_startup_poiseuille`, `viscoplastic_admm.solve_2d_duct_bingham_admm` (checking both scaled primal and dual residuals), and `solve_saramito_evp_1d` invariant across unit scales; added shear-wave CFL sub-stepping and exact 2-D Beta Boltzmann radial sampling in `viscoelastic_fvm_2d`; fixed the zero-mode analytical branch and origin handling in `microrheology_rheoml`; and added systematic `_validation.py` guards across all modules.
+- **Visual unification, animations, lectures & Trilogy alignment**:
+  - Unified `plotting.py`, all 36 executed notebooks, the 18 gallery figures, and `models_and_methods.png` on the 14-stop **Josey et al. (*Nature* 636, 635–639, 2024)** colormap and line palette (`josey2024`).
+  - Upgraded `docs/images/cavity_and_duct.gif` and added two new animations (`docs/images/shear_banding_couette.gif` and `docs/images/wavy_channel_elastic.gif`).
+  - Fixed lecture equations and prompts (FENE-P high-$\mathrm{Wi}$ $N_1$ exponent, de Gennes drag ODE factor of 2, dJS diffusive factor $2 G_0 D$, ADMM over-relaxation notation, odd `ny` wavy-channel symmetry, dense monotonic DPD demo, and `gallery_02`/`10`/`11`/`14`/`15`/`17` polish), switched Colab notebook installs to `@main`, added `tests/test_regressions.py` and `MANIFEST.in`, upgraded CI to Python 3.10–3.13 + `ruff` + `sdist` test gate + Node 22, and aligned the book title, Trilogy tables, and `docs/notation.md` with Volume I (*Computational Rheology: Fundamentals*) and Volume III (*Computational Rheology: Advanced*).
+
 ## 1.2.0 (2026-12-09)
 
 Scientific, numerical, edge-case, bibliographic, and visual audit hardening across the package, 36 notebooks, and MyST book.
@@ -13,7 +29,7 @@ Scientific, numerical, edge-case, bibliographic, and visual audit hardening acro
     `tensors_kinematics.integrate_homogeneous_constitutive`, and replaced the pseudo-time loop in
     `fenep_planar_extension_hysteresis` with exact analytical branch roots starting the down-sweep
     from the state actually reached at `max(wi_grid)`.
-  - Fixed double-counted `eps_short` and added consistent $+2 c_A\mathbf{A} - c_{B,\mathrm{eq}} n_B\mathbf{B}$
+  - Fixed double-counted `eps_short` and added consistent $+c _ A\mathbf{A} - c _ {B,\mathrm{eq}} n _ B\mathbf{B}$
     reaction conformation coupling in `shear_banding_instabilities.solve_1d_vcm_wormlike_micelles`,
     while disclosing the simplified Fickian two-species scission–recombination equations explicitly.
   - Removed the artificial `1e-3` curvature floor in `viscoelastic_fvm_2d.solve_2d_wavy_contraction_channel`

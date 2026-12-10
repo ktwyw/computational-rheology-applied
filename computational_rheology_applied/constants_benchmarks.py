@@ -6,6 +6,8 @@ import math
 
 import numpy as np
 
+from ._validation import as_int_param, as_real_array, as_real_float
+
 # Exact Mosolov & Miasnikov (1965) critical Bingham number in a 2-D square duct [-H, H]^2 (half-width H):
 # Flow vanishes identically across the entire duct iff Bn = tau_y / (|-dp/dz| * H) >= 2 / (2 + sqrt(pi)).
 MOSOLOV_SQUARE_DUCT_BN_CRIT: float = 2.0 / (2.0 + math.sqrt(math.pi))
@@ -126,11 +128,11 @@ RHEO_ATLAS_DB: list[dict] = [
     {
         "id": 7,
         "part": "II",
-        "name": "Rotne-Prager-Yamakawa mobility",
+        "name": "Rotne–Prager–Yamakawa mobility",
         "lecture": "05",
         "module_fn": "brownian_chains.rpy_mobility_tensor",
         "groups": "h* = a / sqrt(pi kT / H)",
-        "invariant": "Symmetric positive-definite 3N x 3N mobility for all r_ij >= 0",
+        "invariant": "Symmetric positive-definite 3N x 3N mobility for all distinct r_ij > 0 (PSD at overlap)",
     },
     {
         "id": 8,
@@ -153,7 +155,7 @@ RHEO_ATLAS_DB: list[dict] = [
     {
         "id": 10,
         "part": "III",
-        "name": "Coil-stretch hysteresis",
+        "name": "Coil–stretch hysteresis",
         "lecture": "06",
         "module_fn": "entangled_tubes.fenep_planar_extension_hysteresis",
         "groups": "Wi_ext, b >> 1",
@@ -180,7 +182,7 @@ RHEO_ATLAS_DB: list[dict] = [
     {
         "id": 13,
         "part": "III",
-        "name": "Diffusive Johnson-Segalman model",
+        "name": "Diffusive Johnson–Segalman model",
         "lecture": "08",
         "module_fn": "shear_banding_instabilities.solve_1d_diffusive_johnson_segalman",
         "groups": "Wi, beta, xi, l_d/H",
@@ -189,7 +191,7 @@ RHEO_ATLAS_DB: list[dict] = [
     {
         "id": 14,
         "part": "III",
-        "name": "Two-species micelle model",
+        "name": "Two-species micelle scission model",
         "lecture": "08",
         "module_fn": "shear_banding_instabilities.solve_1d_vcm_wormlike_micelles",
         "groups": "Wi, xi_sciss, l_d/H",
@@ -220,12 +222,12 @@ RHEO_ATLAS_DB: list[dict] = [
         "lecture": "11",
         "module_fn": "viscoplastic_admm.solve_saramito_evp_1d",
         "groups": "Wi, Bn",
-        "invariant": "Hookean solid below tau_y; stored elastic strain drives negative recoil",
+        "invariant": "Kelvin–Voigt solid below tau_y; stored elastic strain drives negative recoil",
     },
     {
         "id": 18,
         "part": "V",
-        "name": "Waters-King start-up solution",
+        "name": "Waters–King start-up solution",
         "lecture": "12",
         "module_fn": "constants_benchmarks.waters_king_startup_poiseuille",
         "groups": "El = Wi / Re, beta",
@@ -252,7 +254,7 @@ RHEO_ATLAS_DB: list[dict] = [
     {
         "id": 21,
         "part": "V",
-        "name": "Pakdel-McKinley criterion",
+        "name": "Pakdel–McKinley criterion",
         "lecture": "14",
         "module_fn": "shear_banding_instabilities.pakdel_mckinley_criterion",
         "groups": "M = sqrt((lam U / R) * (tau_11 / (eta_0 * rate)))",
@@ -261,7 +263,7 @@ RHEO_ATLAS_DB: list[dict] = [
     {
         "id": 22,
         "part": "VI",
-        "name": "Lees-Edwards dissipative particle dynamics",
+        "name": "Lees–Edwards dissipative particle dynamics",
         "lecture": "15",
         "module_fn": "mesoscopic_suspensions_dpd.simulate_dpd_shear_2d",
         "groups": "Pe, sigma^2 = 2 gamma kT",
@@ -270,7 +272,7 @@ RHEO_ATLAS_DB: list[dict] = [
     {
         "id": 23,
         "part": "VI",
-        "name": "Wyart-Cates model",
+        "name": "Wyart–Cates model",
         "lecture": "15",
         "module_fn": "mesoscopic_suspensions_dpd.wyart_cates_dst_flow_curve",
         "groups": "tau / tau*, phi",
@@ -300,14 +302,18 @@ def waters_king_startup_poiseuille(
     n_modes: int = 80,
 ) -> dict:
     """Start-up of plane Poiseuille flow of an Oldroyd-B fluid: the series solution of Waters and King (1970)."""
-    y = np.asarray(y_grid, dtype=float).ravel()
-    t = np.asarray(t_vals, dtype=float).ravel()
+    y = as_real_array(y_grid, "y_grid").ravel()
+    t = as_real_array(t_vals, "t_vals").ravel()
+    dpdx_neg = as_real_float(dpdx_neg, "dpdx_neg")
+    H_half = as_real_float(H_half, "H_half")
+    rho = as_real_float(rho, "rho")
+    eta_s = as_real_float(eta_s, "eta_s")
+    eta_p = as_real_float(eta_p, "eta_p")
+    lam = as_real_float(lam, "lam")
+    n_modes = as_int_param(n_modes, "n_modes", minimum=1)
     if (
         y.size == 0
         or t.size == 0
-        or not (np.all(np.isfinite(y)) and np.all(np.isfinite(t)))
-        or not all(math.isfinite(v) for v in (dpdx_neg, H_half, rho, eta_s, eta_p, lam))
-        or n_modes < 1
         or H_half <= 0.0
         or rho <= 0.0
         or eta_s < 0.0
@@ -316,27 +322,28 @@ def waters_king_startup_poiseuille(
         or lam < 0.0
     ):
         raise ValueError("Require finite H_half > 0, rho > 0, n_modes >= 1, non-negative viscosities with eta_0 > 0, and lam >= 0.")
-    if np.any(t < 0.0) or np.any(np.abs(y) > H_half + 1e-12):
+    if np.any(t < 0.0) or np.any(np.abs(y) > H_half * (1.0 + 1e-12)):
         raise ValueError("Require t >= 0 and y in [-H_half, +H_half].")
 
-    eta_0 = float(eta_s + eta_p)
-    u_steady = (float(dpdx_neg) / (2.0 * eta_0)) * (H_half**2 - y**2)
+    eta_0 = eta_s + eta_p
+    el_num = (lam * eta_0) / (rho * (H_half**2))
+    u_steady = (dpdx_neg / (2.0 * eta_0)) * (H_half**2 - y**2)
 
-    n_idx = np.arange(int(n_modes), dtype=float)
+    n_idx = np.arange(n_modes, dtype=float)
     k_n = (2.0 * n_idx + 1.0) * math.pi / (2.0 * H_half)  # (M,)
-    sign_n = np.where((np.arange(int(n_modes)) % 2) == 0, 1.0, -1.0)
+    sign_n = np.where((np.arange(n_modes) % 2) == 0, 1.0, -1.0)
     a_fourier = 2.0 * sign_n / (H_half * (k_n**3))  # Fourier coeffs of (H^2 - y^2)/2
-    w0_n = (float(dpdx_neg) / eta_0) * a_fourier
-    dw0_n = -(eta_0 * (k_n**2) / float(rho)) * w0_n
+    w0_n = (dpdx_neg / eta_0) * a_fourier
+    dw0_n = -(eta_0 * (k_n**2) / rho) * w0_n
 
-    # Mode amplitude matrix W_modes of shape (T, M):
+    # Mode amplitude matrix W_modes of shape (T, M); use dimensionless elasticity check for Newtonian limit:
     w_modes = np.zeros((t.size, k_n.size), dtype=float)
-    if lam <= 1e-14:
-        decay = (eta_0 * (k_n**2)) / float(rho)
+    if lam == 0.0 or el_num <= 1e-15:
+        decay = (eta_0 * (k_n**2)) / rho
         w_modes = w0_n[None, :] * np.exp(-t[:, None] * decay[None, :])
     else:
-        a_c = float(rho * lam)
-        b_c = float(rho) + float(lam * eta_s) * (k_n**2)
+        a_c = rho * lam
+        b_c = rho + (lam * eta_s) * (k_n**2)
         c_c = eta_0 * (k_n**2)
         disc = b_c**2 - 4.0 * a_c * c_c
         gamma_damp = b_c / (2.0 * a_c)
@@ -346,31 +353,34 @@ def waters_king_startup_poiseuille(
             w0 = w0_n[m]
             v0 = dw0_n[m]
             dm = disc[m]
-            if dm > 1e-18:
+            dm_scale = max(b_c[m] ** 2, 4.0 * abs(a_c * c_c[m]), 1e-300)
+            dm_rel = dm / dm_scale
+            if dm_rel > 1e-14:
                 om = math.sqrt(dm) / (2.0 * a_c)
                 # Rationalized slow root avoids catastrophic cancellation in (-gm + om) when lam -> 0 or k_n >> 1:
                 r_fast = -(gm + om)
                 r_slow = -(c_c[m] / a_c) / (gm + om)
                 c1 = (v0 - r_fast * w0) / (r_slow - r_fast)
                 c2 = (r_slow * w0 - v0) / (r_slow - r_fast)
-                w_modes[:, m] = c1 * np.exp(r_slow * t) + c2 * np.exp(r_fast * t)
-            elif dm < -1e-18:
+                w_modes[:, m] = c1 * np.exp(np.maximum(r_slow * t, -745.0)) + c2 * np.exp(np.maximum(r_fast * t, -745.0))
+            elif dm_rel < -1e-14:
                 om = math.sqrt(-dm) / (2.0 * a_c)
-                w_modes[:, m] = np.exp(-gm * t) * (w0 * np.cos(om * t) + ((v0 + gm * w0) / om) * np.sin(om * t))
+                w_modes[:, m] = np.exp(np.maximum(-gm * t, -745.0)) * (
+                    w0 * np.cos(om * t) + ((v0 + gm * w0) / om) * np.sin(om * t)
+                )
             else:
-                w_modes[:, m] = np.exp(-gm * t) * (w0 + (v0 + gm * w0) * t)
+                w_modes[:, m] = np.exp(np.maximum(-gm * t, -745.0)) * (w0 + (v0 + gm * w0) * t)
 
     cos_ky = np.cos(k_n[:, None] * y[None, :])  # (M, Y)
     u_yt = u_steady[None, :] - (w_modes @ cos_ky)  # (T, Y)
-    # Enforce exact t == 0 zero velocity without Gibbs truncation ripple:
+    # Enforce exact t == 0 zero velocity and wall no-slip using scale-relative wall tolerance:
     u_yt[t == 0.0, :] = 0.0
-    u_yt[:, np.isclose(np.abs(y), H_half)] = 0.0
+    u_yt[:, np.isclose(np.abs(y), H_half, rtol=1e-12, atol=0.0)] = 0.0
 
     u_steady_0 = float(dpdx_neg * (H_half**2) / (2.0 * eta_0))
     u_center = u_steady_0 - np.sum(w_modes, axis=1)
     u_center[t == 0.0] = 0.0
 
-    el_num = float(lam * eta_0 / (rho * (H_half**2)))
     beta_ratio = float(eta_s / eta_0)
     return {
         "y": y,

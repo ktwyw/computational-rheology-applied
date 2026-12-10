@@ -1,8 +1,8 @@
 # Jupyter Book 2 (mystmd) configuration
 version: 1
 project:
-  title: "Applied Computational Rheology in Python"
-  description: Frame indifference, the conformation tensor and the log-conformation formulation, Brownian dynamics of dumbbells and chains, FENE-P, Rolie-Poly and Pom-Pom models, shear banding, Bingham flow with the augmented Lagrangian method, the Saramito model, configuration fields, a two-dimensional viscoelastic solver, dissipative particle dynamics, shear thickening and microrheology, in executed notebooks with every method written out in NumPy and checked.
+  title: "Computational Rheology: Applied"
+  description: Volume II of the Computational Rheology Trilogy — frame indifference, the conformation tensor and the log-conformation formulation, Brownian dynamics of dumbbells and chains, FENE-P, Rolie-Poly and Pom-Pom models, shear banding, Bingham flow with the augmented Lagrangian method, the Saramito model, configuration fields, a two-dimensional viscoelastic solver, dissipative particle dynamics, shear thickening and microrheology, in 36 executed notebooks with every method written out in NumPy and checked.
   keywords: [computational rheology, viscoelasticity, log-conformation, Brownian dynamics, yield stress, shear banding, non-Newtonian flow, engineering education]
   authors:
     - name: Yanwei Wang
@@ -83,4 +83,4 @@ project:
 site:
   template: book-theme
   options:
-    logo_text: "Applied Computational Rheology"
+    logo_text: "Computational Rheology: Applied"

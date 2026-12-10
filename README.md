@@ -1,23 +1,19 @@
 <div align="center">
 
-# Applied Computational Rheology in Python
+# Computational Rheology: Applied
 
-## Constitutive models, Brownian dynamics, log-conformation solvers, yield-stress flow and suspensions, from scratch
-
-**An open book of executed notebooks on how the flow of polymer solutions, melts, gels and
-suspensions is computed: each model and method is written out in NumPy and checked against an
-exact solution or an independent calculation.**
+**Volume II of the Computational Rheology Trilogy — constitutive models, Brownian dynamics, log-conformation solvers, yield-stress flow, suspensions, and microrheology in 36 executed Jupyter notebooks.**
 
 [![tests](https://github.com/ktwyw/computational-rheology-applied/actions/workflows/tests.yml/badge.svg)](https://github.com/ktwyw/computational-rheology-applied/actions/workflows/tests.yml)
 [![book](https://github.com/ktwyw/computational-rheology-applied/actions/workflows/book.yml/badge.svg)](https://ktwyw.github.io/computational-rheology-applied/)
-[![Python](https://img.shields.io/badge/python-3.10%2B-blue.svg)](pyproject.toml)
-[![Notebooks](https://img.shields.io/badge/notebooks-36%20executed-brightgreen.svg)](#whats-inside)
-[![Code: MIT](https://img.shields.io/badge/code-MIT-green.svg)](LICENSE)
-[![Text: CC BY 4.0](https://img.shields.io/badge/text-CC%20BY%204.0-lightgrey.svg)](DATA_LICENSE.md)
+[![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue)](pyproject.toml)
+[![Notebooks](https://img.shields.io/badge/executed%20notebooks-36-orange)](#whats-inside)
+[![Code: MIT](https://img.shields.io/badge/code-MIT-green)](LICENSE)
+[![Text: CC BY 4.0](https://img.shields.io/badge/text-CC%20BY%204.0-lightgrey)](DATA_LICENSE.md)
 
-<img src="docs/images/cavity_and_duct.gif" width="820" alt="Left: stretch of the polymer and streamlines of an Oldroyd-B fluid in a lid-driven cavity as the Weissenberg number increases. Right: velocity of a Bingham fluid in a square duct as the Bingham number increases, with the unyielded regions hatched">
+<a href="docs/images/cavity_and_duct.gif"><img src="docs/images/cavity_and_duct.gif" width="840" alt="Left: polymer stretch log10(tr C) and streamlines of an Oldroyd-B fluid in a lid-driven cavity as the Weissenberg number increases. Right: axial velocity of a Bingham fluid in a square duct as the Bingham number increases, with unyielded regions hatched"></a>
 
-<sub>Left: the trace of the conformation tensor (colour, logarithmic) and the streamlines of an Oldroyd-B fluid in a lid-driven cavity as the Weissenberg number increases; the vortex moves upstream (Lecture 13). Right: axial velocity of a Bingham fluid in a square duct as the Bingham number increases; the hatched regions are unyielded, and the flow stops near 2/(2 + √π) ≈ 0.53 (Lecture 10). (<code>scripts/make_readme_animation.py</code>)</sub>
+*Parts IV–V in motion (Lectures 10 & 13–14): left, ramping Wi from 0 to 1.4 in a lid-driven cavity intensifies polymer stretch log<sub>10</sub>(tr <b>C</b>) beneath the lid and shifts the primary vortex upstream; right, ramping Bn toward 2/(2 + √π) ≈ 0.530 in a square duct grows the rigid central plug and dead corners until flow arrests completely (`scripts/make_readme_animation.py`).*
 
 </div>
 
@@ -32,10 +28,17 @@ whose core needs NumPy alone, a [list of the 24 models and methods](docs/atlas.m
 function that implements each one, and a list of **[suggested references](docs/references.md)**.
 
 > **Start in 60 seconds:** open [Lecture 0](notebooks/part1_kinematics_conformation/00_frame_indifference_convected_derivatives.ipynb) here on GitHub (the notebooks are stored with
-> their outputs): a stressed sample at rest on a turntable, and the shear stress that a constitutive
-> equation written with a partial time derivative wrongly predicts for it.
+> their outputs), or browse all 36 executed notebooks on the [live Jupyter Book site](https://ktwyw.github.io/computational-rheology-applied/).
 
-> **Status:** version 1.2.0. All 18 lectures are written, each with executed worked solutions.
+> **Status:** version `1.3.0`. All 18 lectures and all 18 worked-solution notebooks (54 executed exercises) are complete and verified.
+
+## The Computational Rheology Trilogy
+
+| Volume | Audience & Focus | Core Scope |
+|---|---|---|
+| **Volume I — [Fundamentals](https://github.com/ktwyw/computational-rheology-fundamentals)** | Upper-level undergraduate & entry graduate | Quantities, kinematics, rotational/capillary conversions, GNF & ideal yield-stress channel flows, LVE ODEs & $\theta$-stepping, Prony/WLF memory, identifiability, tensor & Brownian bridges |
+| **Volume II — [Applied](https://github.com/ktwyw/computational-rheology-applied)** *(this book)* | Graduate & engineering modeling | Frame-indifferent tensor models (Oldroyd-B, Giesekus, FENE-P, Rolie-Poly, Pom-Pom), Brownian dynamics of dumbbells & chains, shear banding, yield-stress ADMM & Saramito EVP, 2D log-conformation viscoelastic flow, DPD/DST suspensions & microrheology |
+| **Volume III — [Advanced](https://github.com/ktwyw/computational-rheology-advanced)** | Research & viscoelastic CFD (after Owens & Phillips) | Tikhonov/GCV inverse rheometry, Chebyshev spectral methods, mixed LBB-stable FEM, DEVSS-G/SUPG/log-conformation high-$\mathrm{Wi}$ stabilization, augmented-Lagrangian viscoplasticity |
 
 ## Why this book?
 
@@ -59,12 +62,10 @@ function that implements each one, and a list of **[suggested references](docs/r
 - **Honest about what the numbers are.** The material parameters are assumed values of the order of
   those reported for fluids of each kind, not fits to data, and are labelled so; data that stand
   for measurements are synthetic.
-- **Part of the computational rheology series.** This volume focuses on applied constitutive
-  physics, mesoscopic simulations, and finite-volume / augmented-Lagrangian solvers across polymer
-  solutions, melts, yield-stress gels, and suspensions, bridging foundational viscometry
-  ([`engrheo`](https://github.com/ktwyw/engrheo)) and high-order PDE / mixed finite-element /
-  spectral-element numerical analysis
-  ([`computational-rheology-advanced`](https://github.com/ktwyw/computational-rheology-advanced)).
+- **Bridging the Trilogy.** This volume connects the SI foundations and viscometric/LVE bridges of
+  [Volume I — Fundamentals](https://github.com/ktwyw/computational-rheology-fundamentals) to the
+  high-order viscoelastic PDE analysis, mixed finite elements, and spectral-element benchmarks of
+  [Volume III — Advanced](https://github.com/ktwyw/computational-rheology-advanced).
 
 ## What the checks show
 
@@ -80,33 +81,47 @@ The table collects checks of this kind from the lectures and their solutions.
 
 | Check | Computed | Reference | Agreement |
 |---|---|---|---|
-| Upper-convected derivative in a spinning frame (Lecture 0) | | rotated derivative of the fixed frame | $8\times10^{-16}$ |
+| Upper-convected derivative in a 3-D spinning frame (Lecture 0) | | rotated derivative of the fixed frame | $1.1\times10^{-15}$ |
 | $N_2/N_1$ of the Johnson–Segalman model (Lecture 0) | | $-\xi/2$ | $1.1\times10^{-16}$ |
-| Oldroyd-B Trouton ratio for $\mathrm{Wi} \le 0.40$ (Lecture 1) | | $3/[(1-2\mathrm{Wi})(1+\mathrm{Wi})]$ | $2\times10^{-6}$ relative |
+| Oldroyd-B Trouton ratio for $\mathrm{Wi} \le 0.40$ (Lecture 1) | | $3/[(1-2\mathrm{Wi})(1+\mathrm{Wi})]$ | $2.1\times10^{-6}$ relative |
 | Order of the log-conformation RK2 scheme (Lecture 2) | 1.94 | 2 | |
-| Root of the cubic of the semi-implicit FENE step (Lecture 3) | | `np.roots` | $2.7\times10^{-15}$ |
-| $\langle Q^2\rangle _ {\mathrm{eq}}$ of the FENE dumbbell, $b = 6$ to 200 (solutions to Lecture 3) | | $3b/(b+5)$ | $2\times10^{-14}$ |
+| Root of the cubic of the semi-implicit FENE step (Lecture 3) | | `np.roots` | $3.6\times10^{-15}$ |
+| $\langle Q^2\rangle _ {\mathrm{eq}}$ of the FENE dumbbell, $b = 6$ to 200 (solutions to Lecture 3) | | $3b/(b+5)$ | $2.2\times10^{-14}$ |
 | Exponent of the longest Zimm relaxation time, $N = 16$ to 36 (Lecture 5) | 1.503 | 3/2 | 0.2 % |
-| Divergence of the Rotne–Prager–Yamakawa mobility (Lecture 5) | $7\times10^{-12}$ | 0 | |
+| Divergence of the Rotne–Prager–Yamakawa mobility (Lecture 5) | $5.2\times10^{-12}$ | 0 | |
 | Turning point of the coil–stretch curve (solutions to Lecture 6) | 0.29752 | $2\kappa/(1+\kappa)^2$ | 5 digits |
 | Monomer conservation in the two-species micelle model (Lecture 8) | | $n_A + n_B/2$ | $10^{-13}$ |
 | Newtonian flow rate in a square duct, $64 \times 64$ (Lecture 10) | 0.5622268 | 0.5623081 (series) | 0.014 %, order 2.00 |
 | Critical Bingham number of a square duct (solutions to Lecture 10) | 0.53015890 | $2/(2+\sqrt{\pi})$ | 8 digits |
 | Strain of the Saramito model below the yield stress (Lecture 11) | 0.078947 | $\sigma_0/G_0$ | 6 digits |
 | Start-up of channel flow, finite volumes (Lecture 12) | | Waters–King solution | 0.08 % |
-| Pakdel–McKinley number in Taylor–Couette flow (Lecture 14) | | scaling of Larson, Shaqfeh and Muller | $7\times10^{-15}$ |
-| Total momentum in dissipative particle dynamics (Lecture 15) | $4\times10^{-15}$ | 0 | |
-| Moduli of a power-law medium from Mason's relation (Lecture 16) | | exact moduli | $3\times10^{-15}$ Pa |
+| Pakdel–McKinley number in Taylor–Couette flow (Lecture 14) | | scaling of Larson, Shaqfeh and Muller | $7.1\times10^{-15}$ |
+| Total momentum in dissipative particle dynamics (Lecture 15) | $4.4\times10^{-15}$ | 0 | |
+| Moduli of a power-law medium from Mason's relation (Lecture 16) | | exact moduli | $3.1\times10^{-15}$ Pa |
 
 The package is also compared with 180 exact solutions, identities and independent calculations in
-[docs/validation.md](docs/validation.md), which `scripts/validate.py` generates and the tests repeat.
-Differences at the level of rounding error vary with the versions of Python and NumPy; the stored
-outputs are from Python 3.12+ and NumPy 2.x, and the tests and all notebooks run cleanly on Python
-3.10+.
+[docs/validation.md](docs/validation.md), which `scripts/validate.py` generates and the tests repeat,
+alongside targeted regression tests in `tests/test_regressions.py`. Differences at the level of
+rounding error vary with the versions of Python and NumPy; the tests and all notebooks run cleanly
+on Python 3.10+.
+
+## Physics in motion
+
+<p align="center">
+<a href="docs/images/shear_banding_couette.gif"><img src="docs/images/shear_banding_couette.gif" width="840" alt="Non-monotonic Johnson-Segalman flow curve with selected stress plateau and widening shear band in plane Couette flow"></a>
+</p>
+
+*Part III (Lecture 8): sweeping the imposed average shear rate across the spinodal of the diffusive Johnson–Segalman model (β<sub>s</sub> = 0.05, ξ = 0.20, ℓ<sub>d</sub> = 0.03) locks total stress onto the unique selected plateau Σ<sub>plat</sub> ≈ 0.805 while a high-rate shear band nucleates and widens linearly across the Couette gap, kinking the velocity profile (`scripts/make_readme_animation.py`).*
+
+<p align="center">
+<a href="docs/images/wavy_channel_elastic.gif"><img src="docs/images/wavy_channel_elastic.gif" width="840" alt="First normal stress difference N1 and Pakdel-McKinley instability criterion M lighting up near the throats of a wavy contraction channel as Wi increases"></a>
+</p>
+
+*Part V (Lecture 14): ramping Wi from 0.05 to 1.80 through a periodic wavy contraction (ε = 0.32, β<sub>s</sub> = 0.45) concentrates the first normal stress difference N<sub>1</sub> near the narrow throats and drives the local Pakdel–McKinley criterion M(x, y) past the illustration threshold M = 0.38 along curved near-wall streamlines while M = 0 identically on the straight centreline (`scripts/make_readme_animation.py`).*
 
 ## Gallery
 
-One figure from each lecture (click any panel to view at full resolution).
+One figure from each lecture, rendered in the unified 14-stop Josey 2024 palette (click any panel to view at full resolution).
 
 | | |
 |---|---|
@@ -122,16 +137,20 @@ One figure from each lecture (click any panel to view at full resolution).
 
 ## Installation
 
+Requires Python 3.10 or later.
+
 ```bash
 git clone https://github.com/ktwyw/computational-rheology-applied.git
 cd computational-rheology-applied
-pip install -e ".[book]"
-jupyter lab
+pip install -e .           # core scientific package only (pure NumPy)
+pip install -e ".[book]"   # plus Matplotlib, JupyterLab, Jupyter Book 2, and Pillow
+pip install -e ".[test]"   # plus pytest, pyflakes, ruff, and markdown-it-py
+pytest -q
 ```
 
 The notebooks also run without installation: each one adds the repository root to the path if the
-package is not installed, and installs it from GitHub when it is opened on Google Colab. The package
-needs NumPy alone; Matplotlib is used for the figures.
+package is not installed, and installs it from GitHub (`@main`) when it is opened on Google Colab.
+The package needs NumPy alone; Matplotlib is lazy-loaded for figures.
 
 ## Quick start
 
@@ -187,7 +206,7 @@ w["u_centerline"].max() / w["u_steady"][0]   # 1.84
 
 | Lecture | Topics | Checked against |
 |---|---|---|
-| [0. Frame indifference, convected derivatives and finite strain](notebooks/part1_kinematics_conformation/00_frame_indifference_convected_derivatives.ipynb) | frame indifference; upper-convected, corotational and Gordon–Schowalter derivatives; the Finger tensor; the Lodge integral | the transformation under a rotating frame; $N_2/N_1 = -\xi/2$; the upper-convected Maxwell equation |
+| [0. Frame indifference, convected derivatives and finite strain](notebooks/part1_kinematics_conformation/00_frame_indifference_convected_derivatives.ipynb) | frame indifference; upper-convected, corotational and Gordon–Schowalter derivatives; the Finger tensor; the Lodge integral | the transformation under a 3-D rotating frame; $N_2/N_1 = -\xi/2$; the upper-convected Maxwell equation |
 | [1. The conformation tensor: positive definiteness, free energy and dissipation](notebooks/part1_kinematics_conformation/01_conformation_tensor_free_energy.ipynb) | the conformation tensor; positive definiteness; free energy and dissipation; Oldroyd-B, FENE-P and Giesekus in extension and shear | the power balance; exact Trouton ratios |
 | [2. The high Weissenberg number problem and the log-conformation formulation](notebooks/part1_kinematics_conformation/02_log_conformation.ipynb) | why direct integration fails at high Weissenberg number; the log-conformation decomposition; its limit for equal eigenvalues | the identity $\mathbf{L}\mathbf{C} + \mathbf{C}\mathbf{L}^\top$; second-order convergence |
 
@@ -233,7 +252,8 @@ w["u_centerline"].max() / w["u_steady"][0]   # 1.84
 
 Worked solutions to all 54 exercises are in [`solutions/`](solutions), one notebook for each lecture.
 The 24 models and methods are listed in [docs/atlas.md](docs/atlas.md), a plan for a semester is in
-[docs/syllabus.md](docs/syllabus.md), and the symbols are collected in [docs/notation.md](docs/notation.md).
+[docs/syllabus.md](docs/syllabus.md), and the symbols and cross-volume conventions are collected in
+[docs/notation.md](docs/notation.md).
 
 <p align="center">
 <a href="docs/images/models_and_methods.png"><img src="docs/images/models_and_methods.png" width="860" alt="The 24 models and methods as tiles coloured by the part of the course, each with its number, its name, the lecture that introduces it and the function of the package that implements it"></a>
@@ -246,24 +266,25 @@ The 24 models and methods are listed in [docs/atlas.md](docs/atlas.md), a plan f
 | Module | Purpose |
 |---|---|
 | `constants_benchmarks` | six sets of assumed material parameters, the critical Bingham number of a square duct, the Waters–King start-up solution, and the list of the 24 models and methods |
-| `tensors_kinematics` | convected derivatives, a test of frame indifference, strain tensors, the free energy of the conformation tensor, the log-conformation decomposition, and an integrator for the Oldroyd-B, Giesekus and FENE-P models |
+| `tensors_kinematics` | convected derivatives, a 3-D test of frame indifference, strain tensors, the free energy of the conformation tensor, the log-conformation decomposition (`log_conformation_decompose_psi`), and an integrator for the Oldroyd-B, Giesekus and FENE-P models |
 | `brownian_chains` | the semi-implicit FENE step, Brownian dynamics of Hookean, FENE and wormlike-chain dumbbells with a control variate, the Rotne–Prager–Yamakawa mobility, and Rouse and Zimm chains |
 | `entangled_tubes` | the FENE-P and FENE-CR models, coil–stretch hysteresis, and the Rolie-Poly and Pom-Pom models |
-| `shear_banding_instabilities` | flow curves of the Johnson–Segalman model, the diffusive model in Couette flow, a two-species model of wormlike micelles, and the Pakdel–McKinley number |
+| `shear_banding_instabilities` | flow curves of the Johnson–Segalman model, the implicit-midpoint diffusive model in Couette flow, a two-species model of wormlike micelles, and the Pakdel–McKinley number |
 | `viscoplastic_admm` | exact Bingham flow in a channel and a pipe, the Papanastasiou regularization, the augmented Lagrangian method in a square duct, and the Saramito model |
-| `viscoelastic_fvm_2d` | start-up of channel flow with an Oldroyd-B equation, configuration fields or independent ensembles; cavity flow with the log-conformation formulation and DEVSS-G; a channel with wavy walls |
+| `viscoelastic_fvm_2d` | start-up of channel flow with an Oldroyd-B equation, configuration fields or independent ensembles; cavity flow with the Rosenbrock-1 log-conformation formulation and DEVSS-G; a channel with wavy walls |
 | `mesoscopic_suspensions_dpd` | Lees–Edwards boundaries, dissipative particle dynamics in shear, the Wyart–Cates model, and a two-dimensional frictional particle simulation |
 | `microrheology_rheoml` | a probe in a viscoelastic medium, Mason's relation for the moduli, a tensor-basis stress model with non-negative weights, and a component-wise network for comparison |
-| `plotting` | the plotting style and the colour palette of the figures (lazy-loaded Matplotlib helpers) |
+| `plotting` | lazy-loaded publication style and the 14-stop `josey2024` colour palette and colormap (Josey et al., *Nature* 636, 635–639, 2024) |
 
-Run the tests with `pytest -q`. They include unit tests of the nine modules, the 180 checks of
-`scripts/validate.py`, and checks that all 36 notebooks are stored executed, free of errors and with
-every figure captioned.
+Run the tests with `pytest -q`. They include unit tests of all nine modules, the 180 checks of
+`scripts/validate.py`, targeted physics and numerical regression tests in `tests/test_regressions.py`,
+and checks that all 36 notebooks are stored executed, free of errors, synchronized with their
+plain-text generators, and with every figure captioned.
 
 ## Repository layout
 
-```
-computational_rheology_applied/              the Python package (pure NumPy core)
+```text
+computational_rheology_applied/              the Python package (pure NumPy core + lazy plotting)
 notebooks/part1_kinematics_conformation/     Lectures 0-2, executed
 notebooks/part2_brownian_dynamics/           Lectures 3-5
 notebooks/part3_closures_tubes_banding/      Lectures 6-8
@@ -271,11 +292,11 @@ notebooks/part4_yield_stress/                Lectures 9-11
 notebooks/part5_viscoelastic_flow/           Lectures 12-14
 notebooks/part6_suspensions_microrheology/   Lectures 15-17
 solutions/                                   worked solutions to the exercises, executed
-tests/                                       tests of the package and of the stored notebooks
+tests/                                       unit, validation, regression, and notebook hygiene tests
 docs/                                        introduction, list of models and methods, syllabus, notation,
-                                             validation report and references; images
-scripts/                                     the plain-text sources of the notebooks and the script that builds them;
-                                             the validation report; the figures of this page
+                                             validation report, references, gallery PNGs, and 3 GIFs
+scripts/                                     plain-text notebook sources, builder, validator, gallery & animations
+MANIFEST.in                                  source-distribution manifest for full sdist testability
 myst.yml                                     Jupyter Book 2 configuration
 ```
 
@@ -293,7 +314,11 @@ and Kupferman, *J. Non-Newtonian Fluid Mech.* **123**, 281 (2004).
 
 ## Companion books
 
-- [computational-rheology-advanced](https://github.com/ktwyw/computational-rheology-advanced): advanced computational rheology — viscoelastic PDE spectra, LBB inf-sup mixed finite elements, high-order spectral elements, and benchmark singularities.
+- [computational-rheology-fundamentals](https://github.com/ktwyw/computational-rheology-fundamentals): **Volume I** of the Computational Rheology Trilogy — SI quantities, kinematics, rheometry, GNF and yield-stress channel flows, linear viscoelasticity, Prony spectra, and identifiability.
+- [computational-rheology-advanced](https://github.com/ktwyw/computational-rheology-advanced): **Volume III** of the Computational Rheology Trilogy — viscoelastic PDE spectra, LBB inf-sup mixed finite elements, high-order spectral elements, and benchmark singularities.
+- [melt-printing](https://github.com/ktwyw/melt-printing): printing molten plastic — hot-end rheology, contact melting, road deposition, cooling, welding, and warping.
+- [sheet-die-design](https://github.com/ktwyw/sheet-die-design): coat-hanger sheet dies — non-Newtonian distribution, viscous heating, and die design.
+- [dpl](https://github.com/ktwyw/dpl): dynamics of polymeric liquids companion notes and notation.
 - [engrheo](https://github.com/ktwyw/engrheo): engineering rheology — viscometric kinematics, linear viscoelasticity, and generalized Newtonian flows.
 - [engcfd](https://github.com/ktwyw/engcfd): computational fluid dynamics and finite-volume transport for Newtonian fluids.
 - [molecular-simulations-1-foundations](https://github.com/ktwyw/molecular-simulations-1-foundations): molecular dynamics and Monte Carlo simulation from scratch.
@@ -311,7 +336,8 @@ and Kupferman, *J. Non-Newtonian Fluid Mech.* **123**, 281 (2004).
   of fluid (a Boger fluid, a polystyrene melt, a branched polyethylene, a wormlike micellar
   solution, a Carbopol gel, a dense suspension). Their values are assumed and are not fitted to
   measurements.
-- **Lectures 0 to 2.** Homogeneous flows only. The integrator is second order and explicit.
+- **Lectures 0 to 2.** Homogeneous flows only. The integrator is second order and explicit (with
+  automatic stiffness-bounded $\boldsymbol{\Psi}$-space sub-stepping).
 - **Lectures 3 to 5.** Ensembles are small (hundreds to a few thousand trajectories), so the
   statistical errors are visible; the chains have at most 100 beads and no excluded volume. The
   Zimm relaxation times use pre-averaged hydrodynamic interaction.
@@ -323,7 +349,7 @@ and Kupferman, *J. Non-Newtonian Fluid Mech.* **123**, 281 (2004).
   grids of 16 to 28 cells in each direction and is limited to Weissenberg numbers of order 1. The
   channel with wavy walls uses a prescribed velocity field. The Pakdel–McKinley numbers are
   computed with these fields and are not predictions of instability in a real die.
-- **Lectures 15 and 16.** The particle simulations are two-dimensional with 36 to 100 particles.
+- **Lectures 15 and 16.** The particle simulations are two-dimensional with 28 to 120 particles.
   The stress model of Lecture 16 is fitted to synthetic data.
 - **Lecture 17.** The screening calculation is an illustration: its limits on the Pakdel–McKinley
   number are assumed.
@@ -355,8 +381,8 @@ button on this page (from [`CITATION.cff`](CITATION.cff)), or:
 ```bibtex
 @software{Wang2026comprheoapplied,
   author  = {Wang, Yanwei},
-  title   = {Applied Computational Rheology in {Python}: {Constitutive} Models, {Brownian} Dynamics, Log-Conformation Solvers, Yield-Stress Flow, and Suspensions},
-  version = {1.2.0},
+  title   = {Computational Rheology: Applied},
+  version = {1.3.0},
   year    = {2026},
   url     = {https://github.com/ktwyw/computational-rheology-applied}
 }
@@ -364,5 +390,5 @@ button on this page (from [`CITATION.cff`](CITATION.cff)), or:
 
 ## License
 
-- Code (`computational_rheology_applied/`, `tests/`, `scripts/` and the code cells of the notebooks): [MIT](LICENSE).
-- Text, figures and notebook outputs: [CC BY 4.0](DATA_LICENSE.md).
+- **Code** (`computational_rheology_applied/`, `tests/`, `scripts/` and the code cells of the notebooks): [MIT](LICENSE).
+- **Text, figures and notebook outputs** (`docs/`, `notebooks/`, `solutions/`): [CC BY 4.0](DATA_LICENSE.md).

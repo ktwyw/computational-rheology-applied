@@ -7,6 +7,7 @@ from typing import Callable
 
 import numpy as np
 
+from ._validation import as_int_param, as_real_array, as_real_float
 from .constants_benchmarks import MOSOLOV_SQUARE_DUCT_BN_CRIT
 
 
@@ -43,31 +44,27 @@ def buckingham_reiner_exact_1d(
     geometry: str = "planar",
 ) -> dict:
     """Exact velocity profile and flow rate of a Bingham fluid in a plane channel [-H, H] or a pipe [0, R]."""
-    c = np.asarray(coord, dtype=float).ravel()
-    if (
-        c.size == 0
-        or not np.all(np.isfinite(c))
-        or not all(math.isfinite(v) for v in (dpdz_neg, H_or_R, tau_y, eta_p))
-        or H_or_R <= 0.0
-        or eta_p <= 0.0
-        or tau_y < 0.0
-        or dpdz_neg < 0.0
-    ):
+    c = as_real_array(coord, "coord").ravel()
+    dpdz_neg = as_real_float(dpdz_neg, "dpdz_neg")
+    H_or_R = as_real_float(H_or_R, "H_or_R")
+    tau_y = as_real_float(tau_y, "tau_y")
+    eta_p = as_real_float(eta_p, "eta_p")
+    if c.size == 0 or H_or_R <= 0.0 or eta_p <= 0.0 or tau_y < 0.0 or dpdz_neg < 0.0:
         raise ValueError("Require finite non-empty coord, H_or_R > 0, eta_p > 0, tau_y >= 0, and dpdz_neg >= 0.")
     if geometry not in ("planar", "pipe"):
         raise ValueError("geometry must be 'planar' or 'pipe'.")
-    if geometry == "pipe" and np.any(c < -1e-12):
+    if geometry == "pipe" and np.any(c < -1e-12 * H_or_R):
         raise ValueError("Pipe radial coordinate must satisfy 0 <= r <= R.")
 
-    G = float(dpdz_neg)
-    R = float(H_or_R)
+    G = dpdz_neg
+    R = H_or_R
     r_abs = np.abs(c)
-    if np.any(r_abs > R + 1e-12):
+    if np.any(r_abs > R * (1.0 + 1e-12)):
         raise ValueError("Coordinate exceeds channel half-width / pipe radius.")
 
     if geometry == "planar":
         tau_w = G * R
-        y_p = min(R, float(tau_y) / G) if G > 0.0 else R
+        y_p = min(R, tau_y / G) if G > 0.0 else R
         if tau_w <= tau_y or G == 0.0:
             u = np.zeros_like(c)
             q_flux = 0.0
@@ -79,7 +76,7 @@ def buckingham_reiner_exact_1d(
         tau_prof = G * c
     else:
         tau_w = 0.5 * G * R
-        y_p = min(R, (2.0 * float(tau_y)) / G) if G > 0.0 else R
+        y_p = min(R, (2.0 * tau_y) / G) if G > 0.0 else R
         if tau_w <= tau_y or G == 0.0:
             u = np.zeros_like(c)
             q_flux = 0.0
@@ -96,7 +93,7 @@ def buckingham_reiner_exact_1d(
         "shear_stress": tau_prof,
         "plug_half_width": float(y_p),
         "flow_rate": float(q_flux),
-        "is_yielded": r_abs > y_p + 1e-12,
+        "is_yielded": r_abs > y_p + 1e-12 * R,
     }
 
 
@@ -109,26 +106,22 @@ def papanastasiou_1d_channel(
     m_reg: float = 100.0,
 ) -> dict:
     """Velocity profile of the Papanastasiou-regularized Bingham model in a plane channel, from a root solve at each point."""
-    y = np.asarray(y_grid, dtype=float).ravel()
-    if (
-        y.size == 0
-        or not np.all(np.isfinite(y))
-        or not all(math.isfinite(v) for v in (dpdz_neg, H_half, tau_y, eta_p, m_reg))
-        or H_half <= 0.0
-        or eta_p <= 0.0
-        or tau_y < 0.0
-        or m_reg <= 0.0
-        or dpdz_neg < 0.0
-    ):
+    y = as_real_array(y_grid, "y_grid").ravel()
+    dpdz_neg = as_real_float(dpdz_neg, "dpdz_neg")
+    H_half = as_real_float(H_half, "H_half")
+    tau_y = as_real_float(tau_y, "tau_y")
+    eta_p = as_real_float(eta_p, "eta_p")
+    m_reg = as_real_float(m_reg, "m_reg")
+    if y.size == 0 or H_half <= 0.0 or eta_p <= 0.0 or tau_y < 0.0 or m_reg <= 0.0 or dpdz_neg < 0.0:
         raise ValueError("Invalid parameters for papanastasiou_1d_channel.")
-    if np.any(np.abs(y) > float(H_half) + 1e-12):
+    if np.any(np.abs(y) > H_half * (1.0 + 1e-12)):
         raise ValueError("Coordinate y exceeds channel half-width H_half.")
 
-    tau_abs = float(dpdz_neg) * np.abs(y)
+    tau_abs = dpdz_neg * np.abs(y)
     gdot = np.zeros_like(y)
     # Solve eta_p * g + tau_y * (1 - exp(-m * g)) == tau_abs via safeguarded Newton on each point:
     for idx, t_val in enumerate(tau_abs):
-        if t_val <= 1e-15:
+        if t_val <= 0.0:
             gdot[idx] = 0.0
             continue
         g = max(t_val / (eta_p + tau_y * m_reg), max(0.0, (t_val - tau_y) / eta_p))
@@ -144,9 +137,12 @@ def papanastasiou_1d_channel(
 
     # Integrate du/dy = -sign(y) * gdot(y) inward from walls y = +/- H_half using dense grid interpolation:
     y_dense = np.linspace(0.0, H_half, 401)
-    tau_d = float(dpdz_neg) * y_dense
+    tau_d = dpdz_neg * y_dense
     gd_dense = np.zeros_like(y_dense)
     for idx, t_val in enumerate(tau_d):
+        if t_val <= 0.0:
+            gd_dense[idx] = 0.0
+            continue
         g = max(t_val / (eta_p + tau_y * m_reg), max(0.0, (t_val - tau_y) / eta_p))
         for _ in range(35):
             em = math.exp(-min(700.0, m_reg * g))
@@ -159,11 +155,10 @@ def papanastasiou_1d_channel(
     u_prof = np.interp(np.abs(y), y_dense, u_from_center)
 
     # Sub-yield creep rate at tau_w = 0.8 * tau_y (exact Bingham rate == 0.0):
-    # Linear zero-rate tangent approximation 0.8 * tau_y / (eta_p + m * tau_y) vs exact transcendental root:
     g_linear_08 = (0.8 * tau_y) / (eta_p + m_reg * tau_y) if tau_y > 0.0 else 0.0
     g_exact_08 = 0.0
     if tau_y > 0.0:
-        t_sub = 0.8 * float(tau_y)
+        t_sub = 0.8 * tau_y
         g_e = g_linear_08
         for _ in range(40):
             em = math.exp(-min(700.0, m_reg * g_e))
@@ -193,25 +188,23 @@ def solve_2d_duct_bingham_admm(
     tol: float = 1e-7,
 ) -> dict:
     """Bingham flow in a square duct with the augmented Lagrangian method; the Poisson step uses the discrete sine transform."""
-    if (
-        nx < 8
-        or ny < 8
-        or max_iter < 1
-        or tol <= 0.0
-        or not all(math.isfinite(v) for v in (H_half, dpdz_neg, tau_y, eta_p, r_aug, tol))
-        or H_half <= 0.0
-        or eta_p <= 0.0
-        or tau_y < 0.0
-        or dpdz_neg < 0.0
-        or r_aug <= 0.0
-    ):
+    nx = as_int_param(nx, "nx", minimum=8)
+    ny = as_int_param(ny, "ny", minimum=8)
+    max_iter = as_int_param(max_iter, "max_iter", minimum=1)
+    H_half = as_real_float(H_half, "H_half")
+    dpdz_neg = as_real_float(dpdz_neg, "dpdz_neg")
+    tau_y = as_real_float(tau_y, "tau_y")
+    eta_p = as_real_float(eta_p, "eta_p")
+    r_aug = as_real_float(r_aug, "r_aug")
+    tol = as_real_float(tol, "tol")
+    if tol <= 0.0 or H_half <= 0.0 or eta_p <= 0.0 or tau_y < 0.0 or dpdz_neg < 0.0 or r_aug <= 0.0:
         raise ValueError("Invalid parameters for solve_2d_duct_bingham_admm.")
 
     # Interior nodal velocity u of shape (nx, ny) on [-H_half, +H_half]^2 with u = 0 on all 4 walls:
-    hx = (2.0 * float(H_half)) / (nx + 1.0)
-    hy = (2.0 * float(H_half)) / (ny + 1.0)
-    x_nodes = -float(H_half) + np.arange(1, nx + 1, dtype=float) * hx
-    y_nodes = -float(H_half) + np.arange(1, ny + 1, dtype=float) * hy
+    hx = (2.0 * H_half) / (nx + 1.0)
+    hy = (2.0 * H_half) / (ny + 1.0)
+    x_nodes = -H_half + np.arange(1, nx + 1, dtype=float) * hx
+    y_nodes = -H_half + np.arange(1, ny + 1, dtype=float) * hy
 
     # Cell-centered bilinear Q1 gradient (gx, gy) on the (nx + 1, ny + 1) elements:
     # Exact DST-I eigenvalues of -div_cell(grad_cell(u)) on interior nodes (p = 1..nx, q = 1..ny):
@@ -222,7 +215,7 @@ def solve_2d_duct_bingham_admm(
     sy2 = np.sin(0.5 * th_y) ** 2
     cy2 = np.cos(0.5 * th_y) ** 2
     eig_lap = (4.0 / (hx**2)) * (sx2[:, None] * cy2[None, :]) + (4.0 / (hy**2)) * (cx2[:, None] * sy2[None, :])
-    denom_spec = (float(eta_p) + float(r_aug)) * eig_lap
+    denom_spec = (eta_p + r_aug) * eig_lap
 
     def _grad_cell(u_in: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         u_pad = np.pad(u_in, 1, mode="constant", constant_values=0.0)
@@ -242,9 +235,15 @@ def solve_2d_duct_bingham_admm(
     lam_x = np.zeros_like(dx)
     lam_y = np.zeros_like(dy)
 
-    f_source = np.full((nx, ny), float(dpdz_neg), dtype=float)
-    rate_scale = (abs(float(dpdz_neg)) * float(H_half) / float(eta_p)) if dpdz_neg != 0.0 else 1.0
-    tol_eff = float(tol) * rate_scale
+    f_source = np.full((nx, ny), dpdz_neg, dtype=float)
+    # Dimensionally consistent stopping tolerances:
+    # primal residual p_res = rms(grad u - d) has dimensions of shear rate [1/s];
+    # dual residual d_res = r_aug * rms(d^{k+1} - d^k) has dimensions of stress [Pa].
+    rate_scale = (abs(dpdz_neg) * H_half / eta_p) if dpdz_neg != 0.0 else 1.0
+    stress_scale = eta_p * rate_scale
+    tol_primal = tol * rate_scale
+    tol_dual = tol * stress_scale
+    s_floor = 1e-30 * max(stress_scale, tau_y, 1.0)
     primal_hist: list[float] = []
     dual_hist: list[float] = []
 
@@ -261,7 +260,7 @@ def solve_2d_duct_bingham_admm(
         sx = lam_x + r_aug * gx_rel
         sy = lam_y + r_aug * gy_rel
         s_norm = np.hypot(sx, sy)
-        shrink = np.maximum(0.0, 1.0 - float(tau_y) / np.maximum(s_norm, 1e-30)) / float(r_aug)
+        shrink = np.maximum(0.0, 1.0 - tau_y / np.maximum(s_norm, s_floor)) / r_aug
         dx_new = shrink * sx
         dy_new = shrink * sy
 
@@ -276,11 +275,11 @@ def solve_2d_duct_bingham_admm(
         dx, dy = dx_new, dy_new
         primal_hist.append(p_res)
         dual_hist.append(d_res)
-        if max(p_res, d_res) < tol_eff:
+        if p_res < tol_primal and d_res < tol_dual:
             break
 
     raw_d = np.hypot(dx, dy)
-    d_thresh = (rate_scale if dpdz_neg != 0.0 else 0.0) * max(float(tol) * 10.0, 1e-8) if tau_y > 0.0 else 0.0
+    d_thresh = (rate_scale if dpdz_neg != 0.0 else 0.0) * max(tol * 10.0, 1e-8) if tau_y > 0.0 else 0.0
     d_mag = np.where(raw_d <= d_thresh, 0.0, raw_d)
     # Integrate velocity over [-H, H]^2 using exact bilinear element average:
     u_pad = np.pad(u, 1, mode="constant", constant_values=0.0)
@@ -313,14 +312,16 @@ def solve_saramito_evp_1d(
     mode: str = "stress_controlled",
 ) -> dict:
     """The elastoviscoplastic model of Saramito (2007) in homogeneous shear, with imposed stress or imposed rate."""
-    t = np.asarray(t_grid, dtype=float).ravel()
+    t = as_real_array(t_grid, "t_grid").ravel()
+    G0 = as_real_float(G0, "G0")
+    tau_y = as_real_float(tau_y, "tau_y")
+    eta_p = as_real_float(eta_p, "eta_p")
+    eta_s = as_real_float(eta_s, "eta_s")
     if mode not in ("stress_controlled", "rate_controlled"):
         raise ValueError("mode must be 'stress_controlled' or 'rate_controlled'.")
     if (
         t.size < 2
-        or not np.all(np.isfinite(t))
         or np.any(np.diff(t) <= 0.0)
-        or not all(math.isfinite(v) for v in (G0, tau_y, eta_p, eta_s))
         or G0 <= 0.0
         or tau_y < 0.0
         or eta_p <= 0.0
@@ -330,6 +331,7 @@ def solve_saramito_evp_1d(
         raise ValueError("Require finite increasing t_grid, G0 > 0, eta_p > 0, tau_y >= 0, and eta_s > 0 (or >= 0 in rate_controlled).")
 
     lam = eta_p / G0
+    stress_ref = max(tau_y, G0, 1e-300)
     tau_xx = 0.0
     tau_xy = 0.0
     strain = 0.0
@@ -345,9 +347,12 @@ def solve_saramito_evp_1d(
         # With tau_yy = tau_zz = 0, ||tau_d||_II = sqrt(0.5 * tau_d : tau_d) = sqrt(txx^2 / 3 + txy^2).
         return math.sqrt((1.0 / 3.0) * txx * txx + txy * txy)
 
+    def _eval_forcing(t_eval: float) -> float:
+        return as_real_float(forcing_fn(t_eval), "forcing_fn(t)")
+
     for k in range(t.size):
         tk = float(t[k])
-        f_in = float(forcing_fn(tk))
+        f_in = _eval_forcing(tk)
         gdot_cur = (f_in - tau_xy) / eta_s if mode == "stress_controlled" else f_in
         sig_cur = f_in if mode == "stress_controlled" else tau_xy + eta_s * gdot_cur
         vm = _von_mises_3d(tau_xx, tau_xy)
@@ -355,23 +360,24 @@ def solve_saramito_evp_1d(
         tau_p_hist[k] = tau_xy
         gdot_hist[k] = gdot_cur
         strain_hist[k] = strain
-        yielded[k] = vm > tau_y + 1e-12
+        yielded[k] = vm > tau_y + 1e-12 * stress_ref
 
         if k == t.size - 1:
             break
         dt_tot = float(t[k + 1] - t[k])
 
         def _rhs(txx: float, txy: float, t_eval: float) -> tuple[float, float, float]:
-            fin = float(forcing_fn(t_eval))
+            fin = _eval_forcing(t_eval)
             gd = (fin - txy) / eta_s if mode == "stress_controlled" else fin
             tnorm = _von_mises_3d(txx, txy)
-            y_fac = max(0.0, (tnorm - tau_y) / max(tnorm, 1e-15))
+            # Scale-invariant plastic yield factor: exactly 0 for tnorm <= tau_y, (tnorm - tau_y)/tnorm > 0 above yield:
+            y_fac = ((tnorm - tau_y) / tnorm) if tnorm > tau_y and tnorm > 0.0 else 0.0
             d_txx = 2.0 * gd * txy - (y_fac / lam) * txx
             d_txy = G0 * gd - (y_fac / lam) * txy
             return d_txx, d_txy, gd
 
         # Sub-step explicit RK2 whenever dt_tot approaches the explicit RK2 stability boundary (dt * rate > 1.6):
-        stiff_rate = (float(G0) / float(eta_s) if mode == "stress_controlled" else 0.0) + (1.0 / float(lam))
+        stiff_rate = (G0 / eta_s if mode == "stress_controlled" else 0.0) + (1.0 / lam)
         n_sub = int(math.ceil(dt_tot * stiff_rate / 0.8)) if dt_tot * stiff_rate > 1.6 else 1
         h_sub = dt_tot / float(n_sub)
         for s_i in range(n_sub):

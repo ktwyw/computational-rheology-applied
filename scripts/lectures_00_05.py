@@ -19,13 +19,13 @@ This lecture introduces time derivatives that are frame indifferent: the upper-c
 A constitutive equation relates the stress $\boldsymbol{\tau} _ p$ to the history of deformation, and the relation must not depend on the motion of the observer. Consider a change of frame that rotates and translates in time,
 
 $$
-\mathbf{x}^*(t) = \mathbf{Q}(t)\mathbf{x} + \mathbf{c}(t), \qquad \mathbf{Q}(t) \in SO(3), \qquad \dot{\mathbf{Q}}(t) = \boldsymbol{\Omega}_f(t)\mathbf{Q}(t),
+\mathbf{x}^{\ast}(t) = \mathbf{Q}(t)\mathbf{x} + \mathbf{c}(t), \qquad \mathbf{Q}(t) \in SO(3), \qquad \dot{\mathbf{Q}}(t) = \boldsymbol{\Omega}_f(t)\mathbf{Q}(t),
 $$
 
 where $\boldsymbol{\Omega} _ f$ is the skew-symmetric spin tensor of the rotating observer, $\boldsymbol{\Omega} _ f^\top = -\boldsymbol{\Omega} _ f$. A symmetric second-order tensor $\mathbf{A}$ is called objective, or frame indifferent, if it transforms as $\mathbf{A}^{\ast} = \mathbf{Q}\mathbf{A}\mathbf{Q}^\top$. The stress is objective. Its partial time derivative is not: differentiating $\mathbf{A}^{\ast}$ in time, and transforming the velocity gradient $L _ {ij} = \partial u_i / \partial x_j$, gives
 
 $$
-\mathbf{L}^* = \mathbf{Q}\mathbf{L}\mathbf{Q}^\top + \boldsymbol{\Omega}_f, \qquad \frac{D\mathbf{A}^*}{Dt} = \mathbf{Q}\frac{D\mathbf{A}}{Dt}\mathbf{Q}^\top + \boldsymbol{\Omega}_f\mathbf{A}^* - \mathbf{A}^*\boldsymbol{\Omega}_f.
+\mathbf{L}^{\ast} = \mathbf{Q}\mathbf{L}\mathbf{Q}^\top + \boldsymbol{\Omega}_f, \qquad \frac{D\mathbf{A}^{\ast}}{Dt} = \mathbf{Q}\frac{D\mathbf{A}}{Dt}\mathbf{Q}^\top + \boldsymbol{\Omega}_f\mathbf{A}^{\ast} - \mathbf{A}^{\ast}\boldsymbol{\Omega}_f.
 $$
 
 The terms with $\boldsymbol{\Omega} _ f$ depend on the observer. They can be removed by combining the time derivative with the velocity gradient. The velocity gradient is split as $\mathbf{L} = \mathbf{D} + \mathbf{W}$ into the rate-of-deformation tensor $\mathbf{D} = \frac{1}{2}(\mathbf{L} + \mathbf{L}^\top)$, which is objective ($\mathbf{D}^{\ast} = \mathbf{Q}\mathbf{D}\mathbf{Q}^\top$), and the vorticity tensor $\mathbf{W} = \frac{1}{2}(\mathbf{L} - \mathbf{L}^\top)$, which contains the spin of the frame ($\mathbf{W}^{\ast} = \mathbf{Q}\mathbf{W}\mathbf{Q}^\top + \boldsymbol{\Omega} _ f$). Gordon and Schowalter (1972) introduced the effective velocity gradient $\mathbf{L} _ {\mathrm{eff}} = \mathbf{L} - \xi\mathbf{D}$, in which the slip parameter $\xi$ lies between 0 and 2, and the derivative
@@ -79,7 +79,7 @@ for name, vals in err_curves.items():
     lw = 2.2 if "Partial" in name else 1.8
     axes[0].semilogy(omega_vals, vals, linestyle=ls, linewidth=lw, label=plot_labels[name])
 axes[0].set_xlabel(r"Rate of rotation of the frame $\omega_{\mathrm{spin}}$ [rad/s]")
-axes[0].set_ylabel(r"Departure from frame indifference $\|\mathcal{D}_t^* - \mathbf{Q}\mathcal{D}_t\mathbf{Q}^\top\|_F$")
+axes[0].set_ylabel(r"Departure from frame indifference $\|\mathcal{D}_t^{\ast} - \mathbf{Q}\mathcal{D}_t\mathbf{Q}^\top\|_F$")
 axes[0].set_title(r"Objectivity error against observer spin")
 axes[0].legend(fontsize=8)
 
@@ -98,8 +98,8 @@ gs_fro = [
     np.linalg.norm(tensors_kinematics.convected_derivatives(A_sample, L_sample, dA_sample, xi_slip=float(x))["gordon_schowalter"], ord="fro")
     for x in xi_grid
 ]
-axes[1].plot(xi_grid, gs_fro, color="#2166AC", lw=2.0, label=r"$\|\mathcal{D}_{\xi}\mathbf{A}\|_F$")
-axes[1].scatter([0.0, 1.0, 2.0], [gs_fro[0], gs_fro[20], gs_fro[-1]], color="#C0392B", zorder=5, label=r"$\xi = 0$, 1 and 2")
+axes[1].plot(xi_grid, gs_fro, color="#4d66b3", lw=2.0, label=r"$\|\mathcal{D}_{\xi}\mathbf{A}\|_F$")
+axes[1].scatter([0.0, 1.0, 2.0], [gs_fro[0], gs_fro[20], gs_fro[-1]], color="#b82531", zorder=5, label=r"$\xi = 0$, 1 and 2")
 axes[1].set_xlabel(r"Gordon–Schowalter slip parameter $\xi$")
 axes[1].set_ylabel(r"Norm of the derivative $\|\mathcal{D}_{\xi}\mathbf{A}\|_F$ [1/s]")
 axes[1].set_title(r"Norm of the Gordon–Schowalter derivative against $\xi$")
@@ -160,14 +160,14 @@ print(f"Max |N2/N1 - (-xi/2)| at Wi=3.0: {np.max(np.abs(np.array(ratios_w3) + 0.
 wi_grid = np.linspace(0.05, 5.0, 100)
 fig, axes = plt.subplots(1, 2, figsize=(10.5, 3.8))
 axes[0].plot(xi_sweep, -0.5 * xi_sweep, "k-", lw=2.0, label=r"Exact $-\xi / 2$")
-axes[0].plot(xi_sweep, ratios_w1, "o", ms=5, color="#2166AC", label=r"Computed ($\mathrm{Wi}=1$)")
-axes[0].plot(xi_sweep[::2], ratios_w3[::2], "s", ms=5, color="#E08214", label=r"Computed ($\mathrm{Wi}=3$)")
+axes[0].plot(xi_sweep, ratios_w1, "o", ms=5, color="#4d66b3", label=r"Computed ($\mathrm{Wi}=1$)")
+axes[0].plot(xi_sweep[::2], ratios_w3[::2], "s", ms=5, color="#e48066", label=r"Computed ($\mathrm{Wi}=3$)")
 axes[0].set_xlabel(r"Slip parameter $\xi$")
 axes[0].set_ylabel(r"Normal stress ratio $N_2 / N_1$")
 axes[0].set_title(r"Normal-stress ratio $N_2 / N_1 = -\xi / 2$")
 axes[0].legend(fontsize=8)
 
-for xi_case, col in [(0.0, "#2166AC"), (0.2, "#2E8B57"), (1.0, "#C0392B")]:
+for xi_case, col in [(0.0, "#4d66b3"), (0.2, "#4d99bf"), (1.0, "#b82531")]:
     txy_vals = [solve_steady_js_from_operator(float(w), xi_case)[0] for w in wi_grid]
     axes[1].plot(wi_grid, txy_vals, lw=2.0, color=col, label=rf"$\xi = {xi_case:.1f}$")
 axes[1].set_xlabel(r"Weissenberg number $\mathrm{Wi} = \lambda\dot{\gamma}$")
@@ -220,9 +220,9 @@ print(f"Simple shear gamma=2.0 -> I1={3.0 + 4.0:.3f}, principal angle={theta_deg
 print(f"Uniaxial Hencky eps=1.6 -> I1={i1_uni[-1]:.3f}, I2={i2_uni[-1]:.3f} (I1/I2 = {i1_uni[-1]/i2_uni[-1]:.2f})")
 
 fig, axes = plt.subplots(1, 2, figsize=(10.5, 3.8))
-axes[0].plot(gam_grid, i1_sh, color="#2166AC", lw=2.2, label=r"Simple shear $I_1 = I_2 = 3 + \gamma^2$")
-axes[0].plot(eps_grid * 2.0, i1_uni, color="#C0392B", lw=2.2, label=r"Uniaxial $I_1(2\varepsilon)$")
-axes[0].plot(eps_grid * 2.0, i2_uni, "--", color="#E08214", lw=2.0, label=r"Uniaxial $I_2(2\varepsilon)$")
+axes[0].plot(gam_grid, i1_sh, color="#4d66b3", lw=2.2, label=r"Simple shear $I_1 = I_2 = 3 + \gamma^2$")
+axes[0].plot(eps_grid * 2.0, i1_uni, color="#b82531", lw=2.2, label=r"Uniaxial $I_1(2\varepsilon)$")
+axes[0].plot(eps_grid * 2.0, i2_uni, "--", color="#e48066", lw=2.0, label=r"Uniaxial $I_2(2\varepsilon)$")
 axes[0].set_xlabel(r"Strain measure ($\gamma$ or $2\varepsilon$)")
 axes[0].set_ylabel(r"Principal invariants $I_1, I_2$")
 axes[0].set_title(r"Invariants of the Finger tensor")
@@ -230,7 +230,7 @@ axes[0].legend(fontsize=8)
 
 exact_theta = np.where(gam_grid < 1e-12, 45.0, np.degrees(0.5 * np.arctan(2.0 / np.maximum(gam_grid, 1e-12))))
 axes[1].plot(gam_grid[1:], exact_theta[1:], "k-", lw=2.0, label=r"Exact $\frac{1}{2}\arctan(2/\gamma)$")
-axes[1].plot(gam_grid[1::4], theta_deg_sh[1::4], "o", color="#2E8B57", ms=5, label="Principal axis of the Finger tensor")
+axes[1].plot(gam_grid[1::4], theta_deg_sh[1::4], "o", color="#4d99bf", ms=5, label="Principal axis of the Finger tensor")
 axes[1].axhline(0.0, color="gray", ls=":", lw=1.0)
 axes[1].set_xlabel(r"Shear strain $\gamma$")
 axes[1].set_ylabel("Angle of the principal stretch to the flow [degrees]")
@@ -293,15 +293,15 @@ assert np.max(np.abs(n1_missing_tail - n1_ucm)) > 1.5  # Omitting (-inf, 0) hist
 
 fig, axes = plt.subplots(1, 2, figsize=(10.5, 3.8))
 axes[0].plot(t_eval, txy_ucm, "k-", lw=2.2, label="Upper-convected Maxwell equation")
-axes[0].plot(t_eval[::10], tau_xy_lodge[::10], "o", color="#2166AC", ms=5, label="Lodge integral")
+axes[0].plot(t_eval[::10], tau_xy_lodge[::10], "o", color="#4d66b3", ms=5, label="Lodge integral")
 axes[0].set_xlabel("Time $t$ [s]")
 axes[0].set_ylabel(r"Shear stress $\tau_{xy}(t)$ [Pa]")
 axes[0].set_title(r"Shear stress in start-up ($\mathrm{Wi} = 1.8$)")
 axes[0].legend(fontsize=8.5)
 
 axes[1].plot(t_eval, n1_ucm, "k-", lw=2.2, label="Upper-convected Maxwell $N_1(t)$")
-axes[1].plot(t_eval[::10], n1_lodge[::10], "s", color="#2E8B57", ms=5, label="Complete Lodge integral")
-axes[1].plot(t_eval, n1_missing_tail, "--", color="#C0392B", lw=1.8, label=r"Truncated integral ($t' \in [0, t]$ only)")
+axes[1].plot(t_eval[::10], n1_lodge[::10], "s", color="#4d99bf", ms=5, label="Complete Lodge integral")
+axes[1].plot(t_eval, n1_missing_tail, "--", color="#b82531", lw=1.8, label=r"Truncated integral ($t' \in [0, t]$ only)")
 axes[1].set_xlabel("Time $t$ [s]")
 axes[1].set_ylabel(r"First normal stress difference $N_1(t)$ [Pa]")
 axes[1].set_title(r"First normal stress difference")
@@ -371,7 +371,7 @@ for xv in xi_list:
 
 wi_vals = np.linspace(0.1, 6.0, 60)
 fig, axes = plt.subplots(1, 2, figsize=(10.2, 3.7))
-for xv, col in [(0.0, "#2166AC"), (0.25, "#2E8B57"), (0.6, "#E08214"), (1.0, "#C0392B")]:
+for xv, col in [(0.0, "#4d66b3"), (0.25, "#4d99bf"), (0.6, "#e48066"), (1.0, "#b82531")]:
     eta_num, ratio_num = [], []
     for w in wi_vals:
         L_w = np.array([[0.0, float(w), 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0]])
@@ -459,14 +459,14 @@ assert np.allclose(body_xx_ucm, exact_xx_decay, atol=1e-5)
 
 fig, axes = plt.subplots(1, 2, figsize=(10.2, 3.7))
 axes[0].plot(t_tt, body_xy_ucm, "k-", lw=2.2, label="Upper-convected Maxwell (0 Pa)")
-axes[0].plot(t_tt, body_xy_naive, "--", color="#C0392B", lw=2.0, label=r"Partial derivative $\partial_t\tau_p$")
+axes[0].plot(t_tt, body_xy_naive, "--", color="#b82531", lw=2.0, label=r"Partial derivative $\partial_t\tau_p$")
 axes[0].set_xlabel("Time $t$ [s]")
 axes[0].set_ylabel(r"Shear stress in the rotating sample $\tau_{xy}^{\mathrm{body}}$ [Pa]")
 axes[0].set_title(r"Shear stress seen in the rotating sample")
 axes[0].legend(fontsize=8)
 
 axes[1].plot(t_tt, body_xx_ucm, "k-", lw=2.2, label=r"Upper-convected Maxwell, $20\,e^{-t/\lambda}$")
-axes[1].plot(t_tt, body_xx_naive, "--", color="#E08214", lw=2.0, label=r"Partial derivative $\partial_t\tau_p$")
+axes[1].plot(t_tt, body_xx_naive, "--", color="#e48066", lw=2.0, label=r"Partial derivative $\partial_t\tau_p$")
 axes[1].set_xlabel("Time $t$ [s]")
 axes[1].set_ylabel(r"Normal stress in the rotating sample $\tau_{xx}^{\mathrm{body}}$ [Pa]")
 axes[1].set_title(r"Normal stress seen in the rotating sample")
@@ -534,7 +534,7 @@ assert float(np.min(txy_lodge_rev)) < -2.0  # Stress reverses sign under negativ
 
 fig, axes = plt.subplots(1, 2, figsize=(10.2, 3.7))
 axes[0].plot(t_grid_ex3, txy_ref, "k-", lw=2.2, label="Upper-convected Maxwell")
-axes[0].plot(t_grid_ex3[::5], txy_lodge_rev[::5], "o", color="#2166AC", ms=4.5, label="Piecewise Lodge integral")
+axes[0].plot(t_grid_ex3[::5], txy_lodge_rev[::5], "o", color="#4d66b3", ms=4.5, label="Piecewise Lodge integral")
 axes[0].axvline(t_switch, color="gray", ls=":", label="Shear reversal $t=1.0$ s")
 axes[0].set_xlabel("Time $t$ [s]")
 axes[0].set_ylabel(r"Shear stress $\tau_{xy}(t)$ [Pa]")
@@ -542,7 +542,7 @@ axes[0].set_title(r"Shear stress")
 axes[0].legend(fontsize=8)
 
 axes[1].plot(t_grid_ex3, n1_ref, "k-", lw=2.2, label="Upper-convected Maxwell $N_1$")
-axes[1].plot(t_grid_ex3[::5], n1_lodge_rev[::5], "s", color="#2E8B57", ms=4.5, label="Piecewise Lodge $N_1$")
+axes[1].plot(t_grid_ex3[::5], n1_lodge_rev[::5], "s", color="#4d99bf", ms=4.5, label="Piecewise Lodge $N_1$")
 axes[1].axvline(t_switch, color="gray", ls=":")
 axes[1].set_xlabel("Time $t$ [s]")
 axes[1].set_ylabel(r"First normal stress difference $N_1(t)$ [Pa]")
@@ -614,10 +614,10 @@ DET2 = c11_fixed * C22 - C12**2
 PSI2 = np.where(DET2 > 1e-4, 0.5 * (c11_fixed + C22 - np.log(np.maximum(DET2, 1e-4)) - 2.0), np.nan)
 
 fig, axes = plt.subplots(1, 2, figsize=(10.5, 3.9))
-cf = axes[0].contourf(C12, C22, PSI2, levels=np.linspace(0.0, 3.5, 15), cmap="viridis")
+cf = axes[0].contourf(C12, C22, PSI2, levels=np.linspace(0.0, 3.5, 15), cmap="josey2024")
 plt.colorbar(cf, ax=axes[0], label=r"Free energy $\psi / G_0$")
 axes[0].plot(c12_grid, (c12_grid**2) / c11_fixed, "r-", lw=2.2, label=r"Boundary $\det\mathbf{C} = 0$")
-axes[0].fill_between(c12_grid, 0.0, np.minimum(3.0, (c12_grid**2) / c11_fixed), color="#C0392B", alpha=0.18, label="Not positive definite")
+axes[0].fill_between(c12_grid, 0.0, np.minimum(3.0, (c12_grid**2) / c11_fixed), color="#b82531", alpha=0.18, label="Not positive definite")
 axes[0].set_xlim(-1.95, 1.95)
 axes[0].set_ylim(0.05, 3.0)
 axes[0].set_xlabel(r"Shear conformation $C_{12}$")
@@ -626,7 +626,7 @@ axes[0].set_title(r"Free energy on a slice of the cone")
 axes[0].legend(fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=2)
 
 lam_vals = np.logspace(-1.2, 1.0, 200)
-axes[1].plot(lam_vals, 0.5 * (lam_vals - np.log(lam_vals) - 1.0), color="#2166AC", lw=2.2, label=r"1-D mode $\frac{1}{2}(\lambda_i - \ln\lambda_i - 1)$")
+axes[1].plot(lam_vals, 0.5 * (lam_vals - np.log(lam_vals) - 1.0), color="#4d66b3", lw=2.2, label=r"1-D mode $\frac{1}{2}(\lambda_i - \ln\lambda_i - 1)$")
 axes[1].axvline(1.0, color="gray", ls=":", label=r"Equilibrium $\lambda_i = 1$ ($\psi=0$)")
 axes[1].set_xlabel(r"Principal conformation eigenvalue $\lambda_i > 0$")
 axes[1].set_ylabel(r"Modal free energy $\psi_i / G_0$")
@@ -686,16 +686,16 @@ assert np.all(phi_diss >= -1e-14)
 assert np.all(dpsi_dt[t_cd > t_stop + 0.05] <= 1e-12)
 
 fig, axes = plt.subplots(1, 2, figsize=(10.5, 3.8))
-axes[0].plot(t_cd, p_stress, color="#2166AC", lw=2.0, label=r"Stress power $\tau_p : \mathbf{D}$")
-axes[0].plot(t_cd, dpsi_dt, color="#2E8B57", lw=2.0, label=r"Storage rate $d\psi / dt$")
-axes[0].plot(t_cd, phi_diss, color="#C0392B", lw=2.0, label=r"Dissipation $\Phi_{\mathrm{diss}} \geq 0$")
+axes[0].plot(t_cd, p_stress, color="#4d66b3", lw=2.0, label=r"Stress power $\tau_p : \mathbf{D}$")
+axes[0].plot(t_cd, dpsi_dt, color="#4d99bf", lw=2.0, label=r"Storage rate $d\psi / dt$")
+axes[0].plot(t_cd, phi_diss, color="#b82531", lw=2.0, label=r"Dissipation $\Phi_{\mathrm{diss}} \geq 0$")
 axes[0].axvline(t_stop, color="gray", ls=":", label="Cessation $t=1.6$ s")
 axes[0].set_xlabel("Time $t$ [s]")
 axes[0].set_ylabel(r"Power density [$\mathrm{W/m^3}$]")
 axes[0].set_title(r"Power balance")
 axes[0].legend(fontsize=8)
 
-axes[1].plot(t_cd, psi_t, color="#7B4FA3", lw=2.2, label=r"Stored free energy $\psi(t)$")
+axes[1].plot(t_cd, psi_t, color="#802e80", lw=2.2, label=r"Stored free energy $\psi(t)$")
 axes[1].axvline(t_stop, color="gray", ls=":")
 axes[1].set_xlabel("Time $t$ [s]")
 axes[1].set_ylabel(r"Free-energy density $\psi(\mathbf{C})$ [$\mathrm{J/m^3}$]")
@@ -751,9 +751,9 @@ wi_fine = np.linspace(0.0, 0.485, 200)
 fig, ax = plt.subplots(figsize=(7.6, 4.0))
 ax.semilogy(wi_fine, 3.0 / ((1.0 - 2.0 * wi_fine) * (1.0 + wi_fine)), "k-", lw=2.0, label=r"Exact Oldroyd-B $3/[(1-2\mathrm{Wi})(1+\mathrm{Wi})]$")
 ax.semilogy(wi_ext_ob, tr_ob_num, "ko", ms=5, label="Oldroyd-B numerical")
-ax.semilogy(wi_ext_nl, tr_fenep_120, "-s", color="#2166AC", ms=4.5, lw=1.9, label="FENE-P ($b = 120$)")
-ax.semilogy(wi_ext_nl, tr_fenep_50, "-^", color="#2E8B57", ms=4.5, lw=1.9, label="FENE-P ($b = 50$)")
-ax.semilogy(wi_ext_nl, tr_gies_02, "-d", color="#C0392B", ms=4.5, lw=1.9, label=r"Giesekus ($\alpha = 0.2 \to 2/\alpha = 10$)")
+ax.semilogy(wi_ext_nl, tr_fenep_120, "-s", color="#4d66b3", ms=4.5, lw=1.9, label="FENE-P ($b = 120$)")
+ax.semilogy(wi_ext_nl, tr_fenep_50, "-^", color="#4d99bf", ms=4.5, lw=1.9, label="FENE-P ($b = 50$)")
+ax.semilogy(wi_ext_nl, tr_gies_02, "-d", color="#b82531", ms=4.5, lw=1.9, label=r"Giesekus ($\alpha = 0.2 \to 2/\alpha = 10$)")
 ax.axvline(0.5, color="gray", ls="--", lw=1.5, label=r"Divergence at $\mathrm{Wi} = 1/2$")
 ax.set_xlabel(r"Extensional Weissenberg number $\mathrm{Wi} = \lambda\dot{\varepsilon}$")
 ax.set_ylabel(r"Trouton ratio $\eta_{E,p} / \eta_p$")
@@ -787,16 +787,16 @@ assert max(abs(x) for x in n2n1_fp) < 1e-8
 assert n2n1_gk[0] < -0.10 and eta_gk[-1] < 0.25 and eta_fp[-1] < 0.55
 
 fig, axes = plt.subplots(1, 2, figsize=(10.5, 3.8))
-axes[0].loglog(wi_sh_grid, eta_fp, "-o", color="#2166AC", lw=2.0, ms=4.5, label="FENE-P ($b=40$)")
-axes[0].loglog(wi_sh_grid, eta_gk, "-s", color="#C0392B", lw=2.0, ms=4.5, label=r"Giesekus ($\alpha=0.25$)")
+axes[0].loglog(wi_sh_grid, eta_fp, "-o", color="#4d66b3", lw=2.0, ms=4.5, label="FENE-P ($b=40$)")
+axes[0].loglog(wi_sh_grid, eta_gk, "-s", color="#b82531", lw=2.0, ms=4.5, label=r"Giesekus ($\alpha=0.25$)")
 axes[0].axhline(1.0, color="gray", ls=":", label=r"Oldroyd-B constant $\eta_p$")
 axes[0].set_xlabel(r"Shear Weissenberg number $\mathrm{Wi} = \lambda\dot{\gamma}$")
 axes[0].set_ylabel(r"Normalized shear viscosity $\eta_p(\mathrm{Wi}) / \eta_{p,0}$")
 axes[0].set_title(r"Shear viscosity")
 axes[0].legend(fontsize=8.5)
 
-axes[1].semilogx(wi_sh_grid, n2n1_fp, "-o", color="#2166AC", lw=2.0, ms=4.5, label=r"FENE-P ($N_2 \equiv 0$)")
-axes[1].semilogx(wi_sh_grid, n2n1_gk, "-s", color="#C0392B", lw=2.0, ms=4.5, label=r"Giesekus ($N_2 < 0$)")
+axes[1].semilogx(wi_sh_grid, n2n1_fp, "-o", color="#4d66b3", lw=2.0, ms=4.5, label=r"FENE-P ($N_2 \equiv 0$)")
+axes[1].semilogx(wi_sh_grid, n2n1_gk, "-s", color="#b82531", lw=2.0, ms=4.5, label=r"Giesekus ($N_2 < 0$)")
 axes[1].axhline(-0.125, color="gray", ls="--", label=r"Low-$\mathrm{Wi}$ Giesekus limit $-\alpha / 2 = -0.125$")
 axes[1].set_xlabel(r"Shear Weissenberg number $\mathrm{Wi} = \lambda\dot{\gamma}$")
 axes[1].set_ylabel(r"Normal stress ratio $N_2 / N_1$")
@@ -810,7 +810,7 @@ The cell below prints the source of `tensors_kinematics.check_spd_conformation`.
 
 ### Check against the package
 
-The check below verifies the relation $\boldsymbol{\tau} _ p = 2\mathbf{C}\frac{\partial\psi}{\partial\mathbf{C}} = G_0(\mathbf{C} - \mathbf{I})$ numerically. It differentiates $\psi(\mathbf{C} + \epsilon\mathbf{E} _ {ij})$ by central differences in all symmetric directions $\mathbf{E} _ {ij}$, for an anisotropic positive definite $\mathbf{C}$, and compares the result with $G_0(\mathbf{C} - \mathbf{I})$; the difference is below $10^{-10}$.''',
+The check below verifies the relation $\boldsymbol{\tau} _ p = 2\mathbf{C}\frac{\partial\psi}{\partial\mathbf{C}} = G_0(\mathbf{C} - \mathbf{I})$ numerically. It differentiates $\psi(\mathbf{C} + \epsilon\mathbf{E} _ {ij})$ by central differences in all coordinate directions $\mathbf{E} _ {ij}$, for an anisotropic positive definite $\mathbf{C}$, and compares the result with $G_0(\mathbf{C} - \mathbf{I})$; the difference is below $10^{-8}$.''',
         "inside_code": r'''heading("Inside the algorithm: the free energy and the stress derived from it")
 print(show_source(tensors_kinematics.check_spd_conformation))
 
@@ -850,7 +850,7 @@ print("All checks passed.")''',
         "ex1_code": r'''heading("Exercise 1: Trouton ratios in uniaxial and planar extension")
 
 wi_ex1 = np.linspace(0.02, 0.40, 9)
-t_ex1 = np.linspace(0.0, 42.0, 221)
+t_ex1 = np.linspace(0.0, 65.0, 326)
 tr_uni_num, tr_pl_num = [], []
 
 for w in wi_ex1:
@@ -863,8 +863,8 @@ for w in wi_ex1:
 
 tr_uni_ex = 3.0 / ((1.0 - 2.0 * wi_ex1) * (1.0 + wi_ex1))
 tr_pl_ex = 4.0 / (1.0 - 4.0 * (wi_ex1**2))
-err_u = float(np.max(np.abs(np.array(tr_uni_num[:-1]) - tr_uni_ex[:-1]) / tr_uni_ex[:-1]))
-err_p = float(np.max(np.abs(np.array(tr_pl_num[:-1]) - tr_pl_ex[:-1]) / tr_pl_ex[:-1]))
+err_u = float(np.max(np.abs(np.array(tr_uni_num) - tr_uni_ex) / tr_uni_ex))
+err_p = float(np.max(np.abs(np.array(tr_pl_num) - tr_pl_ex) / tr_pl_ex))
 
 print(f"Low-Wi Trouton limits (Wi=0.02): uniaxial = {tr_uni_num[0]:.3f} (exact {tr_uni_ex[0]:.3f}), planar = {tr_pl_num[0]:.3f} (exact {tr_pl_ex[0]:.3f})")
 print(f"Max relative error across Wi <= 0.40: uniaxial = {err_u:.3e}, planar = {err_p:.3e}")
@@ -872,10 +872,10 @@ assert err_u < 5e-3 and err_p < 5e-3
 
 fig, ax = plt.subplots(figsize=(7.2, 3.8))
 w_curve = np.linspace(0.0, 0.48, 200)
-ax.semilogy(w_curve, 3.0 / ((1.0 - 2.0 * w_curve) * (1.0 + w_curve)), "-", color="#2166AC", lw=2.0, label=r"Exact uniaxial $3/[(1-2\mathrm{Wi})(1+\mathrm{Wi})]$")
-ax.semilogy(wi_ex1, tr_uni_num, "o", color="#2166AC", ms=5, label="Numerical uniaxial")
-ax.semilogy(w_curve, 4.0 / (1.0 - 4.0 * w_curve**2), "-", color="#C0392B", lw=2.0, label=r"Exact planar $4/(1 - 4\mathrm{Wi}^2)$")
-ax.semilogy(wi_ex1, tr_pl_num, "s", color="#C0392B", ms=5, label="Numerical planar")
+ax.semilogy(w_curve, 3.0 / ((1.0 - 2.0 * w_curve) * (1.0 + w_curve)), "-", color="#4d66b3", lw=2.0, label=r"Exact uniaxial $3/[(1-2\mathrm{Wi})(1+\mathrm{Wi})]$")
+ax.semilogy(wi_ex1, tr_uni_num, "o", color="#4d66b3", ms=5, label="Numerical uniaxial")
+ax.semilogy(w_curve, 4.0 / (1.0 - 4.0 * w_curve**2), "-", color="#b82531", lw=2.0, label=r"Exact planar $4/(1 - 4\mathrm{Wi}^2)$")
+ax.semilogy(wi_ex1, tr_pl_num, "s", color="#b82531", ms=5, label="Numerical planar")
 ax.axvline(0.5, color="gray", ls=":", label=r"Divergence at $\mathrm{Wi} = 0.5$")
 ax.set_xlabel(r"Extensional Weissenberg number $\mathrm{Wi} = \lambda\dot{\varepsilon}$")
 ax.set_ylabel("Trouton ratio")
@@ -921,8 +921,8 @@ assert audit_broken["min_eigenvalue"] < -0.08
 assert phi_broken < -3.0
 
 fig, axes = plt.subplots(1, 2, figsize=(10.2, 3.7))
-axes[0].plot(s_sweep, delta2_vals, color="#2166AC", lw=2.0, label=r"Sylvester minor $\Delta_2 = C_{11}C_{22} - s^2$")
-axes[0].plot(s_sweep, min_eigs, color="#C0392B", lw=2.0, label=r"Minimum eigenvalue $\lambda_{\min}$")
+axes[0].plot(s_sweep, delta2_vals, color="#4d66b3", lw=2.0, label=r"Sylvester minor $\Delta_2 = C_{11}C_{22} - s^2$")
+axes[0].plot(s_sweep, min_eigs, color="#b82531", lw=2.0, label=r"Minimum eigenvalue $\lambda_{\min}$")
 axes[0].axhline(0.0, color="k", lw=1.0)
 axes[0].axvline(s_crit, color="gray", ls="--", label=rf"$s_{{\mathrm{{crit}}}} = {s_crit:.3f}$")
 axes[0].set_xlabel(r"Off-diagonal shear component $s = C_{12}$")
@@ -930,7 +930,7 @@ axes[0].set_ylabel("Minor and eigenvalue")
 axes[0].set_title(r"Second minor and smallest eigenvalue")
 axes[0].legend(fontsize=8)
 
-axes[1].plot(s_sweep, phi_vals, color="#7B4FA3", lw=2.1, label=r"$\Phi_{\mathrm{diss}} / (G_0/\lambda)$")
+axes[1].plot(s_sweep, phi_vals, color="#802e80", lw=2.1, label=r"$\Phi_{\mathrm{diss}} / (G_0/\lambda)$")
 axes[1].axhline(0.0, color="k", lw=1.0)
 axes[1].axvline(s_crit, color="gray", ls="--")
 axes[1].set_ylim(-15.0, 15.0)
@@ -989,15 +989,15 @@ assert np.all(phi_gies >= -1e-14)
 
 fig, axes = plt.subplots(1, 2, figsize=(10.2, 3.7))
 axes[0].plot(t_g, pkg_g["tau_p_hist"][:, 0, 1], "k-", lw=2.2, label="Package solver (log-conformation)")
-axes[0].plot(t_g[::10], tau_rk4[::10, 0, 1], "o", color="#2166AC", ms=4.5, label=r"This solver, RK4 $\tau_{xy}$")
-axes[0].plot(t_g, tau_rk4[:, 1, 1] - tau_rk4[:, 2, 2], "--", color="#C0392B", lw=1.8, label="This solver, RK4 $N_2(t) < 0$")
+axes[0].plot(t_g[::10], tau_rk4[::10, 0, 1], "o", color="#4d66b3", ms=4.5, label=r"This solver, RK4 $\tau_{xy}$")
+axes[0].plot(t_g, tau_rk4[:, 1, 1] - tau_rk4[:, 2, 2], "--", color="#b82531", lw=1.8, label="This solver, RK4 $N_2(t) < 0$")
 axes[0].set_xlabel("Time $t$ [s]")
 axes[0].set_ylabel("Stress [Pa]")
 axes[0].set_title(r"Stresses")
 axes[0].legend(fontsize=8)
 
-axes[1].plot(t_g, phi_gies, color="#2E8B57", lw=2.1, label=r"Total Giesekus $\Phi_{\mathrm{diss}}^{\mathrm{G}}$")
-axes[1].plot(t_g, phi_hook, "--", color="#7B4FA3", lw=1.8, label=r"Linear part $\Phi_{\mathrm{diss}}^{\mathrm{Hookean}}$")
+axes[1].plot(t_g, phi_gies, color="#4d99bf", lw=2.1, label=r"Total Giesekus $\Phi_{\mathrm{diss}}^{\mathrm{G}}$")
+axes[1].plot(t_g, phi_hook, "--", color="#802e80", lw=1.8, label=r"Linear part $\Phi_{\mathrm{diss}}^{\mathrm{Hookean}}$")
 axes[1].set_xlabel("Time $t$ [s]")
 axes[1].set_ylabel(r"Dissipation [$\mathrm{W/m^3}$]")
 axes[1].set_title(r"Dissipation")
@@ -1064,9 +1064,9 @@ assert eul_bad["blew_up"] or eul_bad["min_det_C"] <= 0.0
 assert (not log_good["blew_up"]) and log_good["min_det_C"] > 0.0
 
 fig, axes = plt.subplots(1, 2, figsize=(10.5, 3.8))
-axes[0].plot(t_exp, c_xx, color="#C0392B", lw=2.0, label=r"Exponential $C_{xx}(t)$")
-axes[0].plot(t_exp, psi_xx, "--", color="#2166AC", lw=2.2, label=r"Quasi-linear $\Psi_{xx}(t) = \ln C_{xx}$")
-axes[0].plot(t_exp, np.abs(psi_yy), ":", color="#2E8B57", lw=2.0, label=r"$|\Psi_{yy}(t)| = |\ln C_{yy}|$")
+axes[0].plot(t_exp, c_xx, color="#b82531", lw=2.0, label=r"Exponential $C_{xx}(t)$")
+axes[0].plot(t_exp, psi_xx, "--", color="#4d66b3", lw=2.2, label=r"Quasi-linear $\Psi_{xx}(t) = \ln C_{xx}$")
+axes[0].plot(t_exp, np.abs(psi_yy), ":", color="#4d99bf", lw=2.0, label=r"$|\Psi_{yy}(t)| = |\ln C_{yy}|$")
 axes[0].set_xlabel(r"Dimensionless time $t / \lambda$")
 axes[0].set_ylabel("Component magnitude")
 axes[0].set_title(r"A growing component and its logarithm")
@@ -1076,10 +1076,11 @@ det_log_hist = [float(np.linalg.det(Cm)) for Cm in log_good["C_hist"]]
 det_eul_hist = [float(np.linalg.det(Cm)) for Cm in eul_bad["C_hist"]]
 eig_log_hist = [float(np.min(np.linalg.eigvalsh(Cm))) for Cm in log_good["C_hist"]]
 eig_eul_hist = [float(np.min(np.linalg.eigvalsh(Cm))) for Cm in eul_bad["C_hist"]]
-axes[1].plot(t_coarse, eig_log_hist, "-o", color="#2E8B57", lw=2.1, label="Log-conformation")
-axes[1].plot(t_coarse, eig_eul_hist, "--s", color="#C0392B", lw=2.0, label="Direct Euler update")
+axes[1].plot(t_coarse, eig_log_hist, "-o", color="#4d99bf", lw=2.1, label="Log-conformation")
+axes[1].plot(t_coarse, eig_eul_hist, "--s", color="#b82531", lw=2.0, label="Direct Euler update")
 axes[1].axhline(0.0, color="k", lw=1.1)
 axes[1].set_yscale("symlog", linthresh=1e-2)
+axes[1].set_ylim(min(eig_eul_hist) * 3.0, max(eig_log_hist) * 3.0)
 axes[1].set_xlabel("Time $t$ [s]")
 axes[1].set_ylabel(r"Smallest eigenvalue of $\mathbf{C}$")
 axes[1].set_title(r"Smallest eigenvalue with a coarse step")
@@ -1139,14 +1140,14 @@ assert kin_diffs_from_2D[0] < 1e-9
 assert naive_omega_norms[0] > 1e11
 
 fig, axes = plt.subplots(1, 2, figsize=(10.5, 3.8))
-axes[0].loglog(gaps, naive_omega_norms, "--", color="#C0392B", lw=2.0, label=r"Without the limit, $|\tilde{\Omega}_{12}| \propto (\lambda_2 - \lambda_1)^{-1}$")
-axes[0].loglog(gaps, safe_omega_norms, "-o", color="#2166AC", ms=4, lw=1.9, label=r"Package, $\|\Omega\|_F$")
+axes[0].loglog(gaps, naive_omega_norms, "--", color="#b82531", lw=2.0, label=r"Without the limit, $|\tilde{\Omega}_{12}| \propto (\lambda_2 - \lambda_1)^{-1}$")
+axes[0].loglog(gaps, safe_omega_norms, "-o", color="#4d66b3", ms=4, lw=1.9, label=r"Package, $\|\Omega\|_F$")
 axes[0].set_xlabel(r"Eigenvalue separation $\epsilon = \lambda_1 - \lambda_2$")
 axes[0].set_ylabel("Rotation operator magnitude [1/s]")
 axes[0].set_title(r"Rotation rate near equal eigenvalues")
 axes[0].legend(fontsize=8)
 
-axes[1].loglog(gaps, np.maximum(kin_diffs_from_2D, 1e-16), "-s", color="#2E8B57", ms=4, lw=2.0, label=r"$\|\dot{\Psi}_{\mathrm{kin}}(\epsilon) - 2\mathbf{D}\|_F$")
+axes[1].loglog(gaps, np.maximum(kin_diffs_from_2D, 1e-16), "-s", color="#4d99bf", ms=4, lw=2.0, label=r"$\|\dot{\Psi}_{\mathrm{kin}}(\epsilon) - 2\mathbf{D}\|_F$")
 axes[1].set_xlabel(r"Eigenvalue separation $\epsilon = \lambda_1 - \lambda_2$")
 axes[1].set_ylabel(r"Distance to isotropic limit $2\mathbf{D}$ [1/s]")
 axes[1].set_title(r"Distance of $\dot{\mathbf{\Psi}}$ from its isotropic limit")
@@ -1195,14 +1196,16 @@ assert np.mean(ok_log) == 1.0
 assert np.mean(ok_euler) < 0.70
 assert 1.90 < slope_rk2 < 2.15
 
+from matplotlib.colors import ListedColormap
 fig, axes = plt.subplots(1, 2, figsize=(10.5, 3.8))
-im = axes[0].imshow(ok_euler, origin="lower", aspect="auto", extent=[wi_map[0], wi_map[-1], dt_map[0], dt_map[-1]], cmap="RdYlGn", vmin=0.0, vmax=1.0)
+cmap_bin = ListedColormap(["#b82531", "#4d66b3"])
+im = axes[0].imshow(ok_euler, origin="lower", aspect="auto", extent=[wi_map[0], wi_map[-1], dt_map[0], dt_map[-1]], cmap=cmap_bin, vmin=0.0, vmax=1.0)
 plt.colorbar(im, ax=axes[0], ticks=[0, 1], label="1: positive definite, 0: not")
 axes[0].set_xlabel(r"Weissenberg number $\mathrm{Wi}$")
 axes[0].set_ylabel(r"Step size $\Delta t / \lambda$")
 axes[0].set_title(r"Where the direct Euler update keeps $\mathbf{C}$ positive definite")
 
-axes[1].loglog(dt_conv, err_n1_rk2, "-o", color="#2166AC", lw=2.0, ms=5.5, label=rf"Log-conformation, RK2 error (slope = {slope_rk2:.2f})")
+axes[1].loglog(dt_conv, err_n1_rk2, "-o", color="#4d66b3", lw=2.0, ms=5.5, label=rf"Log-conformation, RK2 error (slope = {slope_rk2:.2f})")
 axes[1].loglog(dt_conv, err_n1_rk2[0] * (dt_conv / dt_conv[0]) ** 2, "k--", lw=1.6, label=r"Reference $\mathcal{O}(\Delta t^2)$")
 axes[1].set_xlabel(r"Time step $\Delta t / \lambda$")
 axes[1].set_ylabel(r"Max error $\|N_1^{\mathrm{num}} - N_1^{\mathrm{exact}}\|_\infty$")
@@ -1246,8 +1249,8 @@ assert float(np.max(tr_C_hi)) < 60.0
 assert float(np.min(chi_deg)) < 12.0  # Strong chain alignment toward x-axis during pulse
 
 fig, axes = plt.subplots(1, 2, figsize=(10.5, 3.8))
-axes[0].plot(t_pulse, tr_C_hi, color="#2166AC", lw=2.1, label=r"Stretch trace $\mathrm{tr}\,\mathbf{C}(t)$")
-axes[0].axhline(60.0, color="#C0392B", ls="--", label="Limit $b = 60$")
+axes[0].plot(t_pulse, tr_C_hi, color="#4d66b3", lw=2.1, label=r"Stretch trace $\mathrm{tr}\,\mathbf{C}(t)$")
+axes[0].axhline(60.0, color="#b82531", ls="--", label="Limit $b = 60$")
 axes[0].set_xlabel(r"Dimensionless time $t / \lambda$")
 axes[0].set_ylabel(r"Conformation trace $\mathrm{tr}\,\mathbf{C}$")
 axes[0].set_title(r"Trace of $\mathbf{C}$")
@@ -1255,11 +1258,11 @@ axes[0].legend(fontsize=8)
 
 ax2_twin = axes[1].twinx()
 ax2_twin.spines["right"].set_visible(True)
-l1 = axes[1].plot(t_pulse, delta_tau, color="#2E8B57", lw=2.1, label=r"Principal stress $\Delta\tau$")
-l2 = ax2_twin.plot(t_pulse[8:], chi_deg[8:], "--", color="#7B4FA3", lw=2.0, label=r"Extinction angle $\chi$ [degrees]")
+l1 = axes[1].plot(t_pulse, delta_tau, color="#4d99bf", lw=2.1, label=r"Principal stress $\Delta\tau$")
+l2 = ax2_twin.plot(t_pulse[8:], chi_deg[8:], "--", color="#802e80", lw=2.0, label=r"Extinction angle $\chi$ [degrees]")
 axes[1].set_xlabel(r"Dimensionless time $t / \lambda$")
-axes[1].set_ylabel(r"Stress anisotropy $\Delta\tau$", color="#2E8B57")
-ax2_twin.set_ylabel(r"Extinction angle $\chi$ [degrees]", color="#7B4FA3")
+axes[1].set_ylabel(r"Stress anisotropy $\Delta\tau$", color="#4d99bf")
+ax2_twin.set_ylabel(r"Extinction angle $\chi$ [degrees]", color="#802e80")
 axes[1].set_title(r"Stress difference and extinction angle")
 lines_all = l1 + l2
 axes[1].legend(lines_all, [ln.get_label() for ln in lines_all], fontsize=8, loc="upper right")
@@ -1350,7 +1353,7 @@ for name, f_rel in relax_laws.items():
     assert errs_frechet[name] < 1e-8
 
 fig, ax = plt.subplots(figsize=(6.8, 3.5))
-ax.bar(list(errs_frechet.keys()), list(errs_frechet.values()), color=["#2166AC", "#2E8B57", "#C0392B"], width=0.45)
+ax.bar(list(errs_frechet.keys()), list(errs_frechet.values()), color=["#4d66b3", "#4d99bf", "#b82531"], width=0.45)
 ax.set_yscale("log")
 ax.set_ylabel(r"Fréchet equivalence residual $\|\frac{d}{dt}e^{\Psi} - \dot{\mathbf{C}}\|_F$")
 ax.set_title(r"Difference between $\frac{d}{dt}e^{\mathbf{\Psi}}$ and $\dot{\mathbf{C}}$")
@@ -1390,16 +1393,16 @@ assert all(d > 0.0 for d in min_det_vs_dt_log)
 
 fig, axes = plt.subplots(1, 2, figsize=(10.2, 3.7))
 axes[0].plot(np.linspace(0.0, 3.0, 601), min_eig_ref, "k-", lw=1.8, label=r"Fine reference $\lambda_{\min}(t)$")
-axes[0].plot(t_c2, min_eig_log, "-o", color="#2E8B57", lw=2.0, label=r"Log-conformation ($\Delta t=0.5$)")
-axes[0].plot(t_c2, min_eig_eul, "--s", color="#C0392B", lw=2.0, label=r"Direct Euler update ($\Delta t=0.5$)")
+axes[0].plot(t_c2, min_eig_log, "-o", color="#4d99bf", lw=2.0, label=r"Log-conformation ($\Delta t=0.5$)")
+axes[0].plot(t_c2, min_eig_eul, "--s", color="#b82531", lw=2.0, label=r"Direct Euler update ($\Delta t=0.5$)")
 axes[0].axhline(0.0, color="k", ls=":")
 axes[0].set_xlabel("Time $t$ [s]")
 axes[0].set_ylabel(r"Minimum conformation eigenvalue $\lambda_{\min}$")
 axes[0].set_title(r"Smallest eigenvalue during the reversal")
 axes[0].legend(fontsize=8)
 
-axes[1].plot(dt_scan / 0.22, np.clip(min_det_vs_dt_eul, -2.0, 2.0), "--s", color="#C0392B", ms=4.5, lw=1.9, label="Direct Euler update")
-axes[1].plot(dt_scan / 0.22, min_det_vs_dt_log, "-o", color="#2E8B57", ms=4.5, lw=1.9, label="Log-conformation")
+axes[1].plot(dt_scan / 0.22, np.clip(min_det_vs_dt_eul, -2.0, 2.0), "--s", color="#b82531", ms=4.5, lw=1.9, label="Direct Euler update")
+axes[1].plot(dt_scan / 0.22, min_det_vs_dt_log, "-o", color="#4d99bf", ms=4.5, lw=1.9, label="Log-conformation")
 axes[1].axhline(0.0, color="k", ls=":")
 axes[1].set_xlabel(r"Dimensionless step $\Delta t / \lambda$")
 axes[1].set_ylabel(r"Minimum determinant $\min_t \det\mathbf{C}$")
@@ -1408,7 +1411,7 @@ axes[1].legend(fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol
 label_panels(fig)
 plt.show()''',
         "ex2_explain": r'''**Explanation.** The explicit update of a diagonal component is $C _ {ii}^{n+1} = C _ {ii}^n[1 + (2L _ {ii} - 1/\lambda)\Delta t] + \Delta t/\lambda$. After the reversal $L _ {xx} = -4.5$, and with $\Delta t = 0.50$ the factor in brackets is $1 + (-9 - 4.55)\times 0.5 = -5.8$. The large value of $C _ {xx}$ built up during the stretch therefore becomes negative in one step, and the smallest eigenvalue reaches $-35.6$. In the logarithmic variable the same compression lowers $\Psi _ {xx}$, and $e^{\Psi _ {xx}}$ stays positive: the smallest eigenvalue is 0.34. When the step is reduced, the direct update stays positive definite up to $\Delta t/\lambda = 0.27$ ($\Delta t = 0.06$); at $\Delta t/\lambda = 0.36$ the determinant is already negative (Figure S2.2b).''',
-        "ex3_problem": r'''Write a second-order Runge–Kutta solver of the log-conformation equation in NumPy for the FENE-P model ($\lambda = 0.75\ \mathrm{s}$, $\eta_p = 1.5\ \mathrm{Pa\cdot s}$, $b = 45$) in a three-dimensional flow with $L _ {xy}(t) = 6\sin(\pi t/2)$, $L _ {xx} = -0.8$, $L _ {yy} = 0.3$, $L _ {zz} = 0.5$ for $0 \le t \le 2.0\ \mathrm{s}$, and compare the conformation tensors with those of `tensors_kinematics.integrate_homogeneous_constitutive`.''',
+        "ex3_problem": r'''Write a second-order Runge–Kutta solver of the log-conformation equation in NumPy for the FENE-P model ($\lambda = 0.75\ \mathrm{s}$, $\eta_p = 1.5\ \mathrm{Pa\cdot s}$, $b = 45$) in a three-dimensional flow with $L _ {xy}(t) = 6\sin(\pi t/2)$, $L _ {xx} = -0.8$, $L _ {yy} = 0.3$, $L _ {zz} = 0.5$, $L _ {xz} = 0.25$, $L _ {yz} = -0.15$ (all other entries zero) for $0 \le t \le 2.0\ \mathrm{s}$, and compare the conformation tensors with those of `tensors_kinematics.integrate_homogeneous_constitutive`.''',
         "ex3_code": r'''heading("Exercise 3: a log-conformation solver for the FENE-P model in three dimensions")
 
 lam_3, eta_p_3, b_3 = 0.75, 1.5, 45.0
@@ -1474,15 +1477,15 @@ assert min_det_3 > 0.5
 
 fig, axes = plt.subplots(1, 2, figsize=(10.2, 3.7))
 axes[0].plot(t_3, pkg_3["C_hist"][:, 0, 1], "k-", lw=2.2, label="Package solver, $C_{xy}$")
-axes[0].plot(t_3[::4], C_scratch[::4, 0, 1], "o", color="#2166AC", ms=4.5, label="This solver, $C_{xy}$")
-axes[0].plot(t_3, C_scratch[:, 2, 2], "--", color="#2E8B57", lw=2.0, label="This solver, $C_{zz}$")
+axes[0].plot(t_3[::4], C_scratch[::4, 0, 1], "o", color="#4d66b3", ms=4.5, label="This solver, $C_{xy}$")
+axes[0].plot(t_3, C_scratch[:, 2, 2], "--", color="#4d99bf", lw=2.0, label="This solver, $C_{zz}$")
 axes[0].set_xlabel("Time $t$ [s]")
 axes[0].set_ylabel("Conformation components")
 axes[0].set_title(r"Components of $\mathbf{C}$")
 axes[0].legend(fontsize=8)
 
 evals_hist = np.linalg.eigvalsh(C_scratch)
-for m_i, col in enumerate(["#C0392B", "#E08214", "#2166AC"]):
+for m_i, col in enumerate(["#b82531", "#e48066", "#4d66b3"]):
     axes[1].semilogy(t_3, evals_hist[:, m_i], lw=2.0, color=col, label=rf"Eigenvalue $\lambda_{m_i+1}(t)$")
 axes[1].set_xlabel("Time $t$ [s]")
 axes[1].set_ylabel(r"Principal stretch eigenvalues $\lambda_i > 0$")
@@ -1555,16 +1558,16 @@ assert brownian_chains.solve_fene_cubic_radial(np.array([0.0]), b_ext=b_demo, co
 
 fig, axes = plt.subplots(1, 2, figsize=(10.5, 3.8))
 axes[0].semilogy(x_rel[1:], f_hook[1:], "--", color="gray", lw=1.8, label="Hookean $Q$")
-axes[0].semilogy(x_rel[1:], f_fene[1:], "-", color="#2166AC", lw=2.1, label="FENE $(1 - Q^2/b)^{-1}$")
-axes[0].semilogy(x_rel[1:], f_wlc[1:], "-", color="#C0392B", lw=2.1, label=r"Wormlike chain $(1 - Q/\sqrt{b})^{-2}$")
+axes[0].semilogy(x_rel[1:], f_fene[1:], "-", color="#4d66b3", lw=2.1, label="FENE $(1 - Q^2/b)^{-1}$")
+axes[0].semilogy(x_rel[1:], f_wlc[1:], "-", color="#b82531", lw=2.1, label=r"Wormlike chain $(1 - Q/\sqrt{b})^{-2}$")
 axes[0].axvline(1.0, color="k", ls=":", label=r"Maximum length $Q / \sqrt{b} = 1$")
 axes[0].set_xlabel(r"Fractional extension $Q / \sqrt{b}$")
 axes[0].set_ylabel(r"Dimensionless spring force $|\mathbf{F}(Q)|$")
 axes[0].set_title(r"Spring forces")
 axes[0].legend(fontsize=8)
 
-axes[1].semilogx(Y_sweep, R_cubic, "-o", color="#2E8B57", ms=3.5, lw=2.0, label=r"Cubic root $R(\|\mathbf{Y}\|)$")
-axes[1].axhline(math.sqrt(b_demo), color="#C0392B", ls="--", lw=1.8, label=rf"Maximum length $\sqrt{{b}} = {math.sqrt(b_demo):.1f}$")
+axes[1].semilogx(Y_sweep, R_cubic, "-o", color="#4d99bf", ms=3.5, lw=2.0, label=r"Cubic root $R(\|\mathbf{Y}\|)$")
+axes[1].axhline(math.sqrt(b_demo), color="#b82531", ls="--", lw=1.8, label=rf"Maximum length $\sqrt{{b}} = {math.sqrt(b_demo):.1f}$")
 axes[1].set_xlabel(r"Length of the predictor $\|\mathbf{Y}\|$")
 axes[1].set_ylabel(r"New length $R \in [0, \sqrt{b})$")
 axes[1].set_title(r"Root of the cubic equation")
@@ -1602,8 +1605,8 @@ assert float(np.max(bd_safe_8["mean_Q2"])) < 25.0
 
 fig, axes = plt.subplots(1, 2, figsize=(10.5, 3.8))
 axes[0].plot(t_fine_bd, bd_ref_8["mean_Q2"], "k-", lw=2.0, label=r"Fine reference ($\Delta t=0.025$)")
-axes[0].plot(t_coarse_bd, bd_safe_8["mean_Q2"], "-o", color="#2E8B57", lw=2.0, ms=4.5, label=r"Semi-implicit ($\Delta t=0.10$, 0 violations)")
-axes[0].plot(t_coarse_bd, np.clip(bd_unsafe_8["mean_Q2"], 0.0, 45.0), "--s", color="#C0392B", lw=1.9, ms=4.5, label=r"Explicit Euler (overstretches $Q \geq \sqrt{b}$)")
+axes[0].plot(t_coarse_bd, bd_safe_8["mean_Q2"], "-o", color="#4d99bf", lw=2.0, ms=4.5, label=r"Semi-implicit ($\Delta t=0.10$, 0 violations)")
+axes[0].plot(t_coarse_bd, np.clip(bd_unsafe_8["mean_Q2"], 0.0, 45.0), "--s", color="#b82531", lw=1.9, ms=4.5, label=r"Explicit Euler (overstretches $Q \geq \sqrt{b}$)")
 axes[0].axhline(25.0, color="gray", ls=":", lw=1.5, label="Limit $b = 25$")
 axes[0].set_xlabel(r"Dimensionless time $t / \lambda_H$")
 axes[0].set_ylabel(r"Mean-square extension $\langle Q^2 \rangle$")
@@ -1611,7 +1614,7 @@ axes[0].set_title(r"Mean-square extension ($\mathrm{Wi} = 8$, $\Delta t = 0.1$)"
 axes[0].legend(fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=2)
 
 axes[1].plot(t_fine_bd, bd_ref_8["tau_xy"], "k-", lw=2.0, label=r"Fine reference $\tau_{xy}$")
-axes[1].plot(t_coarse_bd, bd_safe_8["tau_xy"], "-o", color="#2166AC", lw=2.0, ms=4.5, label=r"Semi-implicit $\tau_{xy}$")
+axes[1].plot(t_coarse_bd, bd_safe_8["tau_xy"], "-o", color="#4d66b3", lw=2.0, ms=4.5, label=r"Semi-implicit $\tau_{xy}$")
 axes[1].set_xlabel(r"Dimensionless time $t / \lambda_H$")
 axes[1].set_ylabel(r"Dimensionless shear stress $\tau_{xy} / (n_p k_B T)$")
 axes[1].set_title(r"Shear stress")
@@ -1643,15 +1646,15 @@ assert eta_fene_60[0] > eta_fene_20[0]  # Larger b approaches Hookean limit eta_
 assert psi1_fene_20[-1] < 0.45 * psi1_fene_20[0]
 
 fig, axes = plt.subplots(1, 2, figsize=(10.5, 3.8))
-axes[0].loglog(wi_list, eta_fene_60, "-s", color="#2166AC", lw=2.0, ms=5, label="FENE BD ($b = 60$)")
-axes[0].loglog(wi_list, eta_fene_20, "-o", color="#C0392B", lw=2.0, ms=5, label="FENE BD ($b = 20$)")
+axes[0].loglog(wi_list, eta_fene_60, "-s", color="#4d66b3", lw=2.0, ms=5, label="FENE BD ($b = 60$)")
+axes[0].loglog(wi_list, eta_fene_20, "-o", color="#b82531", lw=2.0, ms=5, label="FENE BD ($b = 20$)")
 axes[0].axhline(1.0, color="gray", ls=":", label=r"Hookean limit $\eta_p = 1$")
 axes[0].set_xlabel(r"Weissenberg number $\mathrm{Wi} = \lambda_H\dot{\gamma}$")
 axes[0].set_ylabel(r"Dimensionless viscosity $\eta_p(\mathrm{Wi})$")
 axes[0].set_title(r"Polymer viscosity")
 axes[0].legend(fontsize=8.5)
 
-axes[1].loglog(wi_list, psi1_fene_20, "-^", color="#2E8B57", lw=2.0, ms=5.5, label=r"FENE BD $\Psi_1(\mathrm{Wi}) = N_1 / \mathrm{Wi}^2$ ($b=20$)")
+axes[1].loglog(wi_list, psi1_fene_20, "-^", color="#4d99bf", lw=2.0, ms=5.5, label=r"FENE BD $\Psi_1(\mathrm{Wi}) = N_1 / \mathrm{Wi}^2$ ($b=20$)")
 axes[1].axhline(2.0, color="gray", ls=":", label=r"Hookean limit $\Psi_1 = 2$")
 axes[1].set_xlabel(r"Weissenberg number $\mathrm{Wi} = \lambda_H\dot{\gamma}$")
 axes[1].set_ylabel(r"First normal-stress coeff. $\Psi_1$")
@@ -1685,8 +1688,8 @@ assert 4.0 < bd_ext_wlc["mean_Q2"][-1] < bd_ext_fene["mean_Q2"][-1]
 
 fig, axes = plt.subplots(1, 2, figsize=(10.5, 3.8))
 axes[0].semilogy(t_ext_bd, bd_ext_hook["mean_Q2"], "--", color="gray", lw=2.0, label="Hookean (unbounded)")
-axes[0].semilogy(t_ext_bd, bd_ext_fene["mean_Q2"], "-", color="#2166AC", lw=2.1, label="FENE ($b=30$)")
-axes[0].semilogy(t_ext_bd, bd_ext_wlc["mean_Q2"], "-", color="#C0392B", lw=2.1, label="Wormlike chain ($b=30$)")
+axes[0].semilogy(t_ext_bd, bd_ext_fene["mean_Q2"], "-", color="#4d66b3", lw=2.1, label="FENE ($b=30$)")
+axes[0].semilogy(t_ext_bd, bd_ext_wlc["mean_Q2"], "-", color="#b82531", lw=2.1, label="Wormlike chain ($b=30$)")
 axes[0].axhline(30.0, color="k", ls=":", label="Limit $b = 30$")
 axes[0].set_xlabel(r"Dimensionless time $t / \lambda_H$")
 axes[0].set_ylabel(r"Mean-square extension $\langle Q^2 \rangle(t)$")
@@ -1701,7 +1704,7 @@ for dtw in dt_weak:
     tw = np.linspace(0.0, 1.2, int(round(1.2 / dtw)) + 1)
     val = brownian_chains.simulate_dumbbell_bd(lambda _t: L_ext_1, tw, model="fene", b_ext=30.0, n_trajectories=2200, control_variate=False, seed=55)["mean_Q2"][-1]
     weak_errs.append(abs(val - q2_ref))
-axes[1].loglog(dt_weak, weak_errs, "-o", color="#2E8B57", lw=2.0, ms=5.5, label=r"$|\langle Q^2\rangle_{\Delta t} - \langle Q^2\rangle_{\mathrm{ref}}|$")
+axes[1].loglog(dt_weak, weak_errs, "-o", color="#4d99bf", lw=2.0, ms=5.5, label=r"$|\langle Q^2\rangle_{\Delta t} - \langle Q^2\rangle_{\mathrm{ref}}|$")
 axes[1].loglog(dt_weak, weak_errs[0] * (dt_weak / dt_weak[0]), "k--", lw=1.6, label=r"Weak $\mathcal{O}(\Delta t)$ reference")
 axes[1].set_xlabel(r"Time step $\Delta t / \lambda_H$")
 axes[1].set_ylabel(r"Weak observable error at $t = 1.2$")
@@ -1771,7 +1774,7 @@ assert quad_err < 1e-7
 assert abs(bd_q2_mean - exact_20) < 0.08
 
 fig, axes = plt.subplots(1, 2, figsize=(10.2, 3.7))
-for bv, col in [(8.0, "#C0392B"), (25.0, "#2166AC"), (120.0, "#2E8B57")]:
+for bv, col in [(8.0, "#b82531"), (25.0, "#4d66b3"), (120.0, "#4d99bf")]:
     rq = np.linspace(0.0, math.sqrt(bv) * 0.999, 500)
     pdf = (rq**2) * ((1.0 - (rq**2) / bv) ** (0.5 * bv))
     pdf /= float(trapezoid(pdf, rq))
@@ -1785,7 +1788,7 @@ axes[0].set_title(r"Equilibrium distribution of the extension")
 axes[0].legend(fontsize=8)
 
 axes[1].semilogx(b_grid_ex1, q2_exact, "k-", lw=2.0, label="Exact $3b / (b + 5)$")
-axes[1].semilogx(b_grid_ex1, q2_quad, "o", color="#2166AC", ms=5.5, label="Quadrature")
+axes[1].semilogx(b_grid_ex1, q2_quad, "o", color="#4d66b3", ms=5.5, label="Quadrature")
 axes[1].axhline(3.0, color="gray", ls=":", label=r"Hookean, $\langle Q^2\rangle = 3$")
 axes[1].set_xlabel("Extensibility parameter $b$")
 axes[1].set_ylabel(r"Equilibrium $\langle Q^2 \rangle_{\mathrm{eq}}$")
@@ -1817,7 +1820,7 @@ assert int(np.sum(viol_safe)) == 0
 assert viol_unsafe[2, 2] > 0 and np.sum(viol_unsafe) > 200
 
 fig, axes = plt.subplots(1, 2, figsize=(10.2, 3.7))
-im = axes[0].imshow(np.log10(viol_unsafe + 1.0), origin="lower", aspect="auto", cmap="magma")
+im = axes[0].imshow(np.log10(viol_unsafe + 1.0), origin="lower", aspect="auto", cmap="josey2024")
 plt.colorbar(im, ax=axes[0], label=r"$\log_{10}(\mathrm{violations} + 1)$")
 axes[0].set_xticks(range(len(wi_grid_2)), [str(w) for w in wi_grid_2])
 axes[0].set_yticks(range(len(dt_grid_2)), [str(d) for d in dt_grid_2])
@@ -1828,8 +1831,8 @@ axes[0].set_title(r"Overstretched steps of the explicit scheme")
 q_plot = np.linspace(0.0, 7.0, 350)
 q_plot = q_plot[np.abs(q_plot - 5.0) > 0.06]
 f_raw = q_plot / (1.0 - (q_plot**2) / 25.0)
-axes[1].plot(q_plot[q_plot < 5.0], f_raw[q_plot < 5.0], color="#2E8B57", lw=2.1, label=r"Restoring force ($Q < \sqrt{b}=5$)")
-axes[1].plot(q_plot[q_plot > 5.0], f_raw[q_plot > 5.0], "--", color="#C0392B", lw=2.1, label=r"Force points outwards ($Q > \sqrt{b}=5$)")
+axes[1].plot(q_plot[q_plot < 5.0], f_raw[q_plot < 5.0], color="#4d99bf", lw=2.1, label=r"Restoring force ($Q < \sqrt{b}=5$)")
+axes[1].plot(q_plot[q_plot > 5.0], f_raw[q_plot > 5.0], "--", color="#b82531", lw=2.1, label=r"Force points outwards ($Q > \sqrt{b}=5$)")
 axes[1].axhline(0.0, color="k", lw=1.0)
 axes[1].axvline(5.0, color="gray", ls=":")
 axes[1].set_ylim(-40.0, 40.0)
@@ -1902,14 +1905,14 @@ assert float(np.max(q2_sc)) < b_s3
 
 fig, axes = plt.subplots(1, 2, figsize=(10.2, 3.7))
 axes[0].plot(t_s3, pkg_s3["tau_xy"], "k-", lw=2.0, label=r"Package solver, $\tau_{xy}$")
-axes[0].plot(t_s3, txy_sc, "--", color="#2166AC", lw=2.0, label=r"This solver, $\tau_{xy}$")
+axes[0].plot(t_s3, txy_sc, "--", color="#4d66b3", lw=2.0, label=r"This solver, $\tau_{xy}$")
 axes[0].set_xlabel(r"Dimensionless time $t / \lambda_H$")
 axes[0].set_ylabel(r"Shear stress $\tau_{xy}$")
 axes[0].set_title(r"Shear stress ($\mathrm{Wi} = 5$, $b = 36$)")
 axes[0].legend(fontsize=8.5)
 
 axes[1].plot(t_s3, pkg_s3["N1"], "k-", lw=2.0, label="Package solver, $N_1$")
-axes[1].plot(t_s3, n1_sc, "--", color="#2E8B57", lw=2.0, label="This solver, $N_1$")
+axes[1].plot(t_s3, n1_sc, "--", color="#4d99bf", lw=2.0, label="This solver, $N_1$")
 axes[1].set_xlabel(r"Dimensionless time $t / \lambda_H$")
 axes[1].set_ylabel(r"First normal stress difference $N_1$")
 axes[1].set_title(r"First normal stress difference")
@@ -1944,7 +1947,7 @@ At rest $\langle Q_x F_y \rangle = 0$, but the variance $\operatorname{Var}(Q_x 
 To remove this error without a closure approximation, a Hookean dumbbell $\mathbf{Q} _ {\mathrm{cv}}^{(m)}(t)$ is simulated next to each trajectory $m$, with the same random increments $d\mathbf{W}^{(m)}(t)$. The exact second moment of Hookean dumbbells, $\mathbf{C} _ {\mathrm{det}}$, obeys the deterministic equation $\dot{\mathbf{C}} _ {\mathrm{det}} = \mathbf{L}\mathbf{C} _ {\mathrm{det}} + \mathbf{C} _ {\mathrm{det}}\mathbf{L}^\top - (\mathbf{C} _ {\mathrm{det}} - \mathbf{I})$ and is integrated alongside. The estimator of the stress is
 
 $$
-\hat{\tau}_{xy}(t) = \frac{1}{N_{\mathrm{tr}}}\sum_{m=1}^{N_{\mathrm{tr}}} \Bigl[\underbrace{Q_x^{(m)} F_y(\mathbf{Q}^{(m)})}_{\text{Unbiased nonlinear virial}} - \beta^*\bigl(\underbrace{Q_{\mathrm{cv},x}^{(m)} Q_{\mathrm{cv},y}^{(m)} - C_{\mathrm{det},xy}(t)}_{\text{Exact mean zero}}\bigr)\Bigr], \qquad \beta^* = \frac{\operatorname{Cov}(\tau_{\mathrm{raw}}, \tau_{\mathrm{cv}})}{\operatorname{Var}(\tau_{\mathrm{cv}})}.
+\hat{\tau}_{xy}(t) = \frac{1}{N_{\mathrm{tr}}}\sum_{m=1}^{N_{\mathrm{tr}}} \Bigl[\underbrace{Q_x^{(m)} F_y(\mathbf{Q}^{(m)})}_{\text{Unbiased nonlinear virial}} - \beta^{\ast}\bigl(\underbrace{Q_{\mathrm{cv},x}^{(m)} Q_{\mathrm{cv},y}^{(m)} - C_{\mathrm{det},xy}(t)}_{\text{Exact mean zero}}\bigr)\Bigr], \qquad \beta^{\ast} = \frac{\operatorname{Cov}(\tau_{\mathrm{raw}}, \tau_{\mathrm{cv}})}{\operatorname{Var}(\tau_{\mathrm{cv}})}.
 $$
 
 The expectation of $Q _ {\mathrm{cv},x} Q _ {\mathrm{cv},y} - C _ {\mathrm{det},xy}$ is zero, so the estimator $\hat{\tau} _ {xy}$ is unbiased for the FENE and wormlike-chain springs. Its variance is smaller than that of the plain estimator by the variance reduction factor $\mathrm{VRF} = (1 - \rho^2)^{-1}$, where $\rho$ is the correlation between the two terms.''',
@@ -1973,17 +1976,17 @@ assert vrf_achieved > 15.0
 assert mean_se_cv < 0.25 * mean_se_raw
 
 fig, axes = plt.subplots(1, 2, figsize=(10.5, 3.8))
-axes[0].plot(t_cv, bd_raw["tau_xy"], color="#A9C9E8", lw=1.5, label="Without control variate")
-axes[0].fill_between(t_cv, bd_raw["tau_xy"] - 1.96 * bd_raw["std_err_tau_xy"], bd_raw["tau_xy"] + 1.96 * bd_raw["std_err_tau_xy"], color="#2166AC", alpha=0.15, label="95 % interval, without control variate")
-axes[0].plot(t_cv, bd_cv["tau_xy"], color="#C0392B", lw=2.2, label=rf"With control variate (VRF = {vrf_achieved:.1f}x)")
+axes[0].plot(t_cv, bd_raw["tau_xy"], color="#99cce6", lw=1.5, label="Without control variate")
+axes[0].fill_between(t_cv, bd_raw["tau_xy"] - 1.96 * bd_raw["std_err_tau_xy"], bd_raw["tau_xy"] + 1.96 * bd_raw["std_err_tau_xy"], color="#4d66b3", alpha=0.15, label="95 % interval, without control variate")
+axes[0].plot(t_cv, bd_cv["tau_xy"], color="#b82531", lw=2.2, label=rf"With control variate (VRF = {vrf_achieved:.1f}x)")
 axes[0].plot(t_cv, (40.0 / 45.0) * wi_low * (1.0 - np.exp(-t_cv)), "k--", lw=1.4, label="Linear estimate")
 axes[0].set_xlabel(r"Dimensionless time $t / \lambda_H$")
 axes[0].set_ylabel(r"Shear stress $\tau_{xy}(t)$")
 axes[0].set_title(r"Shear stress at $\mathrm{Wi} = 0.08$")
 axes[0].legend(fontsize=8)
 
-axes[1].semilogy(t_cv[1:], bd_raw["std_err_tau_xy"][1:], "--", color="#2166AC", lw=1.9, label="Without control variate")
-axes[1].semilogy(t_cv[1:], bd_cv["std_err_tau_xy"][1:], "-", color="#C0392B", lw=2.1, label="With control variate")
+axes[1].semilogy(t_cv[1:], bd_raw["std_err_tau_xy"][1:], "--", color="#4d66b3", lw=1.9, label="Without control variate")
+axes[1].semilogy(t_cv[1:], bd_cv["std_err_tau_xy"][1:], "-", color="#b82531", lw=2.1, label="With control variate")
 axes[1].set_xlabel(r"Dimensionless time $t / \lambda_H$")
 axes[1].set_ylabel(r"Standard error $\mathrm{SE}(\tau_{xy})$")
 axes[1].set_title(r"Standard error")
@@ -2021,14 +2024,14 @@ assert se_cv_n[-1] < 0.22 * se_raw_n[-1]
 
 fig, axes = plt.subplots(1, 2, figsize=(10.5, 3.8))
 axes[0].plot(t_cv, exact_hook_low, "k-", lw=2.2, label=r"Exact $0.08(1 - e^{-t})$")
-axes[0].plot(t_cv[::3], bd_hook_cv["tau_xy"][::3], "o", color="#2E8B57", ms=5, label=r"Hookean, with control variate ($N_{\mathrm{tr}}=600$)")
+axes[0].plot(t_cv[::3], bd_hook_cv["tau_xy"][::3], "o", color="#4d99bf", ms=5, label=r"Hookean, with control variate ($N_{\mathrm{tr}}=600$)")
 axes[0].set_xlabel(r"Dimensionless time $t / \lambda_H$")
 axes[0].set_ylabel(r"Shear stress $\tau_{xy}(t)$")
 axes[0].set_title(r"Hookean dumbbells with the control variate")
 axes[0].legend(fontsize=8.5)
 
-axes[1].loglog(ntr_list, se_raw_n, "--o", color="#2166AC", lw=2.0, ms=5, label=rf"Without control variate (slope={slope_raw:.2f})")
-axes[1].loglog(ntr_list, se_cv_n, "-s", color="#C0392B", lw=2.1, ms=5, label=rf"With control variate (slope={slope_cv:.2f})")
+axes[1].loglog(ntr_list, se_raw_n, "--o", color="#4d66b3", lw=2.0, ms=5, label=rf"Without control variate (slope={slope_raw:.2f})")
+axes[1].loglog(ntr_list, se_cv_n, "-s", color="#b82531", lw=2.1, ms=5, label=rf"With control variate (slope={slope_cv:.2f})")
 axes[1].loglog(ntr_list, se_cv_n[0] * np.sqrt(ntr_list[0] / ntr_list), "k:", lw=1.5, label=r"Reference $N_{\mathrm{tr}}^{-1/2}$")
 axes[1].set_xlabel(r"Ensemble size $N_{\mathrm{tr}}$")
 axes[1].set_ylabel(r"Mean standard error $\mathrm{SE}(\tau_{xy})$")
@@ -2064,9 +2067,9 @@ assert vrf_wlc[0] > 4.0
 assert min(vrf_b25) >= 1.0
 
 fig, ax = plt.subplots(figsize=(7.6, 3.9))
-ax.loglog(wi_scan, vrf_b60, "-s", color="#2166AC", lw=2.1, ms=5.5, label="FENE ($b = 60$)")
-ax.loglog(wi_scan, vrf_b25, "-o", color="#2E8B57", lw=2.1, ms=5.5, label="FENE ($b = 25$)")
-ax.loglog(wi_scan, vrf_wlc, "-^", color="#C0392B", lw=2.1, ms=5.5, label="Wormlike chain ($b = 40$)")
+ax.loglog(wi_scan, vrf_b60, "-s", color="#4d66b3", lw=2.1, ms=5.5, label="FENE ($b = 60$)")
+ax.loglog(wi_scan, vrf_b25, "-o", color="#4d99bf", lw=2.1, ms=5.5, label="FENE ($b = 25$)")
+ax.loglog(wi_scan, vrf_wlc, "-^", color="#b82531", lw=2.1, ms=5.5, label="Wormlike chain ($b = 40$)")
 ax.axhline(1.0, color="gray", ls=":", label="VRF = 1")
 ax.set_xlabel(r"Weissenberg number $\mathrm{Wi} = \lambda_H\dot{\gamma}$")
 ax.set_ylabel("Variance reduction factor (VRF)")
@@ -2100,15 +2103,15 @@ assert eta_f[-1] < eta_f[0] and eta_w[-1] < eta_w[0]
 
 fig, axes = plt.subplots(1, 2, figsize=(10.5, 3.8))
 axes[0].semilogx(wi_fc, eta_h, "-k", lw=2.0, label=r"Hookean ($\eta_p = 1$)")
-axes[0].errorbar(wi_fc, eta_f, yerr=1.96 * np.array(se_f_cv), fmt="-o", color="#2166AC", lw=2.0, capsize=3, label="FENE ($b=30$, CV 95% CI)")
-axes[0].semilogx(wi_fc, eta_w, "-s", color="#C0392B", lw=2.0, label="Wormlike chain ($b=30$, CV)")
+axes[0].errorbar(wi_fc, eta_f, yerr=1.96 * np.array(se_f_cv), fmt="-o", color="#4d66b3", lw=2.0, capsize=3, label="FENE ($b=30$, CV 95% CI)")
+axes[0].semilogx(wi_fc, eta_w, "-s", color="#b82531", lw=2.0, label="Wormlike chain ($b=30$, CV)")
 axes[0].set_xlabel(r"Weissenberg number $\mathrm{Wi}$")
 axes[0].set_ylabel(r"Dimensionless polymer viscosity $\eta_p(\mathrm{Wi})$")
 axes[0].set_title(r"Polymer viscosity")
 axes[0].legend(fontsize=8)
 
-axes[1].loglog(wi_fc, se_f_raw, "--o", color="#2166AC", lw=1.9, label=r"Without control variate, $\mathrm{SE}(\tau_{xy})/\mathrm{Wi}$")
-axes[1].loglog(wi_fc, se_f_cv, "-s", color="#2E8B57", lw=2.1, label="With control variate")
+axes[1].loglog(wi_fc, se_f_raw, "--o", color="#4d66b3", lw=1.9, label=r"Without control variate, $\mathrm{SE}(\tau_{xy})/\mathrm{Wi}$")
+axes[1].loglog(wi_fc, se_f_cv, "-s", color="#4d99bf", lw=2.1, label="With control variate")
 axes[1].set_xlabel(r"Weissenberg number $\mathrm{Wi}$")
 axes[1].set_ylabel(r"Viscosity standard error $\mathrm{SE}(\eta_p)$")
 axes[1].set_title(r"Standard error of the viscosity")
@@ -2191,8 +2194,8 @@ assert max_virial_err < 1e-6
 assert all(q2 < 2.95 for q2 in q2_means[:-1])
 
 fig, ax = plt.subplots(figsize=(7.2, 3.7))
-ax.semilogx(b_vals_eq, qf_means, "-o", color="#2E8B57", lw=2.2, ms=5.5, label=r"$\langle \mathbf{Q}\cdot\mathbf{F}(\mathbf{Q})\rangle_{\mathrm{eq}} \equiv 3$")
-ax.semilogx(b_vals_eq, q2_means, "--s", color="#2166AC", lw=2.0, ms=5.5, label=r"$\langle Q^2\rangle_{\mathrm{eq}} = 3b/(b+5) < 3$")
+ax.semilogx(b_vals_eq, qf_means, "-o", color="#4d99bf", lw=2.2, ms=5.5, label=r"$\langle \mathbf{Q}\cdot\mathbf{F}(\mathbf{Q})\rangle_{\mathrm{eq}} \equiv 3$")
+ax.semilogx(b_vals_eq, q2_means, "--s", color="#4d66b3", lw=2.0, ms=5.5, label=r"$\langle Q^2\rangle_{\mathrm{eq}} = 3b/(b+5) < 3$")
 ax.set_xlabel("Extensibility parameter $b$")
 ax.set_ylabel("Equilibrium average")
 ax.set_title(r"$\langle\mathbf{Q}\cdot\mathbf{F}\rangle_{\mathrm{eq}}$ and $\langle Q^2\rangle_{\mathrm{eq}}$")
@@ -2230,9 +2233,9 @@ assert 0.35 < vrf_bug < 0.65 and var_inflation > 1.80
 assert fene_sync["variance_reduction_factor"] > 15.0 and var_sync_time < 0.15 * var_raw_time
 
 fig, axes = plt.subplots(1, 2, figsize=(10.2, 3.7))
-axes[0].plot(t_bug, tau_buggy, color="#E08214", lw=1.4, alpha=0.85, label="Independent random numbers")
-axes[0].plot(t_bug, fene_raw["tau_xy"], color="#2166AC", lw=1.5, alpha=0.85, label="Without control variate")
-axes[0].plot(t_bug, fene_sync["tau_xy"], color="#2E8B57", lw=2.3, label=rf"Control variate ({fene_sync['variance_reduction_factor']:.1f}x reduction)")
+axes[0].plot(t_bug, tau_buggy, color="#e48066", lw=1.4, alpha=0.85, label="Independent random numbers")
+axes[0].plot(t_bug, fene_raw["tau_xy"], color="#4d66b3", lw=1.5, alpha=0.85, label="Without control variate")
+axes[0].plot(t_bug, fene_sync["tau_xy"], color="#4d99bf", lw=2.3, label=rf"Control variate ({fene_sync['variance_reduction_factor']:.1f}x reduction)")
 axes[0].set_xlabel(r"Dimensionless time $t / \lambda_H$")
 axes[0].set_ylabel(r"Shear stress $\tau_{xy}(t)$")
 axes[0].set_title(r"Three estimates of the shear stress")
@@ -2240,7 +2243,7 @@ axes[0].legend(fontsize=8)
 
 labels = ["Independent\nrandom numbers", "Without\ncontrol variate", "With\ncontrol variate"]
 vrfs = [vrf_bug, 1.0, fene_sync["variance_reduction_factor"]]
-axes[1].bar(labels, vrfs, color=["#C0392B", "#2166AC", "#2E8B57"], width=0.5)
+axes[1].bar(labels, vrfs, color=["#b82531", "#4d66b3", "#4d99bf"], width=0.5)
 axes[1].set_yscale("log")
 axes[1].axhline(1.0, color="k", ls=":")
 axes[1].set_ylabel("Variance reduction factor (VRF)")
@@ -2271,7 +2274,7 @@ for om in freqs:
     gp_raw.append(float(2.0 * trapezoid(res_rw["tau_xy"][40:] * s_b, t_ss) / (2.0 * period * gam0)))
     gpp_raw.append(float(2.0 * trapezoid(res_rw["tau_xy"][40:] * c_b, t_ss) / (2.0 * period * gam0)))
 
-# Analytical FENE-P linear viscoelastic limit at b=80: lam_eff = b/(b+5), eta_eff = b/(b+5) -> G_eff = 1:
+# Analytical FENE dumbbell linear viscoelastic limit at b=80: lam_eff = b/(b+5), eta_eff = b/(b+5) -> G_eff = 1:
 lam_eff = b_saos / (b_saos + 5.0)
 gp_theo = ((freqs * lam_eff) ** 2) / (1.0 + (freqs * lam_eff) ** 2)
 gpp_theo = (freqs * lam_eff) / (1.0 + (freqs * lam_eff) ** 2)
@@ -2284,11 +2287,11 @@ assert err_cv_mod < 0.45 * err_raw_mod
 
 om_fine = np.logspace(-0.6, 0.6, 100)
 fig, ax = plt.subplots(figsize=(7.4, 3.8))
-ax.loglog(om_fine, ((om_fine * lam_eff) ** 2) / (1.0 + (om_fine * lam_eff) ** 2), "-", color="#2166AC", lw=2.0, label=r"Analytical $G'(\omega)$")
-ax.loglog(om_fine, (om_fine * lam_eff) / (1.0 + (om_fine * lam_eff) ** 2), "-", color="#C0392B", lw=2.0, label=r"Analytical $G''(\omega)$")
-ax.loglog(freqs, gp_cv, "o", color="#2166AC", ms=6.5, label=r"With control variate, $G'(\omega)$ ($\gamma_0=0.08$)")
-ax.loglog(freqs, gpp_cv, "s", color="#C0392B", ms=6.5, label=r"With control variate, $G''(\omega)$ ($\gamma_0=0.08$)")
-ax.loglog(freqs, np.abs(gp_raw), "x", color="#2166AC", ms=7, mew=1.8, label=r"Without control variate, $|G'|$")
+ax.loglog(om_fine, ((om_fine * lam_eff) ** 2) / (1.0 + (om_fine * lam_eff) ** 2), "-", color="#4d66b3", lw=2.0, label=r"Analytical $G'(\omega)$")
+ax.loglog(om_fine, (om_fine * lam_eff) / (1.0 + (om_fine * lam_eff) ** 2), "-", color="#b82531", lw=2.0, label=r"Analytical $G''(\omega)$")
+ax.loglog(freqs, gp_cv, "o", color="#4d66b3", ms=6.5, label=r"With control variate, $G'(\omega)$ ($\gamma_0=0.08$)")
+ax.loglog(freqs, gpp_cv, "s", color="#b82531", ms=6.5, label=r"With control variate, $G''(\omega)$ ($\gamma_0=0.08$)")
+ax.loglog(freqs, np.abs(gp_raw), "x", color="#4d66b3", ms=7, mew=1.8, label=r"Without control variate, $|G'|$")
 ax.set_xlabel(r"Dimensionless frequency $\omega\lambda_H$")
 ax.set_ylabel(r"Dynamic moduli $G', G'' / (n_p k_B T)$")
 ax.set_title(r"Storage and loss moduli from oscillatory shear")
@@ -2321,7 +2324,7 @@ $$
 In a dilute solution the motion of one bead moves the solvent at the positions of the others. Zimm (1956) introduced the hydrodynamic interaction parameter $h^{\ast} = \frac{\zeta}{\eta_s\sqrt{36\pi^3 k_B T / H}} = \frac{a}{\sqrt{\pi k_B T / H}}$, which is at most about 0.25, and replaced the hydrodynamic interaction tensor by its average at equilibrium. For a Gaussian chain $\langle 1/r _ {ij}\rangle \propto \lvert i - j\rvert^{-1/2}$, which gives the matrix
 
 $$
-H_{ij} = \delta_{ij} + (1 - \delta_{ij})\,\frac{\sqrt{2}\,h^*}{\sqrt{\lvert i - j\rvert}}, \qquad \tau_p^{\mathrm{Zimm}} = \frac{1}{2 a_p},
+H_{ij} = \delta_{ij} + (1 - \delta_{ij})\,\frac{\sqrt{2}\,h^{\ast}}{\sqrt{\lvert i - j\rvert}}, \qquad \tau_p^{\mathrm{Zimm}} = \frac{1}{2 a_p},
 $$
 
 where $a_p$ are the non-zero eigenvalues of $\mathbf{H}\mathbf{A} _ {\mathrm{Rouse}}$. The function `simulate_rouse_zimm_chain_bd` returns these relaxation times. For long chains the longest one grows as $\tau_1 \propto N^{3/2}$, against $\tau_1 \propto N^2$ for the Rouse chain. For short chains the difference is small, and the fast modes of the Zimm chain are slower than those of the Rouse chain at the same bead friction.''',
@@ -2359,15 +2362,15 @@ assert 1.45 < exp_zimm < 1.56
 
 fig, axes = plt.subplots(1, 2, figsize=(10.5, 3.8))
 p_idx = np.arange(1, N8)
-axes[0].semilogy(p_idx, rz8_r["relaxation_modes"], "-o", color="#2166AC", lw=2.0, ms=5.5, label="Rouse ($h^*=0$)")
-axes[0].semilogy(p_idx, rz8_z["relaxation_modes"], "-s", color="#2E8B57", lw=2.0, ms=5.5, label="Zimm ($h^*=0.25$)")
+axes[0].semilogy(p_idx, rz8_r["relaxation_modes"], "-o", color="#4d66b3", lw=2.0, ms=5.5, label=r"Rouse ($h^{\ast}=0$)")
+axes[0].semilogy(p_idx, rz8_z["relaxation_modes"], "-s", color="#4d99bf", lw=2.0, ms=5.5, label=r"Zimm ($h^{\ast}=0.25$)")
 axes[0].set_xlabel("Normal mode index $p$")
 axes[0].set_ylabel(r"Mode relaxation time $\tau_p$")
 axes[0].set_title(r"Relaxation times of an 8-bead chain")
 axes[0].legend(fontsize=8.5)
 
-axes[1].loglog(n_beads_sweep, tau1_rouse_n, "-o", color="#2166AC", lw=2.1, ms=5.5, label=rf"Rouse $\tau_1 \propto N^{{{exp_rouse:.2f}}}$")
-axes[1].loglog(n_beads_sweep, tau1_zimm_n, "-s", color="#2E8B57", lw=2.1, ms=5.5, label=rf"Zimm $\tau_1 \propto N^{{{exp_zimm:.2f}}}$")
+axes[1].loglog(n_beads_sweep, tau1_rouse_n, "-o", color="#4d66b3", lw=2.1, ms=5.5, label=rf"Rouse $\tau_1 \propto N^{{{exp_rouse:.2f}}}$")
+axes[1].loglog(n_beads_sweep, tau1_zimm_n, "-s", color="#4d99bf", lw=2.1, ms=5.5, label=rf"Zimm $\tau_1 \propto N^{{{exp_zimm:.2f}}}$")
 axes[1].set_xlabel("Chain length $N$ [beads]")
 axes[1].set_ylabel(r"Longest relaxation time $\tau_1(N)$")
 axes[1].set_title(r"Longest relaxation time against chain length")
@@ -2412,8 +2415,8 @@ assert min(min_eig_rpy) > 0.0
 assert min(min_eig_oseen) < -5.0
 
 fig, axes = plt.subplots(1, 2, figsize=(10.5, 3.8))
-axes[0].plot(r_over_a, d_xx_rpy, color="#2E8B57", lw=2.2, label="RPY longitudinal $D_{12,xx} / D_0$")
-axes[0].plot(r_over_a, np.clip(d_xx_oseen, 0.0, 3.0), "--", color="#C0392B", lw=2.0, label="Oseen tensor, $3a/(2r)$ (above 1 for $r < 1.5a$)")
+axes[0].plot(r_over_a, d_xx_rpy, color="#4d99bf", lw=2.2, label="RPY longitudinal $D_{12,xx} / D_0$")
+axes[0].plot(r_over_a, np.clip(d_xx_oseen, 0.0, 3.0), "--", color="#b82531", lw=2.0, label="Oseen tensor, $3a/(2r)$ (above 1 for $r < 1.5a$)")
 axes[0].axvline(2.0, color="gray", ls=":", label="Contact, $r = 2a$")
 axes[0].axhline(1.0, color="k", lw=1.0, ls="--", label="Single-bead mobility $D_0$")
 axes[0].set_xlabel("Normalized separation $r / a$")
@@ -2421,10 +2424,10 @@ axes[0].set_ylabel(r"Normalized pair mobility $D_{12,xx} / D_0$")
 axes[0].set_title(r"Pair mobility along the line of centres")
 axes[0].legend(fontsize=8)
 
-axes[1].plot(r_over_a, min_eig_rpy, color="#2E8B57", lw=2.2, label=r"RPY $\lambda_{\min} / D_0 > 0$ (positive definite)")
-axes[1].plot(r_over_a, np.clip(min_eig_oseen, -2.5, 1.0), "--", color="#C0392B", lw=2.0, label=r"Oseen $\lambda_{\min} = 1 - 3a/(2r) < 0$")
+axes[1].plot(r_over_a, min_eig_rpy, color="#4d99bf", lw=2.2, label=r"RPY $\lambda_{\min} / D_0 > 0$ (positive definite)")
+axes[1].plot(r_over_a, np.clip(min_eig_oseen, -2.5, 1.0), "--", color="#b82531", lw=2.0, label=r"Oseen $\lambda_{\min} = 1 - 3a/(2r) < 0$")
 axes[1].axhline(0.0, color="k", lw=1.0)
-axes[1].axvline(1.5, color="#C0392B", ls=":", label="Oseen limit $r = 1.5a$")
+axes[1].axvline(1.5, color="#b82531", ls=":", label="Oseen limit $r = 1.5a$")
 axes[1].set_xlabel("Normalized separation $r / a$")
 axes[1].set_ylabel(r"Minimum mobility eigenvalue $\lambda_{\min} / D_0$")
 axes[1].set_title(r"Smallest eigenvalue of the two-bead mobility")
@@ -2462,16 +2465,16 @@ assert 2.0 < rg2_r[0] < 4.0 and 2.0 < rg2_z[0] < 4.0
 assert stress_z[-1] < stress_r[-1] and rg2_z[-1] < rg2_r[-1]
 
 fig, axes = plt.subplots(1, 2, figsize=(10.5, 3.8))
-axes[0].plot(rates_rz, stress_r, "-o", color="#2166AC", lw=2.1, ms=5.5, label="Rouse ($h^*=0$)")
-axes[0].plot(rates_rz, stress_z, "-s", color="#2E8B57", lw=2.1, ms=5.5, label="With hydrodynamic interaction ($h^*=0.25$)")
+axes[0].plot(rates_rz, stress_r, "-o", color="#4d66b3", lw=2.1, ms=5.5, label=r"Rouse ($h^{\ast}=0$)")
+axes[0].plot(rates_rz, stress_z, "-s", color="#4d99bf", lw=2.1, ms=5.5, label=r"With hydrodynamic interaction ($h^{\ast}=0.25$)")
 axes[0].set_xlabel(r"Dimensionless shear rate $\dot{\gamma}$")
 axes[0].set_ylabel(r"Shear stress $\tau_{xy}$")
 axes[0].plot(rates_rz, rates_rz * eta0_rouse, "k:", lw=1.3, label="Rouse, exact steady value")
 axes[0].set_title(r"Shear stress")
 axes[0].legend(fontsize=8.5)
 
-axes[1].plot(rates_rz, rg2_r, "-o", color="#2166AC", lw=2.1, ms=5.5, label=r"Rouse $\langle R_g^2 \rangle$")
-axes[1].plot(rates_rz, rg2_z, "-s", color="#2E8B57", lw=2.1, ms=5.5, label=r"With hydrodynamic interaction, $\langle R_g^2 \rangle$")
+axes[1].plot(rates_rz, rg2_r, "-o", color="#4d66b3", lw=2.1, ms=5.5, label=r"Rouse $\langle R_g^2 \rangle$")
+axes[1].plot(rates_rz, rg2_z, "-s", color="#4d99bf", lw=2.1, ms=5.5, label=r"With hydrodynamic interaction, $\langle R_g^2 \rangle$")
 axes[1].axhline(rg2_eq_exact, color="gray", ls=":", label=rf"Equilibrium $(N^2-1)/(2N) = {rg2_eq_exact:.2f}$")
 axes[1].set_xlabel(r"Dimensionless shear rate $\dot{\gamma}$")
 axes[1].set_ylabel(r"Mean-square gyration radius $\langle R_g^2 \rangle$")
@@ -2519,16 +2522,16 @@ assert 1.95 < nu_rouse < 2.02 and 1.48 < nu_zimm < 1.58
 assert 0.47 < slope_rouse < 0.56 and 0.60 < slope_zimm < 0.72
 
 fig, axes = plt.subplots(1, 2, figsize=(10.5, 3.8))
-axes[0].loglog(om_grid, gp_r, "-", color="#2166AC", lw=2.1, label=r"$G'(\omega)$")
-axes[0].loglog(om_grid, gpp_r, "--", color="#2166AC", lw=1.9, label=r"$G''(\omega)$")
+axes[0].loglog(om_grid, gp_r, "-", color="#4d66b3", lw=2.1, label=r"$G'(\omega)$")
+axes[0].loglog(om_grid, gpp_r, "--", color="#4d66b3", lw=1.9, label=r"$G''(\omega)$")
 axes[0].loglog(om_grid[mid_r], 4.0 * np.hypot(gp_r, gpp_r)[mid_r][0] * (om_grid[mid_r] / om_grid[mid_r][0]) ** 0.5, "k:", lw=1.8, label=r"Slope $1/2$")
 axes[0].set_xlabel(r"Dimensionless frequency $\omega$")
 axes[0].set_ylabel(r"Moduli $G', G'' / (n_c k_B T)$")
 axes[0].set_title(r"100-bead Rouse chain")
 axes[0].legend(fontsize=8, loc="lower right")
 
-axes[1].loglog(om_grid, gp_z, "-", color="#2E8B57", lw=2.1, label=r"$G'(\omega)$")
-axes[1].loglog(om_grid, gpp_z, "--", color="#2E8B57", lw=1.9, label=r"$G''(\omega)$")
+axes[1].loglog(om_grid, gp_z, "-", color="#4d99bf", lw=2.1, label=r"$G'(\omega)$")
+axes[1].loglog(om_grid, gpp_z, "--", color="#4d99bf", lw=1.9, label=r"$G''(\omega)$")
 axes[1].loglog(om_grid[mid_z], 4.0 * np.hypot(gp_z, gpp_z)[mid_z][0] * (om_grid[mid_z] / om_grid[mid_z][0]) ** (2.0 / 3.0), "k:", lw=1.8, label=r"Slope $2/3$")
 axes[1].set_xlabel(r"Dimensionless frequency $\omega$")
 axes[1].set_ylabel(r"Moduli $G', G'' / (n_c k_B T)$")
@@ -2611,16 +2614,16 @@ assert max_rel_err < 1.5e-2
 
 fig, axes = plt.subplots(1, 2, figsize=(10.2, 3.7))
 axes[0].loglog(n_vals_g, ree2_ex, "-k", lw=2.0, label=r"Exact $\langle R_{ee}^2\rangle = 3(N-1)$")
-axes[0].loglog(n_vals_g, ree2_emp, "o", color="#2166AC", ms=5.5, label=r"Monte Carlo $\langle R_{ee}^2\rangle$")
+axes[0].loglog(n_vals_g, ree2_emp, "o", color="#4d66b3", ms=5.5, label=r"Monte Carlo $\langle R_{ee}^2\rangle$")
 axes[0].loglog(n_vals_g, rg2_ex, "--k", lw=2.0, label=r"Exact $\langle R_g^2\rangle = (N^2-1)/(2N)$")
-axes[0].loglog(n_vals_g, rg2_emp, "s", color="#2E8B57", ms=5.5, label=r"Monte Carlo $\langle R_g^2\rangle$")
+axes[0].loglog(n_vals_g, rg2_emp, "s", color="#4d99bf", ms=5.5, label=r"Monte Carlo $\langle R_g^2\rangle$")
 axes[0].set_xlabel("Bead count $N$")
 axes[0].set_ylabel("Mean-square size")
 axes[0].set_title(r"Mean-square end-to-end distance and radius of gyration")
 axes[0].legend(fontsize=8)
 
 axes[1].semilogx(n_vals_g, ratio_ex, "-k", lw=2.0, label=r"Exact $6N / (N + 1)$")
-axes[1].semilogx(n_vals_g, ratio_emp, "o", color="#C0392B", ms=6, label="Monte Carlo ratio")
+axes[1].semilogx(n_vals_g, ratio_emp, "o", color="#b82531", ms=6, label="Monte Carlo ratio")
 axes[1].axhline(6.0, color="gray", ls=":", label="Limit 6")
 axes[1].set_xlabel("Bead count $N$")
 axes[1].set_ylabel(r"Ratio $\langle R_{ee}^2\rangle / \langle R_g^2\rangle$")
@@ -2668,16 +2671,16 @@ assert n_fail_oseen >= 25
 assert 1.75 <= first_ok_s <= 2.05
 
 fig, axes = plt.subplots(1, 2, figsize=(10.2, 3.7))
-axes[0].plot(s_vals, eig_min_r3, "-", color="#2E8B57", lw=2.2, label=r"RPY $\lambda_{\min}(\mathbf{D}) > 0$")
-axes[0].plot(s_vals, np.clip(eig_min_o3, -0.15, 0.08), "--", color="#C0392B", lw=2.0, label=r"Oseen $\lambda_{\min}(\mathbf{D})$")
+axes[0].plot(s_vals, eig_min_r3, "-", color="#4d99bf", lw=2.2, label=r"RPY $\lambda_{\min}(\mathbf{D}) > 0$")
+axes[0].plot(s_vals, np.clip(eig_min_o3, -0.15, 0.08), "--", color="#b82531", lw=2.0, label=r"Oseen $\lambda_{\min}(\mathbf{D})$")
 axes[0].axhline(0.0, color="k", lw=1.0)
 axes[0].set_xlabel("Inter-bead spacing $s / a$")
 axes[0].set_ylabel(r"Minimum mobility eigenvalue $\lambda_{\min}$")
 axes[0].set_title(r"Smallest eigenvalue of the three-bead mobility")
 axes[0].legend(fontsize=8)
 
-axes[1].step(s_vals, chol_ok_rpy, where="mid", color="#2E8B57", lw=2.4, label="RPY: factorization succeeds")
-axes[1].step(s_vals, chol_ok_oseen, where="mid", ls="--", color="#C0392B", lw=2.0, label="Oseen: factorization fails")
+axes[1].step(s_vals, chol_ok_rpy, where="mid", color="#4d99bf", lw=2.4, label="RPY: factorization succeeds")
+axes[1].step(s_vals, chol_ok_oseen, where="mid", ls="--", color="#b82531", lw=2.0, label="Oseen: factorization fails")
 axes[1].set_yticks([0, 1], ["fails", "succeeds"])
 axes[1].set_xlabel("Inter-bead spacing $s / a$")
 axes[1].set_title(r"Outcome of the Cholesky factorization")
@@ -2748,12 +2751,12 @@ cov_err = float(np.linalg.norm(Lc_last @ Lc_last.T - B_sym @ B_sym.T, ord="fro")
 assert cov_err < 1e-12
 
 fig, axes = plt.subplots(1, 2, figsize=(10.2, 3.7))
-axes[0].imshow(D_last, cmap="viridis")
+axes[0].imshow(D_last, cmap="josey2024")
 axes[0].set_title(r"Mobility matrix of a 6-bead chain")
 axes[0].set_xlabel(r"$3N$ coordinate index")
 axes[0].set_ylabel(r"$3N$ coordinate index")
 
-axes[1].bar(["Cholesky factor", "Symmetric square root"], [txy_chol, pkg_rz3["intrinsic_stress_xy"]], color=["#2166AC", "#2E8B57"], width=0.45)
+axes[1].bar(["Cholesky factor", "Symmetric square root"], [txy_chol, pkg_rz3["intrinsic_stress_xy"]], color=["#4d66b3", "#4d99bf"], width=0.45)
 axes[1].set_ylabel(r"Shear stress $\tau_{xy}$")
 axes[1].set_title(r"Shear stress with two matrix square roots")
 label_panels(fig)

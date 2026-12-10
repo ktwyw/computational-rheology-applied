@@ -20,7 +20,7 @@ CAPTIONS = {
     "02": {
         "demo1": '(a) In a stretching flow $C _ {xx}$ grows exponentially while $\\Psi _ {xx} = \\ln C _ {xx}$ grows linearly. (b) A flow that reverses at $t = 1$ s, integrated with the step $\\Delta t = 0.5$ s for $\\lambda = 0.22$ s: the smallest eigenvalue of $\\mathbf{C}$ from the direct Euler update becomes negative, that of the log-conformation update stays positive (symmetric logarithmic axis).',
         "demo2": 'The decomposition as the two eigenvalues of $\\mathbf{C}$ approach each other. (a) The formula for $\\tilde\\Omega _ {12}$ diverges as $1/(\\lambda_1 - \\lambda_2)$; the package switches to the limiting form below a gap of about $10^{-7}$. (b) The kinematic part of $\\dot{\\boldsymbol{\\Psi}}$ tends to $2\\mathbf{D}$ in proportion to the gap.',
-        "demo3": '(a) Map over the Weissenberg number and the time step: the direct Euler update keeps $\\mathbf{C}$ positive definite in the green cells only (10 of 100); the log-conformation update does so in all 100. (b) Error of $N_1$ for the second-order log-conformation scheme against the time step; the fitted order is 1.94.',
+        "demo3": '(a) Map over the Weissenberg number and the time step: the direct Euler update keeps $\\mathbf{C}$ positive definite in the blue cells only (10 of 100); the log-conformation update does so in all 100. (b) Error of $N_1$ for the second-order log-conformation scheme against the time step; the fitted order is 1.94.',
         "demo4": 'FENE-P model ($b = 60$) in a pulse of mixed shear and planar extension with a peak rate of $24/\\lambda$. (a) The trace of $\\mathbf{C}$ stays below $b = 60$. (b) Principal stress difference (left axis) and extinction angle (right axis).',
     },
     "03": {
@@ -43,14 +43,14 @@ CAPTIONS = {
     },
     "06": {
         "demo1": 'Steady shear. (a) Polymer viscosity: constant for FENE-CR, shear thinning for FENE-P, where the integration agrees with the root of the cubic $f^3 - f^2 = 2\\mathrm{Wi}^2/b$. (b) First normal stress difference of the two models.',
-        "demo2": 'Start-up of shear: the FENE-P closure against Brownian dynamics of FENE dumbbells (1800 trajectories, with control variate and 95 % interval). (a) The closure overshoots the peak stress by 9.5 % and agrees at steady state. (b) Mean-square extension.',
+        "demo2": 'Start-up of shear: the FENE-P closure against Brownian dynamics of FENE dumbbells (1800 trajectories, with control variate and 95 % interval). (a) The closure overshoots the peak stress by 9.1 % and agrees at steady state. (b) Mean-square extension.',
         "demo3": 'Steady planar extension of the FENE-P model ($b = 120$) swept up and down in rate. (a) With the drag $\\zeta/\\zeta_0 = 1 + \\kappa x^2$ the two sweeps differ over a range of rates (shaded). (b) With constant drag the two sweeps coincide.',
         "demo4": 'Start-up of uniaxial extension of the FENE-P model for three values of $b$. (a) Transient extensional viscosity divided by $\\eta _ {p,0}$; the dotted line is the Newtonian value 3. (b) $\\mathrm{tr}\\,\\mathbf{C}/b$, which stays below 1.',
     },
     "07": {
         "demo1": 'Rolie-Poly model with the parameters of `PS_MELT_RP` (assumed) in start-up of shear at three rates. (a) Transient viscosity with the linear viscoelastic envelope (dashed). (b) Stretch ratio against strain: it exceeds 1.1 only when $\\dot\\gamma\\tau_R > 1$.',
         "demo2": 'Steady shear stress of the Rolie-Poly model against $\\dot\\gamma\\tau_d$ for three values of the constraint-release parameter. With $\\beta _ {\\mathrm{CCR}} = 0$ the stress decreases over part of the range (shaded window $1 < \\mathrm{Wi} _ d < \\tau_d/\\tau_R$); with 0.5 and 1 it increases throughout.',
-        "demo3": 'Pom-Pom model with the parameters of `LDPE_IUPAC_A` (assumed) at a rate of $2\\,\\mathrm{s^{-1}}$. (a) Uniaxial extensional viscosity, which rises above the linear envelope $3\\eta_0(1 - e^{-t/\\tau_b})$, and shear viscosity, which falls below it. (b) Backbone stretch: it reaches the limit $q = 5$ in extension and stays near 1 in shear.',
+        "demo3": 'Pom-Pom model with the parameters of `LDPE_IUPAC_A` (assumed) at a rate of $2\\,\\mathrm{s^{-1}}$. (a) Uniaxial extensional viscosity, which rises above the linear extensional envelope $3\\eta_0(1 - e^{-t/\\tau_b})$, and shear viscosity, which thins below its linear shear envelope $\\eta_0(1 - e^{-t/\\tau_b})$. (b) Backbone stretch: it reaches the limit $q = 5$ in extension and stays near 1 in shear.',
         "demo4": 'Pom-Pom model for $q = 1, 3, 5, 8$ arms. (a) Peak extensional viscosity divided by $3\\eta_0$ against $\\dot\\varepsilon\\tau_s$. (b) Steady shear viscosity divided by $\\eta_0$, which hardly depends on $q$.',
     },
     "08": {
@@ -99,7 +99,7 @@ CAPTIONS = {
         "demo1": '(a) Mean velocity of the particles against height in a sheared box with Lees–Edwards boundaries, with the imposed linear profile. (b) Horizontal component of the minimum-image separation of a pair across the moving boundary against strain.',
         "demo2": 'Dissipative particle dynamics at three friction coefficients, with $\\sigma^2 = 2\\gamma k_BT$. (a) Kinetic temperature against the target 1.2. (b) Shear viscosity from the stress.',
         "demo3": 'Wyart–Cates model with the parameters of `SILICA_DST` (assumed) at four volume fractions. (a) Shear stress against shear rate; the curve bends back for $\\phi = 0.54$, and for $\\phi = 0.565 > \\phi_m$ the rate returns to zero at high stress. (b) Viscosity against shear rate.',
-        "demo4": 'Two-dimensional dense particle simulation ($\\phi = 0.80$) at four shear rates. (a) Relative viscosity with friction ($\\mu = 1$), which rises by a factor 1.90, and without ($\\mu = 0$, constant at 18.14). (b) Fraction of contacts that carry friction.',
+        "demo4": 'Two-dimensional dense particle simulation ($\\phi = 0.80$) at four shear rates. (a) Relative viscosity with friction ($\\mu = 1$), which rises by a factor 1.45, and without ($\\mu = 0$, constant at 25.34). (b) Fraction of contacts that carry friction.',
     },
     "16": {
         "demo1": 'A probe in a viscoelastic medium. (a) Mean-square displacement of 1200 simulated probes against the exact result. (b) Logarithmic slope of the exact result: near 1 at short times, 0.03 at its minimum, rising again at long times.',

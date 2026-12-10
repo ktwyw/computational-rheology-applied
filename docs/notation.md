@@ -47,3 +47,37 @@
 | $\gamma _ {\mathrm{DPD}}$, $\sigma _ {\mathrm{DPD}}$, $\mu$ | DPD dissipative friction, random force amplitude ($\sigma _ {\mathrm{DPD}}^2 = 2\gamma _ {\mathrm{DPD}} k_B T$), and Coulomb contact friction | 15 |
 | $\phi$, $\phi_0$, $\phi_m$, $\tau^{\ast}$ | volume fraction, frictionless and frictional jamming fractions, and onset stress of the Wyart–Cates model | 15 |
 | $G'$, $G''$ | storage and loss moduli | 4–5, 16 |
+
+## Translation to the companion projects
+
+### Volume I — Fundamentals
+
+[Computational Rheology: Fundamentals](https://github.com/ktwyw/computational-rheology-fundamentals/blob/main/docs/notation.md) uses the same component-first velocity gradient $L _ {ij} = \partial u_i / \partial x_j$, the same Frobenius contraction $\mathbf{A}:\mathbf{B} = \sum _ {i,j} A _ {ij} B _ {ij}$, and the same upper-convected derivative $\overset{\nabla}{\mathbf{A}} = D\mathbf{A}/Dt - \mathbf{L}\mathbf{A} - \mathbf{A}\mathbf{L}^\top$. Note three local convention differences when moving between Volume I and Volume II:
+
+- **Units:** Volume I works throughout in SI units, whereas most demonstrations here are dimensionless (time in units of $\lambda$, stress in units of $G_0$ or $n k_B T$, connectors in units of $\sqrt{k_B T / H}$) except where a fluid from `BENCHMARK_FLUIDS_DB` is used.
+- **Symbol $G$:** Volume I uses $G$ exclusively for an elastic shear modulus (in Pa); here the shear modulus is written $G_0$, while $G$ (or $G_p$) denotes the imposed axial pressure gradient $-\partial p / \partial z$ in Lectures 9–10, 12, and 17.
+- **Bingham number $\mathrm{Bn}$:** Volume I defines $\mathrm{Bn} = \tau_y \ell / (\mu_p U)$ using a velocity scale $U$, whereas Lectures 9–10 and 17 define $\mathrm{Bn} = \tau_y / (G H)$ using the imposed pressure gradient $G$ and half-width $H$ (so arrest in a square duct occurs at $\mathrm{Bn} _ {\mathrm{crit}} = 2 / (2 + \sqrt{\pi}) \approx 0.530$).
+
+### Volume III — Advanced
+
+[Computational Rheology: Advanced](https://github.com/ktwyw/computational-rheology-advanced/blob/main/docs/notation.md) follows Owens and Phillips by defining $(\nabla\mathbf{u}) _ {ij} = \partial u_j / \partial x_i$, which is the transpose of this volume's $\mathbf{L}$:
+
+$$
+\mathbf{L}_{\mathrm{Applied}} = (\nabla\mathbf{u})_{\mathrm{Advanced}}^\top.
+$$
+
+Consequently, the upper-convected derivative in Volume III places the transpose on the opposite side of $\mathbf{A}$: $(\nabla\mathbf{u})^\top \mathbf{A} + \mathbf{A}(\nabla\mathbf{u})$ matches $\mathbf{L}\mathbf{A} + \mathbf{A}\mathbf{L}^\top$ identically once the transpose convention is translated.
+
+### DPL companions
+
+[Dynamics of Polymeric Liquids](https://github.com/ktwyw/dpl/blob/main/NOTATION.md) follows Bird, Armstrong and Hassager's compressive molecular momentum-flux tensor $\boldsymbol{\pi} _ {\mathrm{DPL}} = p\mathbf{I} + \boldsymbol{\tau} _ {\mathrm{DPL}}$:
+
+| Applied (Volume II) | DPL representation of the same quantity |
+|---|---|
+| $\boldsymbol{\sigma}$ | $-\boldsymbol{\pi} _ {\mathrm{DPL}}^\top$ |
+| $\boldsymbol{\tau} _ p$ | $-\boldsymbol{\tau} _ {p,\mathrm{DPL}}^\top$ |
+| $\mathbf{L}$ | $(\nabla\mathbf{v}) _ {\mathrm{DPL}}^\top$ |
+| $2\mathbf{D}$ | $\dot{\boldsymbol{\gamma}} _ {\mathrm{DPL}}$ |
+| $\mathbf{W}$ | $-\boldsymbol{\omega} _ {\mathrm{DPL}} / 2$ |
+| $N_1 = \tau _ {xx} - \tau _ {yy}$ | $-(\tau _ {\mathrm{DPL},xx} - \tau _ {\mathrm{DPL},yy})$ |
+| Newtonian $\boldsymbol{\tau} = 2\eta\mathbf{D}$ | $\boldsymbol{\tau} _ {\mathrm{DPL}} = -\eta\dot{\boldsymbol{\gamma}} _ {\mathrm{DPL}}$ |

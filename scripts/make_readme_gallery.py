@@ -18,7 +18,8 @@ choice = {0: 3, 1: 2, 2: 0, 3: 1, 4: 0, 5: 1, 6: 2, 7: 2, 8: 1, 9: 1, 10: 1, 11:
 
 def figures(pattern):
     path = glob.glob(os.path.join(root, pattern))[0]
-    notebook = json.load(open(path, encoding="utf-8"))
+    with open(path, encoding="utf-8") as handle:
+        notebook = json.load(handle)
     return [output["data"]["image/png"] for cell in notebook["cells"] for output in cell.get("outputs", [])
             if "image/png" in output.get("data", {})]
 

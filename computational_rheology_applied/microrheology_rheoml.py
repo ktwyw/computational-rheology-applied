@@ -7,6 +7,8 @@ from typing import Callable
 
 import numpy as np
 
+from ._validation import as_int_param, as_real_array, as_real_float
+
 
 def simulate_gle_thermal_probe(
     modes_G_tau: list[tuple[float, float]],
@@ -18,33 +20,32 @@ def simulate_gle_thermal_probe(
     seed: int = 42,
 ) -> dict:
     """A probe particle in a medium with several Maxwell modes: generalized Langevin equation with one auxiliary variable for each mode."""
-    t = np.asarray(t_grid, dtype=float).ravel()
-    if (
-        t.size < 4
-        or not np.all(np.isfinite(t))
-        or np.any(np.diff(t) <= 0.0)
-        or not all(math.isfinite(v) for v in (probe_radius_a, kT, eta_s))
-        or probe_radius_a <= 0.0
-        or kT <= 0.0
-        or eta_s <= 0.0
-        or n_probes < 10
-    ):
+    t = as_real_array(t_grid, "t_grid").ravel()
+    probe_radius_a = as_real_float(probe_radius_a, "probe_radius_a")
+    kT = as_real_float(kT, "kT")
+    eta_s = as_real_float(eta_s, "eta_s")
+    n_probes = as_int_param(n_probes, "n_probes", minimum=10)
+    seed_i = as_int_param(seed, "seed", minimum=0)
+    if t.size < 4 or np.any(np.diff(t) <= 0.0) or probe_radius_a <= 0.0 or kT <= 0.0 or eta_s <= 0.0:
         raise ValueError("Invalid parameters for simulate_gle_thermal_probe.")
-    for g, tau in modes_G_tau:
-        if not (math.isfinite(g) and math.isfinite(tau)) or g <= 0.0 or tau <= 0.0:
+    clean_modes: list[tuple[float, float]] = []
+    for g_raw, tau_raw in modes_G_tau:
+        g = as_real_float(g_raw, "G_m")
+        tau = as_real_float(tau_raw, "tau_m")
+        if g <= 0.0 or tau <= 0.0:
             raise ValueError("Each Maxwell mode (G_m, tau_m) must have finite G_m > 0 and tau_m > 0.")
+        clean_modes.append((g, tau))
 
     # Overdamped Stokes bead coupled to M Maxwell springs k_m = 6*pi*a*G_m with dashpot friction zeta_m = k_m * tau_m:
     # Exact force balance: zeta_s dx/dt = -sum_m k_m (x - y_m) + sqrt(2*zeta_s*kT)*xi_0
     #                      zeta_m dy_m/dt = k_m (x - y_m) + sqrt(2*zeta_m*kT)*xi_m
-    zeta_s = 6.0 * math.pi * float(probe_radius_a) * float(eta_s)
-    k_m = np.array([6.0 * math.pi * float(probe_radius_a) * float(g) for g, _ in modes_G_tau], dtype=float)
-    tau_m = np.array([float(tau) for _, tau in modes_G_tau], dtype=float)
+    zeta_s = 6.0 * math.pi * probe_radius_a * eta_s
+    k_m = np.array([6.0 * math.pi * probe_radius_a * g for g, _ in clean_modes], dtype=float)
+    tau_m = np.array([tau for _, tau in clean_modes], dtype=float)
     zeta_m = k_m * tau_m
     n_m = k_m.size
 
     # Exact linear system matrix A for state z = [x, y_1, ..., y_M]^T: dz = -A z dt + B dW:
-    # Compute exact analytical MSD(t) via matrix exponential of the M+1 normal modes
     dim_sys = 1 + n_m
     A = np.zeros((dim_sys, dim_sys), dtype=float)
     A[0, 0] = float(np.sum(k_m)) / zeta_s
@@ -53,27 +54,34 @@ def simulate_gle_thermal_probe(
         A[1 + m, 0] = -1.0 / tau_m[m]
         A[1 + m, 1 + m] = 1.0 / tau_m[m]
 
-    # Symmetrize via energy metric K_diag = diag(zeta_s, zeta_1, ..., zeta_M): M_sym = K^{1/2} A K^{-1/2}
+    # Symmetrize via energy metric K_diag = diag(zeta_s, zeta_1, ..., zeta_M): M_sym = K^{1/2} A K^{-1/2}.
+    # Analytically M_sym is symmetric positive semi-definite with a UNIQUE zero eigenvalue (m_i == 0, rigid translation);
+    # all modes m_i >= 1 are strictly decaying regardless of how large tau_m is.
     z_all = np.concatenate([[zeta_s], zeta_m])
     sq_z = np.sqrt(z_all)
     M_sym = (sq_z[:, None] * A) / sq_z[None, :]
     evals, V = np.linalg.eigh(0.5 * (M_sym + M_sym.T))
-    # Project unit x-extraction vector onto eigenmodes (mode 0 has eval == 0 -> steady creep slope 2*kT / zeta_total):
+    evals = np.maximum(evals, 0.0)
+    evals[0] = 0.0
+
+    # Project unit x-extraction vector onto eigenmodes (mode 0 is the exact zero mode -> slope 2*kT / sum(zeta)):
     v0 = V[0, :] / sq_z[0]
-    msd_exact = np.zeros_like(t)
-    for m_i in range(dim_sys):
+    t_rel = t - t[0]
+    msd_exact = (2.0 * kT / float(np.sum(z_all))) * t_rel
+    for m_i in range(1, dim_sys):
         ev = float(evals[m_i])
-        w2 = float(v0[m_i] ** 2) * (2.0 * float(kT))
-        if abs(ev) < 1e-12:
-            msd_exact += w2 * (t - t[0])
+        w2 = float(v0[m_i] ** 2) * (2.0 * kT)
+        if ev > 0.0:
+            # Use -expm1(-ev * t) / ev so slow modes (ev * t << 1) suffer zero cancellation:
+            msd_exact += w2 * (-np.expm1(-ev * t_rel)) / ev
         else:
-            msd_exact += (w2 / ev) * (1.0 - np.exp(-ev * (t - t[0])))
+            msd_exact += w2 * t_rel
 
     # Stochastic ensemble simulation from thermal equilibrium (x(0) = 0, x(0) - y_m(0) ~ N(0, kT / k_m)):
-    rng = np.random.default_rng(seed)
+    rng = np.random.default_rng(seed_i)
     x = np.zeros(n_probes, dtype=float)
     y = (
-        rng.normal(0.0, 1.0, size=(n_probes, n_m)) * np.sqrt(float(kT) / np.maximum(k_m, 1e-30))[None, :]
+        rng.normal(0.0, 1.0, size=(n_probes, n_m)) * np.sqrt(kT / np.maximum(k_m, 1e-300))[None, :]
         if n_m > 0
         else np.zeros((n_probes, 0))
     )
@@ -81,23 +89,27 @@ def simulate_gle_thermal_probe(
     msd_sim = np.zeros_like(t)
     for step in range(t.size - 1):
         dt = float(t[step + 1] - t[step])
-        # Exact modal OU propagator exp(-M_sym * dt) guarantees unconditional stability even for stiff solvent zeta_s
+        # Exact modal OU propagator exp(-M_sym * dt) guarantees unconditional stability for all mode timescales:
         state = np.column_stack([x, y]) * sq_z[None, :]  # scaled coordinates q = K^{1/2} z
         q_modes = state @ V
-        exp_d = np.exp(-np.maximum(evals, 0.0) * dt)
-        var_d = np.where(
-            evals > 1e-12,
-            float(kT) * (1.0 - np.exp(-2.0 * evals * dt)) / np.maximum(evals, 1e-30),
-            2.0 * float(kT) * dt,
-        )
-        q_next = q_modes * exp_d[None, :] + rng.normal(0.0, 1.0, size=q_modes.shape) * np.sqrt(var_d)[None, :]
+        exp_d = np.exp(-evals * dt)
+        var_d = np.empty(dim_sys, dtype=float)
+        var_d[0] = 2.0 * kT * dt
+        for m_i in range(1, dim_sys):
+            ev = float(evals[m_i])
+            z2 = 2.0 * ev * dt
+            if z2 > 1e-12:
+                var_d[m_i] = kT * (-math.expm1(-z2)) / ev
+            else:
+                var_d[m_i] = 2.0 * kT * dt * (1.0 - ev * dt)
+        q_next = q_modes * exp_d[None, :] + rng.normal(0.0, 1.0, size=q_modes.shape) * np.sqrt(np.maximum(var_d, 0.0))[None, :]
         z_next = (q_next @ V.T) / sq_z[None, :]
         x = z_next[:, 0]
         y = z_next[:, 1:]
         msd_sim[step + 1] = float(np.mean(x**2))
 
     return {
-        "t": t - t[0],
+        "t": t_rel,
         "msd_simulated": msd_sim,
         "msd_exact": msd_exact,
     }
@@ -111,23 +123,20 @@ def mason_gser_moduli(
     dim: int = 1,
 ) -> dict:
     """G'(omega) and G''(omega) from a mean-square displacement with the local power-law relation of Mason (2000)."""
-    t = np.asarray(t_lag, dtype=float).ravel()
-    m = np.asarray(msd, dtype=float).ravel()
+    t = as_real_array(t_lag, "t_lag").ravel()
+    m = as_real_array(msd, "msd").ravel()
+    probe_radius_a = as_real_float(probe_radius_a, "probe_radius_a")
+    kT = as_real_float(kT, "kT")
+    dim = as_int_param(dim, "dim", minimum=1)
     if t.size != m.size:
         raise ValueError("t_lag and msd must have the same number of points.")
-    if not (np.all(np.isfinite(t)) and np.all(np.isfinite(m))):
-        raise ValueError("t_lag and msd must contain only finite values.")
+    if np.any(t < 0.0) or np.any(m < 0.0):
+        raise ValueError("t_lag and msd must be non-negative (no negative lag times or MSD values).")
+    # Allow an optional (t=0, msd=0) origin entry from time-series outputs while requiring strictly positive lags elsewhere:
     mask = (t > 0.0) & (m > 0.0)
     t_p = t[mask]
     m_p = m[mask]
-    if (
-        t_p.size < 5
-        or np.any(np.diff(t_p) <= 0.0)
-        or not (math.isfinite(probe_radius_a) and math.isfinite(kT))
-        or probe_radius_a <= 0.0
-        or kT <= 0.0
-        or dim not in (1, 2, 3)
-    ):
+    if t_p.size < 5 or np.any(np.diff(t_p) <= 0.0) or probe_radius_a <= 0.0 or kT <= 0.0 or dim not in (1, 2, 3):
         raise ValueError(
             "Require >= 5 strictly increasing positive lag times/MSD points, probe_radius_a > 0, kT > 0, and dim in {1,2,3}."
         )
@@ -139,12 +148,14 @@ def mason_gser_moduli(
     omega = 1.0 / t_p
     gamma_val = np.array([math.gamma(1.0 + float(al)) for al in alpha])
     # In d dimensions, <Delta r^2(t)> = (d * kT) / (3 * pi * a * |G*(omega)| * Gamma(1 + alpha)):
-    g_abs = (float(dim) * float(kT)) / (3.0 * math.pi * float(probe_radius_a) * m_p * gamma_val)
-    g_prime = g_abs * np.cos(0.5 * math.pi * alpha)
-    g_double_prime = g_abs * np.sin(0.5 * math.pi * alpha)
+    g_abs = (float(dim) * kT) / (3.0 * math.pi * probe_radius_a * m_p * gamma_val)
+    cos_a = np.cos(0.5 * math.pi * alpha)
+    sin_a = np.sin(0.5 * math.pi * alpha)
+    g_prime = g_abs * cos_a
+    g_double_prime = g_abs * sin_a
 
-    # Local Kramers-Kronig consistency check: tan(delta) == G'' / G' == tan(pi * alpha / 2):
-    kk_err = float(np.max(np.abs((g_double_prime / np.maximum(g_prime, 1e-30)) - np.tan(0.5 * math.pi * alpha))))
+    # Scale-invariant phase consistency check |G'' cos(pi*alpha/2) - G' sin(pi*alpha/2)| / |G*| (no G' floor distortion):
+    kk_err = float(np.max(np.abs(g_double_prime * cos_a - g_prime * sin_a) / np.maximum(g_abs, 1e-300)))
     order = np.argsort(omega)
     return {
         "omega": omega[order],
@@ -178,15 +189,14 @@ def _basis_potentials_and_stresses(C_batch: np.ndarray) -> tuple[np.ndarray, np.
 
 def fit_thermodynamic_tensor_rheoml(C_samples: np.ndarray, tau_p_samples: np.ndarray) -> dict:
     """Fit a frame-indifferent stress model tau_p(C) = 2 C d(psi)/dC with non-negative weights w_k."""
-    C_b = np.asarray(C_samples, dtype=float)
-    Y_b = np.asarray(tau_p_samples, dtype=float)
+    C_b = as_real_array(C_samples, "C_samples")
+    Y_b = as_real_array(tau_p_samples, "tau_p_samples")
     if (
         C_b.ndim != 3
         or C_b.shape[0] < 1
         or C_b.shape != Y_b.shape
         or C_b.shape[1] < 2
         or C_b.shape[1] != C_b.shape[2]
-        or not (np.all(np.isfinite(C_b)) and np.all(np.isfinite(Y_b)))
     ):
         raise ValueError("Require finite non-empty matching (N, d, d) conformation C_samples and stress tau_p_samples (d >= 2).")
     sym_err = float(np.max(np.abs(C_b - np.swapaxes(C_b, 1, 2))))
@@ -223,7 +233,7 @@ def fit_thermodynamic_tensor_rheoml(C_samples: np.ndarray, tau_p_samples: np.nda
     r2 = 1.0 - ss_res / ss_tot
 
     def _predict_fn(C_query: np.ndarray) -> np.ndarray:
-        cq = np.asarray(C_query, dtype=float)
+        cq = as_real_array(C_query, "C_query")
         single = cq.ndim == 2
         if single:
             cq = cq[None, :, :]
@@ -242,7 +252,8 @@ def fit_thermodynamic_tensor_rheoml(C_samples: np.ndarray, tau_p_samples: np.nda
     stress_scale = max(1.0, float(np.linalg.norm(pred_c0, ord="fro")), float(np.max(np.abs(Y_b))))
     eq_err = float(np.linalg.norm(_predict_fn(Q_rot @ C0 @ Q_rot.T) - Q_rot @ pred_c0 @ Q_rot.T, ord="fro"))
 
-    # Under GENERIC relaxation M(C) ~ C, rate of free-energy dissipation is proportional to tr(tau_p * (I - C^-1)) >= 0:
+    # Under linear Oldroyd-B relaxation dC/dt_rel = -(C - I)/lam, the free-energy dissipation rate
+    # -tr((dpsi/dC) * dC/dt_rel) = (1/(2*lam)) tr(tau_p * (I - C^-1)) >= 0 for all w_k >= 0 and SPD C:
     diss_vals = []
     for idx in range(n_s):
         c_inv = np.linalg.inv(C_b[idx])
@@ -264,15 +275,23 @@ def fit_naive_component_mlp(
     C_samples: np.ndarray, tau_p_samples: np.ndarray, hidden_dim: int = 16, seed: int = 42
 ) -> Callable[[np.ndarray], np.ndarray]:
     """Fit a random-feature network that maps components C_ij to components tau_ij; it is not frame indifferent and is included for comparison."""
-    C_b = np.asarray(C_samples, dtype=float)
-    Y_b = np.asarray(tau_p_samples, dtype=float)
-    if C_b.ndim != 3 or C_b.shape != Y_b.shape or C_b.shape[1] != C_b.shape[2] or hidden_dim < 1:
-        raise ValueError("Require matching (N, d, d) arrays and hidden_dim >= 1.")
+    C_b = as_real_array(C_samples, "C_samples")
+    Y_b = as_real_array(tau_p_samples, "tau_p_samples")
+    hidden_dim = as_int_param(hidden_dim, "hidden_dim", minimum=1)
+    seed_i = as_int_param(seed, "seed", minimum=0)
+    if (
+        C_b.ndim != 3
+        or C_b.shape[0] < 1
+        or C_b.shape != Y_b.shape
+        or C_b.shape[1] < 2
+        or C_b.shape[1] != C_b.shape[2]
+    ):
+        raise ValueError("Require finite non-empty matching (N, d, d) arrays (d >= 2) and hidden_dim >= 1.")
     n_s, d, _ = C_b.shape
     X_in = C_b.reshape(n_s, d * d)
     Y_out = Y_b.reshape(n_s, d * d)
 
-    rng = np.random.default_rng(seed)
+    rng = np.random.default_rng(seed_i)
     W1 = rng.normal(0.0, 0.6, size=(d * d, hidden_dim))
     b1 = rng.normal(0.0, 0.3, size=(1, hidden_dim))
     H = np.hstack([X_in, np.tanh(X_in @ W1 + b1)])
@@ -281,7 +300,7 @@ def fit_naive_component_mlp(
     W2 = np.linalg.solve(H.T @ H + reg, H.T @ Y_out)
 
     def _naive_predict(C_query: np.ndarray) -> np.ndarray:
-        cq = np.asarray(C_query, dtype=float)
+        cq = as_real_array(C_query, "C_query")
         single = cq.ndim == 2
         if single:
             cq = cq[None, :, :]

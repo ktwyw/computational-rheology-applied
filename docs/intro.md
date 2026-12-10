@@ -1,7 +1,21 @@
-# Applied Computational Rheology in Python: Constitutive Models, Brownian Dynamics, Log-Conformation Solvers, Yield-Stress Flow, and Suspensions
+# Computational Rheology: Applied
+
+**Volume II of the Computational Rheology Trilogy — Learning by Computing**
 
 *How the flow of polymer solutions, melts, gels and suspensions is computed, with every model and
 method written out in NumPy and checked against an exact solution or an independent calculation.*
+
+![Left: stretch of the polymer and streamlines of an Oldroyd-B fluid in a lid-driven cavity as the Weissenberg number increases. Right: axial velocity of a Bingham fluid in a square duct as the Bingham number increases, with unyielded regions hatched.](images/cavity_and_duct.gif)
+
+*Parts IV–V in motion (Lectures 10 & 13–14): on the left, ramping $\mathrm{Wi}$ from $0$ to $1.4$ in a lid-driven cavity intensifies polymer stretch ($\log _ {10}\operatorname{tr}\mathbf{C}$) beneath the moving lid and shifts the primary vortex upstream; on the right, ramping $\mathrm{Bn}$ towards $2/(2+\sqrt{\pi}) \approx 0.530$ in a square duct grows the rigid central plug and dead corners until flow arrests completely (`scripts/make_readme_animation.py`).*
+
+## Place in the Computational Rheology Trilogy
+
+| Volume | Scope & Level | Core Methods |
+|---|---|---|
+| **Volume I — [Fundamentals](https://github.com/ktwyw/computational-rheology-fundamentals)** | Upper-level undergraduate / entry graduate first course | SI quantities & kinematics, cone/plate/capillary conversions, GNF & ideal yield-stress flows, 1D channel quadratures, LVE ODEs & $\theta$-stepping, Prony/WLF memory, identifiability, tensor & Langevin bridges |
+| **Volume II — [Applied](https://github.com/ktwyw/computational-rheology-applied)** *(this book)* | Graduate & engineering modeling | Frame-indifferent tensor models (Oldroyd-B, Giesekus, FENE-P, Rolie-Poly, Pom-Pom), Brownian dynamics of dumbbells & chains, shear banding, yield-stress ADMM & Saramito EVP, 2D log-conformation viscoelastic flow, DPD/DST suspensions & microrheology |
+| **Volume III — [Advanced](https://github.com/ktwyw/computational-rheology-advanced)** | Research & viscoelastic CFD (after Owens & Phillips) | Tikhonov/GCV inverse rheometry, Chebyshev spectral methods, LBB-stable mixed FEM, DEVSS-G/SUPG/log-conformation high-$\mathrm{Wi}$ solvers, augmented-Lagrangian viscoplasticity |
 
 The book has six parts. The first treats the kinematics that any constitutive equation must
 respect: frame indifference, convected derivatives, the conformation tensor with its free energy,
@@ -33,17 +47,13 @@ generated in the notebooks from stated laws, so that the answer is known and a m
 against it.
 
 The level is that of graduate students and final-year undergraduates in engineering or the
-physical sciences. Within the computational rheology series, this volume serves as the applied
-intermediate bridge between foundational rheometry and generalized Newtonian flows
-([engrheo](https://github.com/ktwyw/engrheo)) and advanced viscoelastic PDE analysis, mixed finite
-elements, and spectral-element methods
-([computational-rheology-advanced](https://github.com/ktwyw/computational-rheology-advanced)). The
-lectures assume continuum mechanics at the level of the Navier–Stokes equations, linear algebra, a
-little probability, and Python with NumPy. The 24 models and methods are listed in the
-[list of models and methods](atlas.md), symbols in [Notation and conventions](notation.md), a plan
-for a semester in the [syllabus](syllabus.md), the checks of the package in the
-[validation report](validation.md), and original papers and books for further study in
-[Suggested references](references.md).
+physical sciences. The lectures assume continuum mechanics at the level of the Navier–Stokes
+equations, linear algebra, a little probability, and Python with NumPy (or prior completion of
+[Volume I — Fundamentals](https://github.com/ktwyw/computational-rheology-fundamentals)). The 24
+models and methods are listed in the [list of models and methods](atlas.md), symbols and
+cross-volume conventions in [Notation and conventions](notation.md), a plan for a semester in the
+[syllabus](syllabus.md), the checks of the package in the [validation report](validation.md), and
+original papers and books for further study in [Suggested references](references.md).
 
 ## Part I. Objectivity, the conformation tensor and the log-conformation formulation
 
@@ -107,7 +117,11 @@ for a semester in the [syllabus](syllabus.md), the checks of the package in the
 
 ## Companion books
 
-- [computational-rheology-advanced](https://github.com/ktwyw/computational-rheology-advanced): advanced computational rheology — viscoelastic PDE spectra, LBB inf-sup mixed finite elements, high-order spectral elements, and benchmark singularities.
+- [computational-rheology-fundamentals](https://github.com/ktwyw/computational-rheology-fundamentals): Volume I of the Computational Rheology Trilogy — SI quantities, kinematics, rheometry, GNF and yield-stress channel flows, linear viscoelasticity, Prony spectra, and identifiability.
+- [computational-rheology-advanced](https://github.com/ktwyw/computational-rheology-advanced): Volume III of the Computational Rheology Trilogy — viscoelastic PDE spectra, LBB inf-sup mixed finite elements, high-order spectral elements, and benchmark singularities.
+- [melt-printing](https://github.com/ktwyw/melt-printing): printing molten plastic — hot-end rheology, contact melting, road deposition, cooling, welding, and warping.
+- [sheet-die-design](https://github.com/ktwyw/sheet-die-design): coat-hanger sheet dies — non-Newtonian distribution, viscous heating, and die design.
+- [dpl](https://github.com/ktwyw/dpl): dynamics of polymeric liquids companion notes and notation.
 - [engrheo](https://github.com/ktwyw/engrheo): engineering rheology — viscometric kinematics, linear viscoelasticity, and generalized Newtonian flows.
 - [engcfd](https://github.com/ktwyw/engcfd): computational fluid dynamics and finite-volume transport for Newtonian fluids.
 - [molecular-simulations-1-foundations](https://github.com/ktwyw/molecular-simulations-1-foundations): molecular dynamics and Monte Carlo simulation from scratch.
